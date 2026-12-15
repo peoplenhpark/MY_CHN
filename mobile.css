@@ -231,6 +231,13 @@ header .logo { display: grid; border-radius: 10px; background: var(--brand); wid
 .logo svg { width: 29px; }
 .logo path { stroke: white; }
 header b { font-size: 20px; letter-spacing: -.045em; }
+#appVersion { font-size: 12px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
+@media(max-width: 359px) {
+  header .logo { width: 28px; height: 28px; }
+  header b { font-size: 17px; }
+  header > div:first-child { gap: 6px; }
+  header #installApp { padding-inline: 1px; font-size: 13px; }
+}
 header small, small, .muted, footer { color: var(--quiet); }
 #installApp { background: transparent; color: var(--quiet); border: 0; font-size: 14px; padding-right: 4px; }
 #installApp::before { content: '↓'; margin-right: 6px; }
