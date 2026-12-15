@@ -324,3 +324,16 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
   .lessonhead::before { background-size: auto 54%; }
   #pages button { font-size: 14px; }
 }
+
+/* Keep review controls out of the way until a lesson is due. */
+#dueBox { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+#dueBox button { flex:1; font-size:14px; padding:9px 6px; min-height:44px; }
+#dueFocus, .focusTag { color:#934915; background:#fff2dc; border-color:transparent; }
+.focusTag { padding:3px 6px; border-radius:6px; }
+.original { display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:600; }
+.explain summary { color:var(--brand); font-size:14px; }
+.explain p { white-space:pre-line; background:var(--paper); border-radius:10px; padding:12px; line-height:1.8; font-size:14px; }
+#drFields label { display:block; }
+#drWork { width:100%; }
+#drPlan .plan { overflow-wrap:anywhere; }
+#drOld > details > summary { color:var(--brand); }
