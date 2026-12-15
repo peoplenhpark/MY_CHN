@@ -25,7 +25,7 @@ button, a, select { touch-action: manipulation; }
     top: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 5px;
     padding: max(8px, env(safe-area-inset-top)) 0 8px;
     margin-bottom: 12px;
@@ -51,29 +51,6 @@ button, a, select { touch-action: manipulation; }
   }
   .box { margin-top: 14px; padding: 18px 15px; border-radius: 18px; }
   .spread > *, .row > *, .options > * { min-width: 0; }
-  #intro { padding: 23px 19px; border-radius: 18px; }
-  #intro .wave { opacity: .18; width: 65%; right: -18%; }
-  #intro p { max-width: 100%; margin: 12px 0 18px; }
-  #intro h1 { font-size: clamp(25px, 7vw, 32px); }
-  #intro button { width: 100%; min-height: 48px; }
-  .modes { grid-template-columns: 1fr; gap: 8px; }
-  .mode {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 2px 6px;
-    padding: 11px 12px;
-    font-size: 15px;
-    line-height: 1.4;
-  }
-  .mode i { margin: 0; align-self: center; }
-  .mode small { grid-column: 2; margin: 0; font-size: 13px; line-height: 1.4; }
-  #levels { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-  #levels button { min-height: 70px; padding: 10px 3px; }
-  #levels b { font-size: 14px; }
-  #levels span { margin-top: 4px; font-size: 12px; line-height: 1.35; word-break: normal; overflow-wrap: anywhere; }
-  #settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  #settings label { display: flex; flex-direction: column; align-items: stretch; gap: 5px; font-size: 13px; }
-  #settings select { width: 100%; padding: 10px; }
   .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .tools .grow { display: none; }
   .tools input, .tools select { width: 100%; grid-column: 1 / -1; }
@@ -200,9 +177,7 @@ button, a, select { touch-action: manipulation; }
 }
 
 @media (min-width: 701px) and (max-width: 1000px) and (max-height: 500px) {
-  nav#pages { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .mode small { font-size: 12px; }
+  nav#pages { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .sounds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html { scroll-padding-top: 70px; }
 }
@@ -210,4 +185,28 @@ button, a, select { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
   html { scroll-behavior: auto; }
+}
+
+#pages button { flex: 1; }
+#shelf { gap: 6px; }
+#shelf button { flex: 1; padding-inline: 4px; font-size: 14px; }
+#shelf button[aria-pressed=true] { color: #4036c9; background: #e8e7ff; border-color: #b4afff; }
+summary { cursor: pointer; padding: 12px 0; min-height: 44px; font-weight: 600; }
+details.box.hint { padding-block: 4px; }
+.hint summary, .actions summary { color: #4843d9; }
+.actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 16px; align-items: center; margin: 14px 0; }
+.actions details[open] { grid-column: 1/-1; }
+.actions .rcontrols { margin: 0 0 8px; }
+.actions > button.main { width: 100%; min-height: 48px; }
+.lessonPicker { width: 100%; margin-bottom: 12px; font-size: 16px; }
+#kinds { margin-top: 10px; }
+#kinds button { flex: 1; padding: 9px 4px; white-space: nowrap; }
+@media(max-width: 480px) {
+  #pages button { padding-inline: 1px; }
+  .actions { gap: 6px 10px; }
+  .actions summary { font-size: 14px; }
+  #kinds button { flex: 1 1 25%; }
+  .lessonhead { padding: 16px; }
+  .lessonhead h1 { font-size: 21px; }
+  .lessonhead p { font-size: 13px; }
 }
