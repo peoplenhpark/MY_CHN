@@ -124,3 +124,46 @@ assert.deepEqual(Object.keys(journal),[today]);
 assert.equal(journal[today].done[plan[0].id],1);
 assert.equal(reviewPlan({a:[sample('好',12,{lastStep:today})]},today).length,0);
 console.log('OK: unified priority, day boundary, shared skills, duplicate rows and weekly journal');
+
+// Drive the shipped speech scheduler with a deterministic synthesis queue.
+{
+  const controls={voiceRate:{value:'0.75'},voiceCount:{value:'3'},voiceTools:{},voiceStop:{},voiceTitle:{}};
+  const pending=new Map(),spoken=[];
+  let id=0,completed=0;
+  const context={
+    $:name=>controls[name],txt:(name,value)=>controls[name].textContent=value,
+    synth:{getVoices:()=>[],speak:u=>spoken.push(u),cancel(){}},
+    document:{querySelector:()=>null}, SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
+    setTimeout:fn=>{pending.set(++id,fn);return id},clearTimeout:key=>pending.delete(key)
+  };
+  context.window=context;
+  vm.runInNewContext('let clock,watch,voiceActive;const voiceTools=$("voiceTools"),voiceRate=$("voiceRate"),voiceCount=$("voiceCount");'+
+    html.slice(html.indexOf('function stop(){'),html.indexOf('// Voice repetitions'))+
+    html.slice(html.indexOf('let voiceJob='),html.indexOf('function countdown(')),context);
+  function advance(){
+    const [key,fn]=pending.entries().next().value;
+    pending.delete(key);fn();
+  }
+  const startVoice=()=>context.audio('你好',()=>completed++,1);
+  startVoice();
+  for(let i=0;i<3;i++){
+    assert.equal(spoken[i].lang,'zh-CN');
+    assert.equal(spoken[i].rate,0.75);
+    spoken[i].onend();
+    if(i<2){assert.equal(completed,0);advance()}
+  }
+  assert.equal(completed,1);
+  assert.equal(pending.size,0);
+  startVoice();
+  const stale=spoken.at(-1);
+  controls.voiceRate.value='0';
+  vm.runInNewContext('voiceJob.restart()',context);
+  stale.onend();
+  assert.equal(spoken.at(-1).rate,1);
+  spoken.at(-1).onend();
+  context.stop();
+  assert.equal(pending.size,0);
+  assert.equal(completed,1);
+  assert(controls.voiceStop.hidden);
+  console.log('OK: Chinese voice speed, repeats, restart, stale callbacks and cancellation');
+}

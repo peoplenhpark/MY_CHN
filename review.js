@@ -131,9 +131,10 @@ reviewHub=(()=>{
       <div class="spread"><span>11일차까지 통과한 문장</span><b>${finished.size}개</b></div>
       <small>듣기나 말하기 중 한 영역 이상을 마친 문장을 세요.</small></details>`;
   }
-  function resetView(title){
+  function resetView(title,exercise=false){
     stop();
     listening.release();
+    placeVoiceTools(dialog.querySelector('.reviewHeader'),exercise);
     txt('reviewTitle',title);
     dialog.scrollTop=0;
   }
@@ -196,7 +197,7 @@ reviewHub=(()=>{
     active.retry=false;
     const hear=active.tasks.find(t=>t.skill==='듣기');
     if(hear){
-      resetView((handled+1)+' / '+batch.length+' · 듣기');
+      resetView((handled+1)+' / '+batch.length+' · 듣기',true);
       body.replaceChildren();
       listening.guide(hear.x,body,ok=>gradeTask('듣기',ok));
     }else speak();
@@ -205,7 +206,7 @@ reviewHub=(()=>{
     const t=active.tasks.find(v=>v.skill==='말하기');
     const x=t.x;
     const day=t.step;
-    resetView((handled+1)+' / '+batch.length+' · '+t.area);
+    resetView((handled+1)+' / '+batch.length+' · '+t.area,true);
     const prompt=day===11?(x.place||x.cue||x.ko):x.ko;
     const title=day===7?'원속도로 따라 말하기':day===11?'장면을 떠올려 말하기':day===2?'뜻을 보고 말하기':'소리 내어 말하기';
     const src=safeSource(sourceOf(x));
