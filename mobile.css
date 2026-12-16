@@ -435,3 +435,18 @@ body:has(#reviewDialog[open]) {overflow:hidden;}
 #reviewDialog .listenNav,#reviewDialog #listenDue {display:none;}
 #reviewDialog .listenPanel {padding:0;border:0;}
 @media(max-width:359px){#reviewBody {padding:12px;}.reviewStats th {font-size:13px;}}
+
+/* Inline listening player */
+.hasVideo .listenPlay,.hasVideo .listenLinks,.hasVideo .listenTools {display:none;}
+.hasVideo .listenPanel {padding:12px;}
+.hasVideo h1 {font-size:20px;margin-top:6px;}
+.clipFrame {width:100%;aspect-ratio:16/9;min-height:200px;background:#111;border-radius:10px;overflow:hidden;}
+.clipFrame iframe {display:block;border:0;width:100%;height:100%;}
+.clipBar,.clipLine {display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-top:8px;}
+.clipBar button,.clipBar select,.clipLine button {min-height:44px;min-width:0;width:auto;font-size:14px;padding:0 8px;}
+.clipStatus,.clipAdjust,.clipLinks {font-size:13px;color:var(--quiet);}
+.clipStatus:not(:empty) {margin-top:6px;}
+.clipAdjust summary {cursor:pointer;line-height:44px;}
+.clipLine {grid-template-columns:auto 40px 1fr 40px auto;margin:0 0 6px;}
+.clipLinks {display:flex;justify-content:space-between;align-items:center;}
+.clipLinks a,.clipLinks button {font-size:14px;color:var(--brand);padding:0 6px;line-height:44px;}

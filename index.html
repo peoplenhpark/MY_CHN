@@ -495,7 +495,7 @@ function shelf(view){
 }
 $('shelf').onclick=e=>{if(e.target.dataset.view)shelf(e.target.dataset.view)};
 shelf('home');
-function goTab(tab){stop();document.body.classList.remove('practicing');current=tab;if(tab==='drama')paintDr();if(tab==='daily')paintDaily();if(tab==='syntax')drawG();$('pages').hidden=false;for(let b of $('pages').children){b.setAttribute('aria-current',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}if(tab==='listening')listening.show();renderSites();updateScores();renderReview();window.scrollTo(0,0)}
+function goTab(tab){listening.leave();stop();document.body.classList.remove('practicing');current=tab;if(tab==='drama')paintDr();if(tab==='daily')paintDaily();if(tab==='syntax')drawG();$('pages').hidden=false;for(let b of $('pages').children){b.setAttribute('aria-current',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}if(tab==='listening')listening.show();renderSites();updateScores();renderReview();window.scrollTo(0,0)}
 $('pages').onclick=e=>{if(e.target.dataset.tab){goTab(e.target.dataset.tab);save()}};
 let editingList;
 function editSite(i=-1,video=false){
@@ -530,7 +530,7 @@ function endSession(){
   goTab(current);
   save();
 }
-</script><script src="./listening.js"></script><script src="./review.js"></script><script>
+</script><script src="./clip.js"></script><script src="./listening.js"></script><script src="./review.js"></script><script>
 goTab(current);
 </script><script>
 (() => {

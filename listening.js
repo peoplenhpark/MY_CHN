@@ -79,6 +79,7 @@ const listening = (() => {
   function release(){
     if(!guided)return;
     halt();
+    leave();
     guided.marker.replaceWith(root);
     root.hidden=guided.hidden;
     ({row,group,index,step,speed,notice,recalled}=guided);
@@ -143,7 +144,14 @@ const listening = (() => {
     notice='';
     render();
   }
+  let video=null,original=false,videoRow=null;
+  function leave(){
+    video?.destroy();
+    video=videoRow=null;
+    root.classList.remove('hasVideo');
+  }
   function halt(){
+    video?.pause();
     stop();
     playing=false;
   }
@@ -166,7 +174,8 @@ const listening = (() => {
     const info=step===1?'<div class="listenInfo">'+fold('병음',row.py)+fold('뜻',row.ko)+(note?fold('표현 설명',note):detailsOf(row))+'</div>':'';
     const buttons=recall?'<p class="listenCue">'+esc(cue)+'</p><button class="soft" id="listenReveal">문장 확인</button>':extra?'<div class="listenChunks" lang="zh-CN">'+phrase.map((s,i)=>'<button data-part="'+i+'">'+esc(s)+'</button>').join('')+'</div>':'';
     const speedPicker=step===2?'<div class="listenTools"><select id="listenSpeed" aria-label="따라 말하기 속도">'+[0.75,0.85,1,1.1,1.2].map(v=>'<option value="'+v+'" '+(speed===v?'selected':'')+'>'+v+'배</option>').join('')+'</select><button id="listenRepeat">3회 반복</button></div>':'';
-    root.innerHTML=`
+    const embed=originalAudio.segment(source);
+    const markup=`
       <div class="listenNav">
         <select id="listenGroup" aria-label="듣기 자료">${Object.keys(names).filter(k=>k!=='due'||sets[k].length).map(k=>'<option value="'+k+'" '+(k===group?'selected':sets[k].length?'':'disabled')+'>'+names[k]+' ('+sets[k].length+')</option>').join('')}</select>
         <button id="listenPrev" aria-label="이전 문장" ${list.length===1?'disabled':''}>‹</button>
@@ -180,8 +189,9 @@ const listening = (() => {
         <h1 aria-live="polite">${labels[step]}</h1>
         <p class="listenTip">${tip}</p>
         ${buttons}
+        <div id="clipHost" hidden></div>
         <button class="listenPlay" id="listenPlay" aria-label="문장 듣기"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M9 4L28 16 9 28Z"/></svg></button>
-        <div class="listenLinks"><span>기기 음성</span>${source?'<a id="listenSource" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':''}</div>
+        <div class="listenLinks"><span>기기 음성</span>${source?'<a id="listenSource" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">'+(embed?'원본 영상':'원본 듣기 ↗')+'</a>':''}</div>
         ${speedPicker}${info}
         <p id="listenMessage" role="status">${esc(notice)}</p>
         <div class="listenActions">
@@ -190,6 +200,31 @@ const listening = (() => {
         </div>
         ${step===3?'<button class="bare" id="listenBack">따라 말하기로 돌아가기</button>':''}
       </section>`;
+    // Keep the live iframe attached while advancing through the four steps.
+    if(video&&original&&videoRow===row&&embed){
+      const fresh=document.createElement('div');
+      fresh.innerHTML=markup;
+      const panel=root.querySelector('.listenPanel'),host=$('clipHost');
+      for(const child of [...panel.children])if(child!==host)child.remove();
+      const next=fresh.querySelector('.listenPanel');
+      while(next.firstElementChild.id!=='clipHost')panel.insertBefore(next.firstElementChild,host);
+      next.firstElementChild.remove();
+      panel.append(...next.children);
+      return;
+    }
+    leave();
+    root.innerHTML=markup;
+    if(original&&embed){
+      root.classList.add('hasVideo');
+      videoRow=row;
+      const host=$('clipHost');
+      host.hidden=false;
+      video=originalAudio.mount(host,source,row.zh,()=>{original=false;render()},()=>{
+        stop();playing=false;
+        root.querySelector('.listenChunks .active')?.classList.remove('active');
+        txt('listenMessage','');
+      });
+    }
   }
   function play(text,count=1,part=null){
     halt();
@@ -257,7 +292,9 @@ const listening = (() => {
     if(!b)return;
     if(b.dataset.part!==undefined){play(parts(row)[+b.dataset.part],1,b);return}
     switch(b.id){
-      case 'listenSource': if(playing){halt();window.setTimeout(()=>{if(current==='listening'&&!playing)render()},0)}return;
+      case 'listenSource':
+        if(originalAudio.segment(b.href)){e.preventDefault();original=true;notice='';render();return}
+        if(playing){halt();window.setTimeout(()=>{if(current==='listening'&&!playing)render()},0)}return;
       case 'listenReveal': recalled=true;render();return;
       case 'listenPlay': if(playing)render();else play(row.zh);return;
       case 'listenRepeat': play(row.zh,3);return;
@@ -274,11 +311,13 @@ const listening = (() => {
     if(guided)$('reviewDialog').scrollTop=0;else window.scrollTo(0,0);
   };
   document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)video?.pause();
+    if(!document.hidden&&video)return;
     if(guided){if(document.hidden&&playing)render();return}
     if(current!=='listening'||$('reviewDialog').open)return;
     if(document.hidden&&playing)render();
     if(!document.hidden)show();
   });
   try{const saved=JSON.parse(localStorage.getItem(key)||'{}');restore(saved);listenCursor=saved.listenCursor}catch{$('storage').hidden=false}
-  return {show,restore,guide,release};
+  return {show,restore,guide,release,leave};
 })();

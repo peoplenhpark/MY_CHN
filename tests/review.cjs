@@ -61,6 +61,15 @@ const builtIn = ['dayRows','sentences'].flatMap(key=>{
   return JSON.parse(html.slice(start,html.indexOf(']',start)+1));
 });
 assert.equal(boundaries.size,builtIn.length);
+const {segment}=vm.runInNewContext(fs.readFileSync('clip.js','utf8')+'\noriginalAudio',{URL,URLSearchParams});
+assert.equal(segment('https://youtube.com.example/watch?v=JrbyqOrZF6s'),null);
+assert.equal(segment('https://youtu.be/JrbyqOrZF6s?t=1m2s&end=65').b,65);
+assert.equal(segment('https://youtube.com/shorts/w1XPW1dKas0#t=3').a,3);
+for(const [i,x] of builtIn.entries()){
+  const id=i<25?'JrbyqOrZF6s':'qIeQ3sYsBhk';
+  const clip=segment('https://youtu.be/'+id+'?t='+x.t+'s');
+  assert(clip.a!==x.t&&clip.b>clip.a&&clip.b<=x.t+30,x.zh);
+}
 for(const x of builtIn){
   const parts=boundaries.get(x.zh);
   assert(parts?.length>1 && parts.every(Boolean),x.zh);

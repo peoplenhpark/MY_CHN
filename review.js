@@ -267,6 +267,7 @@ reviewHub=(()=>{
     else if(b.id==='reviewHome')dashboard();
   });
   $('reviewOpen').onclick=()=>{
+    listening.leave();
     if(!$('practice').hidden)return;
     dashboard();
     dialog.showModal();
