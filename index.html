@@ -53,7 +53,7 @@ choices('rate',[0.55,0.65,0.75,0.85,0.95,1,1.1,1.25,1.4],'배');choices('repeat'
 try{const old=JSON.parse(localStorage.getItem(key)||'{}');data=old.data||[];prefs=old.prefs||{};mode=prefs.mode||0}catch{$('storage').hidden=false}
 level=prefs.level||0;const opts={rate:rates[level],repeat:3,gap:slack[level],order:'seq'};
 for(const id in opts)$(id).value=prefs[id]||opts[id];
-function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,sentences,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
+function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,sentences,recommendations20261216:true,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
 function groups(){let g=$('group'),before=g.value;g.replaceChildren(new Option('모든 주제',''));$('groups').replaceChildren();for(const name of new Set(data.map(x=>x.topic))){g.add(new Option(name,name));$('groups').append(new Option(name,name))}g.value=before;if(g.selectedIndex<0)g.selectedIndex=0}
 function filtered(){let term=$('search').value.trim().toLowerCase();return data.filter(x=>(!only||x.review)&&(!$('group').value||x.topic===$('group').value)&&[...fields,'topic'].some(k=>x[k].toLowerCase().includes(term)))}
 
@@ -306,6 +306,38 @@ function videoKey(url){
     /(^|\.)youtube\.com$/.test(u.hostname)?(parts[1]==='watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(parts[1])?parts[2]:null):null;
   return id?'yt:'+id:url;
 }
+function channelKey(url){
+  const u=new URL(url);
+  if(!/(^|\.)youtube\.com$/.test(u.hostname)||!u.pathname.startsWith('/@'))return url;
+  return u.pathname.split('/')[1].toLowerCase();
+}
+function addRecommendations(siteList,videoList){
+  const channels=[
+  {"name":"쓰이는 중국어만 알고싶다","url":"https://www.youtube.com/@langdyssja","category":"듣기 · 일상","note":"빠른 중국어 듣기와 일상 인사 표현"},
+  {"name":"류리ON RYURI-ON","url":"https://www.youtube.com/@ryuri-on","category":"어순 편","note":"기초 표현과 고정격식(固定搭配)"},
+  {"name":"차이나티쳐","url":"https://www.youtube.com/@%EC%B0%A8%EC%9D%B4%EB%82%98%ED%8B%B0%EC%B3%90","category":"공부 방법론","note":"긴 문장 이해와 듣기 연습법"},
+  {"name":"하이니중국어","url":"https://www.youtube.com/@Chinese_RisingStar","category":"일상 편","note":"기초 회화 100문장 반복 듣기"},
+  {"name":"미미 중국어","url":"https://www.youtube.com/@mimi_Chinese","category":"중드 편","note":"드라마로 익히는 중국어 관용어"}
+  ];
+  const clips=[
+  {"name":"빠른 중국어 바로 듣는 방법","url":"https://www.youtube.com/shorts/B3IBOdTEf24","category":"듣기","note":"쓰이는 중국어만 알고싶다"},
+  {"name":"‘조심히 가’ 중국어로?","url":"https://www.youtube.com/shorts/IiKZF6s8GzU","category":"일상 편","note":"쓰이는 중국어만 알고싶다"},
+  {"name":"자연스러운 기초 표현 10개 · 고정격식(固定搭配)","url":"https://www.youtube.com/watch?v=vQNdc8SQVsg","category":"어순 편","note":"류리ON RYURI-ON"},
+  {"name":"중국어 발음의 비밀 · 모음 완전 정복","url":"https://www.youtube.com/watch?v=cczBW_qhSuE","category":"발음 편","note":"홍미지행 중국어 발음랩"},
+  {"name":"혼자서 중국어 실력을 높이는 3가지 법칙","url":"https://www.youtube.com/watch?v=U4vEOqFxcD8","category":"공부 방법론","note":"차이나요중국어"},
+  {"name":"긴 중국어를 쉽게 이해하는 3가지 원리","url":"https://www.youtube.com/watch?v=uf9C7msSGGY","category":"어순 편","note":"차이나티쳐"},
+  {"name":"기초 중국어 회화 24 · 100문장 반복 듣기","url":"https://www.youtube.com/watch?v=9ixi7fOsyTA","category":"일상 편","note":"하이니중국어"},
+  {"name":"중국어 듣기 실력을 올리는 4가지 방법","url":"https://www.youtube.com/watch?v=zSBC-qQM0rk","category":"공부 방법론","note":"차이나티쳐"},
+  {"name":"드라마로 배우는 중국 관용어 1 · 吃闭门羹","url":"https://www.youtube.com/watch?v=vp6LmZm4bdc","category":"중드 편","note":"미미 중국어"},
+  {"name":"스토리로 외우는 기초 회화 필수 단어 300개 · 1편","url":"https://www.youtube.com/watch?v=MYUX6HFXKxc","category":"단어 공부","note":"홍미지행 중국어 발음랩"},
+  {"name":"중국어 병음 · 이중모음 발음 정리","url":"https://www.youtube.com/watch?v=q0vNa7IAPbY","category":"발음 편","note":"홍미지행 중국어 발음랩"},
+  {"name":"70개 단어로 익히는 성조와 발음 · 자음 단어 훈련 1편","url":"https://www.youtube.com/watch?v=CSVslFfPNJk","category":"발음 편","note":"홍미지행 중국어 발음랩"}
+  ];
+  for(const channel of channels)
+    if(!siteList.some(s=>channelKey(s.url)===channelKey(channel.url)))siteList.push(channel);
+  for(const clip of clips)
+    if(!videoList.some(v=>videoKey(v.url)===videoKey(clip.url)))videoList.push(clip);
+}
 function renderVideos(){
   txt('videoCount',videos.length);
   $('videoList').innerHTML=videos.map((v,i)=>{
@@ -341,8 +373,9 @@ for(const button of $('pages').children){
   picker.onchange();
 }
 try{
-  const saved=JSON.parse(localStorage.getItem(key)||'{}').videos;
-  if(Array.isArray(saved))videos=saved.map(verifiedSite);
+  const saved=JSON.parse(localStorage.getItem(key)||'{}');
+  if(Array.isArray(saved.videos))videos=saved.videos.map(verifiedSite);
+  if(!saved.recommendations20261216) addRecommendations(sites,videos);
 }catch{$('storage').hidden=false}
 renderVideos();
 function shelf(view){
