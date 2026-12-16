@@ -144,6 +144,7 @@ const listening = (() => {
     notice='';
     render();
   }
+  let showText=true;
   let video=null,original=false,videoRow=null;
   function leave(){
     video?.destroy();
@@ -152,6 +153,7 @@ const listening = (() => {
   }
   function halt(){
     video?.pause();
+    root.querySelector('.active[data-part]')?.classList.remove('active');
     stop();
     playing=false;
   }
@@ -175,6 +177,8 @@ const listening = (() => {
     const buttons=recall?'<p class="listenCue">'+esc(cue)+'</p><button class="soft" id="listenReveal">문장 확인</button>':extra?'<div class="listenChunks" lang="zh-CN">'+phrase.map((s,i)=>'<button data-part="'+i+'">'+esc(s)+'</button>').join('')+'</div>':'';
     const speedPicker=step===2?'<div class="listenTools"><select id="listenSpeed" aria-label="따라 말하기 속도">'+[0.75,0.85,1,1.1,1.2].map(v=>'<option value="'+v+'" '+(speed===v?'selected':'')+'>'+v+'배</option>').join('')+'</select><button id="listenRepeat">3회 반복</button></div>':'';
     const embed=originalAudio.segment(source);
+    const line=extra?'':`<div class="listenText" ${showText?'':'hidden'}>${spokenLine(row.zh)}</div>
+      <button class="bare" id="listenTextToggle" aria-expanded="${showText}">${showText?'문장 가리기':'문장 보기'}</button>`;
     const markup=`
       <div class="listenNav">
         <select id="listenGroup" aria-label="듣기 자료">${Object.keys(names).filter(k=>k!=='due'||sets[k].length).map(k=>'<option value="'+k+'" '+(k===group?'selected':sets[k].length?'':'disabled')+'>'+names[k]+' ('+sets[k].length+')</option>').join('')}</select>
@@ -188,7 +192,8 @@ const listening = (() => {
         <div class="spread"><small>${step+1} / 4 단계</small><small>${day?day+'일 복습':tag}</small></div>
         <h1 aria-live="polite">${labels[step]}</h1>
         <p class="listenTip">${tip}</p>
-        ${buttons}
+        ${line}${buttons}
+        ${extra&&!recall&&original&&embed?'<button class="bare" id="listenWhole">▶ 문장 듣기</button>':''}
         <div id="clipHost" hidden></div>
         <button class="listenPlay" id="listenPlay" aria-label="문장 듣기"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M9 4L28 16 9 28Z"/></svg></button>
         <div class="listenLinks"><span>기기 음성</span>${source?'<a id="listenSource" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">'+(embed?'원본 영상':'원본 듣기 ↗')+'</a>':''}</div>
@@ -290,11 +295,18 @@ const listening = (() => {
   root.onclick=e=>{
     const b=e.target.closest('button,a');
     if(!b)return;
+    if(b.classList.contains('spoken')||b.id==='listenWhole'){play(row.zh);return}
     if(b.dataset.part!==undefined){play(parts(row)[+b.dataset.part],1,b);return}
     switch(b.id){
       case 'listenSource':
         if(originalAudio.segment(b.href)){e.preventDefault();original=true;notice='';render();return}
         if(playing){halt();window.setTimeout(()=>{if(current==='listening'&&!playing)render()},0)}return;
+      case 'listenTextToggle':
+        showText=!showText;
+        root.querySelector('.listenText').hidden=!showText;
+        b.textContent=showText?'문장 가리기':'문장 보기';
+        b.setAttribute('aria-expanded',String(showText));
+        return;
       case 'listenReveal': recalled=true;render();return;
       case 'listenPlay': if(playing)render();else play(row.zh);return;
       case 'listenRepeat': play(row.zh,3);return;

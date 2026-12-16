@@ -11,6 +11,22 @@ const ids = Array.from(html.split('<script>')[0].matchAll(/\bid="([^"]+)"/g),m=>
 assert.equal(new Set(ids).size,ids.length);
 const core = html.slice(html.indexOf('const drSite='),html.indexOf('// End review rules'));
 const helpers = html.slice(html.indexOf('function safeSource'),html.indexOf('function paintArchive'));
+const installStudySite=vm.runInNewContext(
+  html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
+  html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+'\ninstallStudySite',{URL});
+const recommended=[];
+installStudySite(recommended,3);
+assert.equal(recommended[0].category,'공부 방법론');
+recommended[0].url+='?si=old';
+recommended[0].name='saved';
+installStudySite(recommended,3);
+assert.equal(recommended.length,1);
+const removed=[];
+installStudySite(removed,4);
+assert.equal(removed.length,0);
+const existingVideo=[{name:'saved',url:'https://youtu.be/L80QQ9s_FNk?si=old'}];
+installStudySite(existingVideo,3);
+assert.equal(existingVideo.length,1);
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);
 vm.runInNewContext(core+helpers+'\nthis.rows=drRows;',ctx);

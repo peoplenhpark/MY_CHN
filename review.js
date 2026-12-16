@@ -212,18 +212,20 @@ reviewHub=(()=>{
     body.innerHTML=`<section class="reviewSpeak">
       <span class="chip">${day?day+'일차 · ':''}${esc(active.bucket===day+'일차'?'말하기':active.bucket)}</span>
       <h2>${title}</h2>
-      <div class="reviewPrompt">${esc(day===7?'한 번 듣고 같은 리듬으로 말해 보세요.':prompt||'소리를 듣고 따라 해 보세요.')}</div>
+      <div class="reviewPrompt">${day===7?spokenLine(x.zh):esc(prompt||'소리를 듣고 따라 해 보세요.')}</div>
       <div class="row center"><button class="soft" id="reviewAudio">▶ 문장 듣기</button>${src?'<a class="original" href="'+esc(src)+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':''}</div>
       <p role="status" id="reviewError"></p>
       <button class="main reviewStart" id="reviewReveal">답 확인</button>
-      <div id="reviewAnswer" hidden><div class="cn" lang="zh-CN">${esc(x.zh)}</div><p>${esc(x.py||'')}</p><p>${esc(x.ko||'')}</p>
+      <div id="reviewAnswer" hidden>${spokenLine(x.zh)}<p>${esc(x.py||'')}</p><p>${esc(x.ko||'')}</p>
         <div class="reviewGrade"><button id="reviewRetry">다시 연습</button><button class="main" id="reviewPass">익혔어요</button></div>
       </div></section>`;
+    body.querySelectorAll('.spoken').forEach(b=>b.onclick=()=>$('reviewAudio').click());
     $('reviewAudio').onclick=()=>{
       stop();
       audio(x.zh,()=>{},1,()=>txt('reviewError','중국어 음성을 재생할 수 없어요. 답을 확인해 주세요.'));
     };
     $('reviewReveal').onclick=()=>{
+      if(day===7)body.querySelector('.reviewPrompt').hidden=true;
       $('reviewAnswer').hidden=false;
       $('reviewReveal').hidden=true;
       $('reviewAnswer').scrollIntoView({block:'nearest'});

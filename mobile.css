@@ -450,3 +450,20 @@ body:has(#reviewDialog[open]) {overflow:hidden;}
 .clipLine {grid-template-columns:auto 40px 1fr 40px auto;margin:0 0 6px;}
 .clipLinks {display:flex;justify-content:space-between;align-items:center;}
 .clipLinks a,.clipLinks button {font-size:14px;color:var(--brand);padding:0 6px;line-height:44px;}
+
+/* Tap the Chinese text to replay it. */
+button.spoken {
+  display:block;min-height:44px;padding:3px 0;border:0;background:transparent;
+  text-align:inherit;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;
+  color:var(--ink);font-weight:600;line-height:1.5;
+}
+button.spoken::after {
+  content:"";display:inline-block;width:17px;height:17px;margin-left:6px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235045df' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14'/%3E%3C/svg%3E");
+}
+button.spoken:active,button.spoken.sounding {color:var(--brand);background:var(--tint);}
+.stage .spoken,.listenText .spoken,.reviewSpeak .spoken {margin-inline:auto;text-align:center;}
+.listenText .spoken {font-size:23px;}
+#listenTextToggle,#listenWhole {min-height:44px;padding:4px 10px;font-size:14px;}
+#listenTextToggle ~ .listenPlay {margin-top:10px;}
+.speechError {display:block;color:#b42318;font-size:13px;}
