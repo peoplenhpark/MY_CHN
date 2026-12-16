@@ -78,3 +78,24 @@ assert.equal(isDue(spoken,'2026-12-26'),false);
 assert.equal(isDue(spoken,'2026-12-27'),true);
 assert.equal(spoken.count,4);
 console.log('OK: listening chunks, separate review and next-day recall');
+
+const hubCode=fs.readFileSync('review.js','utf8');
+new vm.Script(hubCode);
+vm.runInNewContext(hubCode.slice(0,hubCode.indexOf('reviewHub=(()=>')),ctx);
+const {reviewPlan,reviewKey,mergeReviewDays}=ctx;
+const today='2027-01-05';
+const sample=(zh,days,extra={})=>({zh,count:1,first:ctx.shiftDay(today,-days),done:[],...extra});
+const set={'어순':[sample('我懂了。',2),sample('去哪儿？',7,{done:[2]})],
+  '일상':[sample('你好吗？',4),sample('你好',2,{misses:3,review:true}),sample('再见',11,{done:[2,7]})],
+  '중드':[sample('我懂了',2,{heard:sample('',2)})],
+  '내 문장':[{zh:'今天',review:true,revisit:today},{zh:'下次',review:true,revisit:'2027-01-06'}]};
+const plan=reviewPlan(set,today);
+assert.deepEqual(Array.from(plan,x=>x.bucket),['집중 복습','밀린 복습','다시 연습','2일차','7일차','11일차']);
+assert.equal(plan[3].tasks.length,3);
+assert.equal(reviewPlan(set,today,{[reviewKey('我懂了')]:1}).length,5);
+const journal={};
+mergeReviewDays(journal,{[today]:{planned:2,done:{[plan[0].id]:1}},'2026-12-29':{planned:1}},today);
+assert.deepEqual(Object.keys(journal),[today]);
+assert.equal(journal[today].done[plan[0].id],1);
+assert.equal(reviewPlan({a:[sample('好',12,{lastStep:today})]},today).length,0);
+console.log('OK: unified priority, day boundary, shared skills, duplicate rows and weekly journal');

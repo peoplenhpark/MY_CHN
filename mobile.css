@@ -386,3 +386,52 @@ nav#pages {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(
  .listenPlay{width:62px;height:62px;margin-top:18px;}
  .listenNav select{padding-inline:6px;}
 }
+
+/* One review entry, separate from the six learning tabs. */
+#reviewOpen {border:0;background:var(--tint);color:var(--brand);min-height:44px;font-size:14px;padding:8px 12px;margin-left:auto;white-space:nowrap;}
+#reviewCount {margin-left:5px;font-variant-numeric:tabular-nums;}
+body.practicing #reviewOpen,body.practicing #installApp {display:none;}
+@media(max-width:419px){
+  header #appVersion {display:none;}
+  header #reviewOpen {font-size:13px;padding-inline:8px;}
+}
+@media(max-width:359px){header .logo {display:none;}header {gap:4px;}}
+body:has(#reviewDialog[open]) {overflow:hidden;}
+#reviewDialog {width:min(480px,calc(100% - 20px));padding:0;max-height:92dvh;overscroll-behavior:contain;color:var(--ink);}
+#reviewDialog::backdrop {background:rgba(23,27,54,.38);}
+.reviewHeader {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:8px 14px 6px 20px;background:white;z-index:3;border-bottom:1px solid var(--edge);}
+#reviewDialog button {min-height:44px;}
+#reviewClose {min-width:44px;font-size:22px;}
+#reviewBody {padding:16px 20px 20px;}
+.reviewProgress {padding:16px;background:var(--tint);border-radius:14px;color:var(--brand);}
+.reviewProgress progress {display:block;width:100%;accent-color:var(--brand);height:10px;margin:9px 0;}
+.reviewProgress span,.reviewNotice,.reviewStats p,#reviewError {font-size:13px;color:var(--quiet);}
+.reviewNotice {margin-bottom:12px;}
+.reviewGroups {margin:10px 0;}
+.reviewGroup {display:flex;width:100%;justify-content:space-between;padding:10px 4px;border:none;border-bottom:1px solid var(--edge);border-radius:0;}
+.reviewGroup b {color:var(--brand);}
+.reviewGroup[data-bucket="집중 복습"] span {color:#b23846;}
+.reviewGroup[data-bucket="밀린 복습"] span {color:#a1540c;}
+.reviewStart {width:100%;margin-top:6px;}
+#reviewDialog .reviewStart.main {min-height:50px;}
+.reviewEmpty {text-align:center;padding:28px 0 16px;}
+.reviewStats {margin-top:12px;}
+.reviewStats summary {font-size:14px;font-weight:600;color:var(--quiet);padding:12px 0;cursor:pointer;}
+.reviewStats table {width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0;font-size:14px;text-align:center;}
+.reviewStats th {padding:6px 0;font-weight:600;}
+.reviewStats td {padding:2px;}
+.reviewStats td button {font-size:13px;padding:4px 0;width:100%;background:var(--tint);border:0;color:var(--brand);}
+.reviewStats td button:disabled {opacity:1;color:var(--quiet);background:var(--paper);font-weight:400;}
+.reviewStats .spread {margin-top:12px;font-size:15px;}
+.reviewStats small {display:block;margin-top:4px;}
+.reviewSpeak {text-align:center;padding-top:8px;}
+.reviewSpeak h2 {margin-top:12px;}
+.reviewPrompt {font-size:18px;margin:20px 0;white-space:pre-wrap;}
+#reviewAnswer .cn {font-size:26px;line-height:1.4;margin-top:20px;}
+#reviewAnswer p {color:var(--quiet);font-size:15px;}
+.reviewGrade {display:flex;gap:8px;margin-top:18px;}
+.reviewGrade button {flex:1;padding-inline:4px;}
+#reviewError:not(:empty){margin-top:10px;}
+#reviewDialog .listenNav,#reviewDialog #listenDue {display:none;}
+#reviewDialog .listenPanel {padding:0;border:0;}
+@media(max-width:359px){#reviewBody {padding:12px;}.reviewStats th {font-size:13px;}}

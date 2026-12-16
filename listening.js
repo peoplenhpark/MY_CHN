@@ -65,6 +65,26 @@ const listening = (() => {
     ['我下班以后在地铁站给你打电话。','下班以后는 시간, 在地铁站은 장소, 给你는 전화를 받을 사람이에요.']
   ]);
   const root=$('listening');
+  let guided=null;
+  function guide(x,host,onGrade){
+    const marker=document.createComment('listening');
+    root.before(marker);
+    guided={marker,onGrade,row,group,index,step,speed,notice,recalled,hidden:root.hidden,cursor:listenCursor};
+    host.append(root);
+    root.hidden=false;
+    group='daily';
+    choose([x],0);
+    listenCursor=guided.cursor;
+  }
+  function release(){
+    if(!guided)return;
+    halt();
+    guided.marker.replaceWith(root);
+    root.hidden=guided.hidden;
+    ({row,group,index,step,speed,notice,recalled}=guided);
+    guided=null;
+    if(!root.hidden)show();
+  }
   const groups=()=>({daily:dayRows,syntax:sentences,drama:drRows,mine:data});
   const names={daily:'일상',syntax:'어순',drama:'중드',mine:'내 문장',due:'오늘 복습'};
   const labels=['그냥 듣기','나누어 이해하기','따라 말하기','다시 듣기'];
@@ -86,7 +106,7 @@ const listening = (() => {
       const lookup=new Map(all[key].map(x=>[id(x),x]));
       for(const r of records){
         const h=r?.heard;
-        if(!h||!Number.isSafeInteger(h.count)||h.count<1||!Number.isSafeInteger(h.at))continue;
+        if(!h||!Number.isSafeInteger(h.count)||h.count<0||(!h.count&&(!drValid(h.first)||!drValid(h.revisit)))||!Number.isSafeInteger(h.at))continue;
         const x=lookup.get(id(r));
         if(!x||x.heard?.at>=h.at)continue;
         x.heard={...historyOf(h),at:h.at,count:h.count,review:h.review===true};
@@ -134,7 +154,7 @@ const listening = (() => {
     const source=safeSource(sourceOf(row));
     const phrase=parts(row);
     const h=row.heard;
-    const tag=due(row)?(h.misses?'다시 연습':'오늘 복습'):h?(h.review?'복습 예정':'들었어요'):'';
+    const tag=due(row)?(h.misses?'다시 연습':'오늘 복습'):h?(h.review||!h.count?'복습 예정':'들었어요'):'';
     const day=h&&due(row)?dueStep(h):0;
     const cue=day===2?row.ko:day===11?(row.place||row.ko):'';
     const recall=step===2&&cue&&!recalled;
@@ -207,6 +227,8 @@ const listening = (() => {
     say();
   }
   function grade(ok){
+    if(guided){guided.onGrade(ok);return}
+    const logged=reviewHub?.ordinary(row,'듣기',ok);
     const today=localDay();
     const h=row.heard||{count:0,...historyOf({})};
     const first=!h.first;
@@ -214,6 +236,7 @@ const listening = (() => {
     if(first&&ok)h.revisit=shiftDay(today,1);
     h.at=Date.now();
     row.heard=h;
+    logged?.();
     const list=pools()[group];
     const old=group;
     if(!list.length)group='daily';
@@ -248,13 +271,14 @@ const listening = (() => {
       default:return;
     }
     if(['listenPrev','listenNext','listenDue'].includes(b.id))save();
-    window.scrollTo(0,0);
+    if(guided)$('reviewDialog').scrollTop=0;else window.scrollTo(0,0);
   };
   document.addEventListener('visibilitychange',()=>{
-    if(current!=='listening')return;
+    if(guided){if(document.hidden&&playing)render();return}
+    if(current!=='listening'||$('reviewDialog').open)return;
     if(document.hidden&&playing)render();
     if(!document.hidden)show();
   });
   try{const saved=JSON.parse(localStorage.getItem(key)||'{}');restore(saved);listenCursor=saved.listenCursor}catch{$('storage').hidden=false}
-  return {show,restore};
+  return {show,restore,guide,release};
 })();
