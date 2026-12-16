@@ -266,8 +266,8 @@ nav#pages {
 .lessonhead h1 { font-size: clamp(22px,3vw,28px); line-height: 1.4; }
 .lessonhead p { color: #555c79; margin: 6px 0 0; font-size: 14px; }
 .lessonhead a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand); font-weight: 600; font-size: 14px; margin-bottom: -12px; }
-#videoCategory { width:100%; min-width:0; min-height:44px; margin:12px 0 0; padding:10px 12px; background:var(--paper); color:var(--brand); font-weight:600; }
-#videoList .chip { display:inline-block; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+#videoCategory, #siteCategory { width:100%; min-width:0; min-height:44px; margin:12px 0 0; padding:10px 12px; background:var(--paper); color:var(--brand); font-weight:600; }
+#videoList .chip, #resources .chip { display:inline-block; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
 .box, .siteItem, .sounds article { border: 1px solid var(--edge); box-shadow: none; border-radius: 16px; }
 .box { margin-top: 16px; }
 h2 { letter-spacing: -.04em; }

@@ -36,7 +36,9 @@
 <select id="videoCategory" aria-label="추천 영상 분류" aria-controls="videoList"></select>
 <div id="videoList"></div>
 </section>
-<div id="sites" hidden><section class="box"><div class="spread"><h2>추천 사이트 <span id="siteCount" class="chip"></span></h2><button id="siteAdd" class="main">＋ 사이트 추가</button></div><div id="resources"></div><p class="muted spaced">사이트 목록과 메모는 이 브라우저에 저장됩니다. 사이트를 삭제해도 학습 원본 자료는 유지됩니다.</p></section></div><dialog id="siteDialog"><form id="siteForm"><div class="spread"><h2 id="siteTitle"></h2><button type="button" class="bare" id="siteClose">닫기 ×</button></div><label><span id="resourceLabel">사이트 이름</span><input required maxlength="100" id="siteName"></label><label>주소<input required type="url" id="siteUrl" maxlength="1500" placeholder="https://"></label><label>분류<input id="siteGroup" maxlength="60" placeholder="발음 편"></label><label>메모<textarea rows="3" maxlength="800" id="siteNote"></textarea></label><div id="siteError" class="err" role="alert"></div><div class="spread"><button type="button" class="bare warn" id="siteDelete">삭제</button><div class="grow"></div><button class="main">저장</button></div></form></dialog>
+<div id="sites" hidden><section class="box"><div class="spread"><h2>추천 사이트 <span id="siteCount" class="chip"></span></h2><button id="siteAdd" class="main">＋ 사이트 추가</button></div>
+<select id="siteCategory" aria-label="추천 사이트 분류" aria-controls="resources"></select>
+<div id="resources"></div><p class="muted spaced">사이트 목록과 메모는 이 브라우저에 저장됩니다. 사이트를 삭제해도 학습 원본 자료는 유지됩니다.</p></section></div><dialog id="siteDialog"><form id="siteForm"><div class="spread"><h2 id="siteTitle"></h2><button type="button" class="bare" id="siteClose">닫기 ×</button></div><label><span id="resourceLabel">사이트 이름</span><input required maxlength="100" id="siteName"></label><label>주소<input required type="url" id="siteUrl" maxlength="1500" placeholder="https://"></label><label>분류<input id="siteGroup" maxlength="60" placeholder="발음 편"></label><label>메모<textarea rows="3" maxlength="800" id="siteNote"></textarea></label><div id="siteError" class="err" role="alert"></div><div class="spread"><button type="button" class="bare warn" id="siteDelete">삭제</button><div class="grow"></div><button class="main">저장</button></div></form></dialog>
 <div id="home" hidden>
 <div hidden><select id="rate"></select><select id="repeat"></select><select id="gap"></select><select id="order"><option value="seq">등록순</option><option value="mix">무작위</option></select></div>
 <section class="box"><div class="spread"><h2>내 문장함 <span class="chip" id="total"></span></h2><button class="main" id="add">＋ 문장 추가</button></div><p class="muted">저장한 문장은 중드 → 대사 담기에서 선택해 연습하세요.</p><div><button class="bare" id="bulk">여러 문장 추가</button></div><div class="tools"><button id="all">전체</button><button id="review">다시 연습</button><select id="group" aria-label="주제"></select><div class="grow"></div><input type="search" id="search" placeholder="문장 검색" aria-label="문장 검색"></div><div id="list"></div></section></div>
@@ -341,15 +343,21 @@ function addRecommendations(siteList,videoList){
 }
 const videoCategory=$('videoCategory');
 videoCategory.onchange=()=>renderVideos();
-function renderVideos(selected=videoCategory.value){
+const siteCategory=$('siteCategory');
+siteCategory.onchange=()=>renderSites();
+function updateCategories(picker,items,countId,selected){
   const counts=new Map();
-  for(const v of videos)counts.set(v.category,(counts.get(v.category)||0)+1);
+  for(const v of items)counts.set(v.category,(counts.get(v.category)||0)+1);
   const active=counts.has(selected)?selected:'';
-  videoCategory.replaceChildren(new Option('전체 분류',''));
-  for(const [name,count] of counts)videoCategory.add(new Option(name+' ('+count+')',name));
-  videoCategory.value=active;
-  videoCategory.hidden=!videos.length;
-  txt('videoCount',active?counts.get(active):videos.length);
+  picker.replaceChildren(new Option('전체 분류',''));
+  for(const [name,count] of counts)picker.add(new Option(name+' ('+count+')',name));
+  picker.value=active;
+  picker.hidden=!items.length;
+  txt(countId,active?counts.get(active):items.length);
+  return active;
+}
+function renderVideos(selected=videoCategory.value){
+  const active=updateCategories(videoCategory,videos,'videoCount',selected);
   $('videoList').innerHTML=videos.map((v,i)=>{
     if(active&&v.category!==active)return '';
     const lesson=originals.find(([url])=>videoKey(url)===videoKey(v.url));
@@ -370,7 +378,13 @@ try{let st=JSON.parse(localStorage.getItem(key)||'{}');if(Array.isArray(st.sites
 const restored=st.sceneVersion===2?st.scene:st.scene===5?'all':st.scene===6?'review':st.scene;
 if(['all','review'].includes(restored)||(Number.isInteger(restored)&&sceneNames[restored]))scene=restored;
 loadDrama(st.drRows);if(!st.dramaAdded&&!sites.some(s=>s.url===drSite.url))sites.push(drSite);if(st.dramaAdded&&['sounds','syntax','daily','drama','library'].includes(st.current))current=st.current}catch{}
-function renderSites(){txt('siteCount',sites.length);$('resources').innerHTML=sites.map((s,i)=>'<article class="siteItem"><div class="spread"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(s.name)+' ↗</strong></a><span class="chip">'+esc(s.category)+'</span></div><small>'+esc(new URL(s.url).hostname)+'</small><p>'+esc(s.note)+'</p><div class="row">'+(s.url===drSite.url?'<button class="soft" data-open="drama">중드 편 보기</button><a href="https://www.youtube.com/shorts/GtnAyYCk80k" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===dSite.url?'<button class="soft" data-open="daily">일상 편 보기</button><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===gSite.url?'<button class="soft" data-open="syntax">어순 편 보기</button><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===official?'<button class="soft" data-open="1">발음 편 보기</button><a href="'+sourceClip+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':'')+'<div class="grow"></div><button data-index="'+i+'">관리</button></div></article>').join('')||'<p class="guide">사이트를 추가해 주세요.</p>'}
+function renderSites(selected=siteCategory.value){
+  const active=updateCategories(siteCategory,sites,'siteCount',selected);
+  $('resources').innerHTML=sites.map((s,i)=>{
+    if(active&&s.category!==active)return '';
+    return '<article class="siteItem"><div class="spread"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(s.name)+' ↗</strong></a>'+(active?'':'<span class="chip">'+esc(s.category)+'</span>')+'</div><small>'+esc(new URL(s.url).hostname)+'</small><p>'+esc(s.note)+'</p><div class="row">'+(s.url===drSite.url?'<button class="soft" data-open="drama">중드 편 보기</button><a href="https://www.youtube.com/shorts/GtnAyYCk80k" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===dSite.url?'<button class="soft" data-open="daily">일상 편 보기</button><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===gSite.url?'<button class="soft" data-open="syntax">어순 편 보기</button><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===official?'<button class="soft" data-open="1">발음 편 보기</button><a href="'+sourceClip+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':'')+'<div class="grow"></div><button data-index="'+i+'">관리</button></div></article>';
+  }).join('')||'<p class="guide">사이트를 추가해 주세요.</p>';
+}
 // A single lesson opens directly. Additional siblings get a compact chooser.
 for(const button of $('pages').children){
   const page=$(button.dataset.tab), lessons=[...page.querySelectorAll(':scope > [data-lesson]')];
@@ -407,10 +421,11 @@ function editSite(i=-1,video=false){
   const s=editingList[i];
   txt('resourceLabel',video?'영상 제목':'사이트 이름');
   txt('siteTitle',video?(s?'추천 영상 관리':'영상 추가'):(s?'추천 사이트 관리':'사이트 추가'));
-  $('siteDelete').hidden=!s;$('siteName').value=s?.name||'';$('siteUrl').value=s?.url||'';$('siteGroup').value=s?.category||(video?videoCategory.value:'');$('siteNote').value=s?.note||'';txt('siteError','');$('siteDialog').showModal()}
+  $('siteDelete').hidden=!s;$('siteName').value=s?.name||'';$('siteUrl').value=s?.url||'';$('siteGroup').value=s?.category||(video?videoCategory.value:siteCategory.value);$('siteNote').value=s?.note||'';txt('siteError','');$('siteDialog').showModal()}
 $('siteAdd').onclick=()=>editSite();$('siteClose').onclick=()=>$('siteDialog').close();$('resources').onclick=e=>{if(e.target.dataset.index!=null)editSite(+e.target.dataset.index);if(e.target.dataset.open){goTab(e.target.dataset.open==='drama'?'drama':e.target.dataset.open==='daily'?'daily':e.target.dataset.open==='syntax'?'syntax':'sounds');save()}};
 function siteSaved(item){
-  save();$('siteDialog').close();renderSites();
+  save();$('siteDialog').close();
+  renderSites(item&&editingList===sites&&siteCategory.value?item.category:siteCategory.value);
   renderVideos(item&&editingList===videos&&videoCategory.value?item.category:videoCategory.value);
 }
 $('siteDelete').onclick=()=>{if(siteIndex>=0&&confirm('추천 목록에서 삭제할까요? 학습 자료는 남습니다.')){editingList.splice(siteIndex,1);siteSaved()}};
