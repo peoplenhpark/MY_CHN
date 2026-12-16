@@ -253,7 +253,6 @@ const listening = (() => {
     status.textContent='';
     part?.classList.add('active');
     audio(text,()=>reset(step===2?'이제 따라 말해 보세요.':''),step===2?speed:1,manual,{
-      shadow:step===2&&!part,
       cancel:()=>reset('')
     });
   }

@@ -127,17 +127,18 @@ console.log('OK: unified priority, day boundary, shared skills, duplicate rows a
 
 // Drive the shipped speech scheduler with a deterministic synthesis queue.
 {
-  const controls={voiceRate:{value:'0.75'},voiceCount:{value:'3'},voiceTools:{},voiceStop:{},voiceTitle:{}};
+  const controls={state:{textContent:'듣기'},voiceGap:{value:'3'},voiceRate:{value:'0.75'},voiceCount:{value:'3'},voiceTools:{},voiceStop:{},voiceTitle:{}};
   const pending=new Map(),spoken=[];
-  let id=0,completed=0;
+  let id=0,completed=0,delay,now=0;
   const context={
     $:name=>controls[name],txt:(name,value)=>controls[name].textContent=value,
     synth:{getVoices:()=>[],speak:u=>spoken.push(u),cancel(){}},
     document:{querySelector:()=>null}, SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
-    setTimeout:fn=>{pending.set(++id,fn);return id},clearTimeout:key=>pending.delete(key)
+    performance:{now:()=>now},syllables:s=>s.length,
+    setTimeout:(fn,ms)=>{delay=ms;pending.set(++id,fn);return id},clearTimeout:key=>pending.delete(key)
   };
   context.window=context;
-  vm.runInNewContext('let clock,watch,voiceActive;const voiceTools=$("voiceTools"),voiceRate=$("voiceRate"),voiceCount=$("voiceCount");'+
+  vm.runInNewContext('let clock,watch,voiceActive;const voiceTools=$("voiceTools"),voiceRate=$("voiceRate"),voiceCount=$("voiceCount"),voiceGap=$("voiceGap");'+
     html.slice(html.indexOf('function stop(){'),html.indexOf('// Voice repetitions'))+
     html.slice(html.indexOf('let voiceJob='),html.indexOf('function countdown(')),context);
   function advance(){
@@ -150,7 +151,13 @@ console.log('OK: unified priority, day boundary, shared skills, duplicate rows a
     assert.equal(spoken[i].lang,'zh-CN');
     assert.equal(spoken[i].rate,0.75);
     spoken[i].onend();
-    if(i<2){assert.equal(completed,0);advance()}
+    if(i<2){
+      assert.equal(delay,3000);
+      assert.equal(completed,0);
+      assert.equal(controls.state.textContent,'지금 따라 말해 보세요');
+      advance();
+      assert.equal(controls.state.textContent,'듣기');
+    }
   }
   assert.equal(completed,1);
   assert.equal(pending.size,0);
@@ -160,7 +167,17 @@ console.log('OK: unified priority, day boundary, shared skills, duplicate rows a
   vm.runInNewContext('voiceJob.restart()',context);
   stale.onend();
   assert.equal(spoken.at(-1).rate,1);
+  controls.voiceGap.value='auto';
   spoken.at(-1).onend();
+  assert.equal(delay,1700);
+  now=400;
+  controls.voiceGap.value='2';
+  vm.runInNewContext('voiceJob.reschedule()',context);
+  assert.equal(delay,1600);
+  assert.equal(pending.size,1);
+  controls.voiceGap.value='0';
+  vm.runInNewContext('voiceJob.reschedule()',context);
+  assert.equal(delay,0);
   context.stop();
   assert.equal(pending.size,0);
   assert.equal(completed,1);

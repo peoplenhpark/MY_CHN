@@ -10,6 +10,9 @@
   <button type="button" id="voiceStop" aria-label="문장 음성 중지" hidden></button>
   <select id="voiceRate" aria-label="문장 음성 배속" title="자동은 연습 단계에 맞는 속도입니다"><option value="0">자동 배속</option></select>
   <select id="voiceCount" aria-label="문장 음성 반복 횟수"></select>
+  <select id="voiceGap" aria-label="문장 음성 반복 간격" title="자동 간격은 문장 길이와 배속에 맞춰집니다" hidden>
+    <option value="auto">자동 간격</option><option value="0">바로 반복</option>
+  </select>
 </div>
 </div>
 <div id="listening" hidden></div>
@@ -122,26 +125,32 @@ const voicePrefs='mychn.voice.v1';
 const voiceTools=$('voiceTools'),voiceRate=$('voiceRate'),voiceCount=$('voiceCount');
 choices('voiceRate',[0.5,0.65,0.75,0.85,0.95,1,1.1,1.2,1.25,1.5,1.75,2],'배');
 choices('voiceCount',[1,2,3,5,7,10],'회');
+const voiceGap=$('voiceGap');
+choices('voiceGap',[0.5,1,2,3,4,5,7,10,15],'초 간격');
 try{
   const saved=JSON.parse(localStorage.getItem(voicePrefs)||'{}');
-  for(const select of [voiceRate,voiceCount]){
+  for(const select of [voiceRate,voiceCount,voiceGap]){
     if([...select.options].some(o=>o.value===saved[select.id]))select.value=saved[select.id];
   }
 }catch{}
+voiceGap.hidden=Number(voiceCount.value)<2;
 function placeVoiceTools(anchor,visible=true){
   anchor.after(voiceTools);
   voiceTools.hidden=!visible;
 }
 let voiceJob=null;
 function finishVoice(){
+  voiceJob?.restorePrompt();
   voiceJob=null;
   $('voiceStop').hidden=true;
   $('voiceTitle').hidden=false;
 }
-voiceTools.onchange=()=>{
-  try{localStorage.setItem(voicePrefs,JSON.stringify({voiceRate:voiceRate.value,voiceCount:voiceCount.value}))}
+voiceTools.onchange=e=>{
+  voiceGap.hidden=Number(voiceCount.value)<2;
+  try{localStorage.setItem(voicePrefs,JSON.stringify({voiceRate:voiceRate.value,voiceCount:voiceCount.value,voiceGap:voiceGap.value}))}
   catch{$('storage').hidden=false}
-  voiceJob?.restart();
+  if(e.target===voiceGap)voiceJob?.reschedule();
+  else voiceJob?.restart();
 };
 $('voiceStop').onclick=()=>{
   const job=voiceJob;
@@ -153,8 +162,29 @@ $('voiceStop').onclick=()=>{
 };
 function audio(s,done,rateOverride,onFailure,options={}){
   const automatic=rateOverride||(sessionOpts?rates[level]:current==='sounds'?rates[+$('rl').value]:Number($('rate').value));
-  let round=0;
-  const job={cancel:options.cancel,restart(){
+  let round=0,endedAt=null;
+  const prompt=$('state');
+  let previous=null;
+  function restorePrompt(){
+    if(previous!==null){prompt.textContent=previous;previous=null}
+  }
+  function reschedule(){
+    if(endedAt===null||voiceJob!==job)return;
+    clearTimeout(clock);
+    const gap=voiceGap.value==='auto'
+      ? Math.max(1700,syllables(s)*330/(Number(voiceRate.value)||automatic)+600)
+      : Number(voiceGap.value)*1000;
+    const remaining=Math.max(0,gap-(performance.now()-endedAt));
+    if(remaining>=450){
+      txt('voiceStop','■ 말하기');
+      if(prompt&&previous===null){
+        previous=prompt.textContent;
+        prompt.textContent='지금 따라 말해 보세요';
+      }
+    }
+    clock=setTimeout(next,remaining);
+  }
+  const job={cancel:options.cancel,restorePrompt,reschedule,restart(){
     clearTimeout(clock);
     clearTimeout(watch);
     if(voiceActive){voiceActive=null;synth.cancel()}
@@ -164,6 +194,8 @@ function audio(s,done,rateOverride,onFailure,options={}){
   voiceJob=job;
   function next(){
     if(voiceJob!==job)return;
+    restorePrompt();
+    endedAt=null;
     const rate=Number(voiceRate.value)||automatic;
     const count=Number(voiceCount.value);
     round++;
@@ -173,8 +205,8 @@ function audio(s,done,rateOverride,onFailure,options={}){
     speakOnce(s,rate,()=>{
       if(voiceJob!==job)return;
       if(round===count){finishVoice();done();return}
-      const gap=options.shadow?Math.max(1700,syllables(s)*330/rate+600):550;
-      clock=setTimeout(next,gap);
+      endedAt=performance.now();
+      reschedule();
     },()=>{
       if(voiceJob!==job)return;
       finishVoice();

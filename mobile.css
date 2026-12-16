@@ -483,6 +483,11 @@ button.spoken:active,button.spoken.sounding {color:var(--brand);background:var(-
 }
 #voiceTitle,#voiceStop {width:78px;text-align:center;font-variant-numeric:tabular-nums;}
 #voiceStop {color:#b42318;}
+@media(max-width:420px){
+  #voiceTools:has(#voiceGap:not([hidden])) {gap:1px;font-size:13px;}
+  #voiceTools:has(#voiceGap:not([hidden])) :is(select,#voiceStop) {font-size:14px;padding-inline:1px;}
+  #voiceTools:has(#voiceGap:not([hidden])) :is(#voiceTitle,#voiceStop) {width:64px;white-space:nowrap;}
+}
 #voiceTools select:hover,#voiceStop:hover {background:var(--tint);}
 body.practicing #lessonNav {display:none;}
 #reviewDialog #voiceTools {border-bottom:1px solid var(--edge);}
