@@ -285,7 +285,10 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
 .actions { margin-block: 16px 6px; }
 .actions button.main::before { content: ''; display: inline-block; border: 6px solid transparent; border-left: 9px solid currentColor; margin-right: 4px; }
 #sounds details.box.hint { background: transparent; border: 0; margin: 4px 0; padding: 0 3px; }
-#sounds [data-lesson] > section.box { margin: 0; background: transparent; border: 0; padding: 0; }
+#soundSwitch { display:flex; gap:6px; margin-bottom:12px; }
+#soundSwitch button { flex:1; min-height:44px; color:var(--quiet); }
+#soundSwitch button[aria-pressed=true] { color:var(--brand); background:var(--tint); border-color:transparent; }
+#sounds #soundPractice { margin: 0; background: transparent; border: 0; padding: 0; }
 #sounds .actions { margin: 14px 0 18px; }
 .sounds { gap: 14px; }
 .sounds article { background: white; padding: 16px 18px; }

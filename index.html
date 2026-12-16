@@ -6,9 +6,32 @@
 <button data-tab="sounds">발음</button><button data-tab="syntax">어순</button><button data-tab="daily">일상</button><button data-tab="drama">중드</button><button data-tab="library">자료함</button>
 </nav>
 <div id="sounds" hidden>
-<div data-lesson="권설음 · 성모 r">
-<section class="lessonhead"><div class="tag">발음 편　/　01　권설음</div><div class="spread"><h1>성모 r, ‘으’ 없이 시작하기</h1></div><p>진짜중국어 · 1분 36초</p><a href="https://www.youtube.com/shorts/s0d6MN9FTk4" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><details class="box hint"><summary>발음 잡는 순서</summary><div class="steps"><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=34s" target="_blank" rel="noopener noreferrer">00:34 ↗</a><b>혀 위치 잡기</b><p>혀를 억지로 말지 말고 살짝 뒤로 당겨 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=46s" target="_blank" rel="noopener noreferrer">00:46 ↗</a><b>‘으’ 붙여 보기</b><p>짧게 ‘으’ 소리를 내며 혀의 위치를 느낀 뒤 rè로 이어 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=73s" target="_blank" rel="noopener noreferrer">01:13 ↗</a><b>준비 소리 빼기</b><p>같은 혀 위치에서 소리 없이 준비하고 r로 바로 시작하세요.</p></div></div></details><section class="box"><div class="spread"><h2>영상 속 표현 <span class="chip">6</span></h2><small>실제 발음에서는 ‘으’를 빼세요.</small></div><div class="actions"><button class="main" id="speakAll">6개 따라 말하기</button><details><summary>연습 설정</summary><div class="row rcontrols"><label>단계 <select id="rl" aria-label="발음 속도 단계"><option value="0">1단계</option><option value="1">2단계</option><option value="2">3단계</option><option value="3">4단계</option><option value="4">5단계</option></select></label><label>반복 <select id="rr" aria-label="발음 반복 횟수"></select></label></div></details></div><div class="sounds"><article><div class="row"><b lang="zh-CN" class="cn">热</b><span class="pin">rè</span></div><p>덥다 · 뜨겁다</p><div class="row"><button data-play="0" class="soft" aria-label="热 듣기">듣기</button><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=54s" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score0"></small></article><article><div class="row"><b lang="zh-CN" class="cn">日</b><span class="pin">rì</span></div><p>날 · 일</p><div class="row"><button data-play="1" class="soft" aria-label="日 듣기">듣기</button><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=57s" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score1"></small></article><article><div class="row"><b lang="zh-CN" class="cn">每日</b><span class="pin">měirì</span></div><p>매일</p><div class="row"><button data-play="2" class="soft" aria-label="每日 듣기">듣기</button><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=59s" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score2"></small></article><article><div class="row"><b lang="zh-CN" class="cn">星期日</b><span class="pin">xīngqīrì</span></div><p>일요일</p><div class="row"><button data-play="3" class="soft" aria-label="星期日 듣기">듣기</button><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=61s" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score3"></small></article><article><div class="row"><b lang="zh-CN" class="cn">生日</b><span class="pin">shēngri</span></div><p>생일</p><div class="row"><button data-play="4" class="soft" aria-label="生日 듣기">듣기</button><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=63s" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score4"></small></article><article><div class="row"><b lang="zh-CN" class="cn">认真</b><span class="pin">rènzhēn</span></div><p>진지하다 · 성실하다</p><div class="row"><button data-play="5" class="soft" aria-label="认真 듣기">듣기</button><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=67s" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score5"></small></article></div><p class="muted spaced">‘듣기’는 기기 합성음, ‘시범’은 영상 속 발음입니다. 生日는 일상 대화에서 日를 가볍게 발음하기도 해요.</p><p id="rstatus" class="err" role="status"></p></section>
+<div id="soundSwitch" role="group" aria-label="발음 선택">
+  <button data-initial="r" aria-pressed="true">성모 r</button>
+  <button data-initial="l" aria-pressed="false">성모 l</button>
 </div>
+<div data-lesson="성모 r" id="soundR">
+<section class="lessonhead"><div class="tag">발음 편　/　01　권설음</div><div class="spread"><h1>성모 r, ‘으’ 없이 시작하기</h1></div><p>진짜중국어 · 1분 36초</p><a href="https://www.youtube.com/shorts/s0d6MN9FTk4" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><details class="box hint"><summary>발음 잡는 순서</summary><div class="steps"><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=34s" target="_blank" rel="noopener noreferrer">00:34 ↗</a><b>혀 위치 잡기</b><p>혀를 억지로 말지 말고 살짝 뒤로 당겨 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=46s" target="_blank" rel="noopener noreferrer">00:46 ↗</a><b>‘으’ 붙여 보기</b><p>짧게 ‘으’ 소리를 내며 혀의 위치를 느낀 뒤 rè로 이어 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=73s" target="_blank" rel="noopener noreferrer">01:13 ↗</a><b>준비 소리 빼기</b><p>같은 혀 위치에서 소리 없이 준비하고 r로 바로 시작하세요.</p></div></div></details></div>
+<div data-lesson="성모 l" id="soundL" hidden>
+  <section class="lessonhead">
+    <div class="tag">발음 편　/　02　두 번째 음절</div>
+    <h1>성모 l, 혀끝으로 이어 말하기</h1>
+    <p>진짜중국어 · 漂亮과 交流</p>
+    <a href="https://www.youtube.com/shorts/w1XPW1dKas0" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>
+  </section>
+  <details class="box hint"><summary>발음 잡는 순서</summary><div class="steps">
+    <div><a href="https://www.youtube.com/watch?v=w1XPW1dKas0&amp;t=37s" target="_blank" rel="noopener noreferrer">00:37 ↗</a><b>혀끝 위치 찾기</b><p>piào 뒤에 ‘을’을 살짝 붙여 받침 ㄹ에서 혀끝이 닿는 자리를 느껴 보세요.</p></div>
+    <div><a href="https://www.youtube.com/watch?v=w1XPW1dKas0&amp;t=58s" target="_blank" rel="noopener noreferrer">00:58 ↗</a><b>두 번째 음절 잇기</b><p>그 자리에서 바로 liang을 이어 보세요. jiāo와 liú도 같은 방법으로 연습하세요.</p></div>
+    <div><a href="https://www.youtube.com/watch?v=w1XPW1dKas0&amp;t=79s" target="_blank" rel="noopener noreferrer">01:19 ↗</a><b>준비 소리 빼기</b><p>혀끝만 미리 대고 ‘을’은 소리 내지 마세요. 漂亮과 交流를 각각 두 음절로 말하세요.</p></div>
+  </div></details>
+</div>
+<section class="box" id="soundPractice">
+  <div class="spread"><h2>영상 속 표현 <span class="chip" id="soundCount"></span></h2><small id="soundTip"></small></div>
+  <div class="actions"><button class="main" id="speakAll">6개 따라 말하기</button><details><summary>연습 설정</summary><div class="row rcontrols"><label>단계 <select id="rl" aria-label="발음 속도 단계"><option value="0">1단계</option><option value="1">2단계</option><option value="2">3단계</option><option value="3">4단계</option><option value="4">5단계</option></select></label><label>반복 <select id="rr" aria-label="발음 반복 횟수"></select></label></div></details></div>
+  <div class="sounds" id="soundCards"></div>
+  <p class="muted spaced">‘듣기’는 기기 합성음, ‘시범’은 영상 속 발음입니다.<span id="birthdayTip"> 生日는 일상 대화에서 日를 가볍게 발음하기도 해요.</span></p>
+  <p id="rstatus" class="err" role="status"></p>
+</section>
 </div>
 <div id="syntax" hidden>
 <div data-lesson="给 · 跟 · 对">
@@ -56,7 +79,7 @@ choices('rate',[0.55,0.65,0.75,0.85,0.95,1,1.1,1.25,1.4],'배');choices('repeat'
 try{const old=JSON.parse(localStorage.getItem(key)||'{}');data=old.data||[];prefs=old.prefs||{};mode=prefs.mode||0}catch{$('storage').hidden=false}
 level=prefs.level||0;const opts={rate:rates[level],repeat:3,gap:slack[level],order:'seq'};
 for(const id in opts)$(id).value=prefs[id]||opts[id];
-function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,sentences,recommendations20261216:true,recommendationBatch:2,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
+function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,sentences,recommendations20261216:true,recommendationBatch:3,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
 function groups(){let g=$('group'),before=g.value;g.replaceChildren(new Option('모든 주제',''));$('groups').replaceChildren();for(const name of new Set(data.map(x=>x.topic))){g.add(new Option(name,name));$('groups').append(new Option(name,name))}g.value=before;if(g.selectedIndex<0)g.selectedIndex=0}
 function filtered(){let term=$('search').value.trim().toLowerCase();return data.filter(x=>(!only||x.review)&&(!$('group').value||x.topic===$('group').value)&&[...fields,'topic'].some(k=>x[k].toLowerCase().includes(term)))}
 
@@ -117,7 +140,34 @@ function start(rows){stop();document.body.classList.add('practicing');$('drama')
 function home(){stop();$('practice').hidden=true;endSession();draw();window.scrollTo(0,0)}
 $('exit').onclick=home;groups();draw();
 
-const official='https://www.youtube.com/@realchinese2534', sourceClip='https://www.youtube.com/shorts/s0d6MN9FTk4', catalog=[["热","rè","덥다 · 뜨겁다",54],["日","rì","날 · 일",57],["每日","měirì","매일",59],["星期日","xīngqīrì","일요일",61],["生日","shēngri","생일",63],["认真","rènzhēn","진지하다 · 성실하다",67]];
+const official='https://www.youtube.com/@realchinese2534', sourceClip='https://www.youtube.com/shorts/s0d6MN9FTk4', catalog=[["热","rè","덥다 · 뜨겁다",54],["日","rì","날 · 일",57],["每日","měirì","매일",59],["星期日","xīngqīrì","일요일",61],["生日","shēngri","생일",63],["认真","rènzhēn","진지하다 · 성실하다",67],
+  ["漂亮","piàoliang","예쁘다",85,"l"],
+  ["交流","jiāoliú","교류하다 · 소통하다",87,"l"]];
+const lClip='https://www.youtube.com/shorts/w1XPW1dKas0';
+let initial='r';
+function activeDrills(){return drills.filter((_,i)=>(catalog[i][4]||'r')===initial)}
+function selectSound(value){
+  stop();
+  initial=value;
+  const isL=value==='l';
+  $('soundR').hidden=isL;
+  $('soundL').hidden=!isL;
+  for(const button of $('soundSwitch').children)button.setAttribute('aria-pressed',button.dataset.initial===initial);
+  const rows=activeDrills();
+  txt('soundCount',rows.length);
+  txt('speakAll',rows.length+'개 따라 말하기');
+  txt('soundTip',isL?'혀끝만 대고 ‘을’은 빼세요.':'실제 발음에서는 ‘으’를 빼세요.');
+  $('birthdayTip').hidden=isL;
+  $('soundCards').innerHTML=rows.map(x=>{
+    const i=drills.indexOf(x);
+    return '<article><div class="row"><b lang="zh-CN" class="cn">'+esc(x.zh)+'</b><span class="pin">'+esc(x.py)+'</span></div><p>'+esc(x.ko)+'</p><div class="row"><button data-play="'+i+'" class="soft" aria-label="'+esc(x.zh)+' 듣기">듣기</button><a href="'+esc(sourceOf(x))+'" target="_blank" rel="noopener noreferrer">시범 ↗</a></div><small id="score'+i+'"></small></article>';
+  }).join('');
+  updateScores();
+}
+function updateScores(){
+  for(const x of activeDrills())txt('score'+drills.indexOf(x),x.count?'연습 '+x.count+'회'+(x.misses>=3?' · 집중 복습':x.review?' · 복습 필요':' · '+x.best+'단계 통과'):'');
+  txt('rstatus','');
+}
 let baseSite={name:'진짜중국어Real Chinese',url:official,category:'발음 편',note:'성모 r 연습 · 혀 위치를 잡고 ‘으’ 소리를 빼는 시범'};
 const gSite={name:'차이나요중국어',url:'https://www.youtube.com/@chinayoclass',category:'어순 편',note:'给 · 跟 · 对 어순 확장과 실생활 말하기 30문장'},sentences=[{"id":1,"t":5,"zh":"我下班以后给你打电话。","py":"Wǒ xiàbān yǐhòu gěi nǐ dǎ diànhuà.","ko":"퇴근하면 너한테 전화할게.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":2,"t":37,"zh":"我下班以后在地铁站给你打电话。","py":"Wǒ xiàbān yǐhòu zài dìtiězhàn gěi nǐ dǎ diànhuà.","ko":"퇴근하면 지하철역에서 너한테 전화할게.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":3,"t":73,"zh":"我一会儿给老师发消息。","py":"Wǒ yíhuìr gěi lǎoshī fā xiāoxi.","ko":"이따가 선생님께 메시지를 보낼 거야.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":4,"t":106,"zh":"我一会儿再用微信给老师发消息。","py":"Wǒ yíhuìr zài yòng Wēixìn gěi lǎoshī fā xiāoxi.","ko":"이따가 위챗으로 선생님께 다시 메시지를 보낼 거야.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":5,"t":143,"zh":"我一会儿再给老师发消息。","py":"Wǒ yíhuìr zài gěi lǎoshī fā xiāoxi.","ko":"이따가 선생님께 다시 메시지를 보낼 거야.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":6,"t":176,"zh":"我周末给孩子做饭。","py":"Wǒ zhōumò gěi háizi zuò fàn.","ko":"주말에는 아이에게 밥을 해 줘.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":7,"t":207,"zh":"我周末经常在家给孩子做饭。","py":"Wǒ zhōumò jīngcháng zài jiā gěi háizi zuò fàn.","ko":"주말에는 집에서 아이에게 자주 밥을 해 줘.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":8,"t":242,"zh":"我今天晚上跟朋友吃饭。","py":"Wǒ jīntiān wǎnshang gēn péngyou chī fàn.","ko":"오늘 저녁에 친구랑 밥 먹어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":9,"t":275,"zh":"我今天晚上在外边跟朋友吃饭。","py":"Wǒ jīntiān wǎnshang zài wàibian gēn péngyou chī fàn.","ko":"오늘 저녁에 밖에서 친구랑 밥 먹어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":10,"t":310,"zh":"我今晚要在外边跟朋友吃饭。","py":"Wǒ jīnwǎn yào zài wàibian gēn péngyou chī fàn.","ko":"오늘 저녁에 밖에서 친구랑 밥을 먹어야 해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":11,"t":345,"zh":"我经常跟朋友聊天儿。","py":"Wǒ jīngcháng gēn péngyou liáotiānr.","ko":"친구랑 자주 얘기해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":12,"t":376,"zh":"我下班以后经常用微信跟中国朋友聊天。","py":"Wǒ xiàbān yǐhòu jīngcháng yòng Wēixìn gēn Zhōngguó péngyou liáotiān.","ko":"퇴근하면 위챗으로 중국 친구랑 자주 얘기해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":13,"t":416,"zh":"我下班以后经常跟朋友聊天儿。","py":"Wǒ xiàbān yǐhòu jīngcháng gēn péngyou liáotiānr.","ko":"퇴근하고 친구랑 자주 얘기해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":14,"t":451,"zh":"我不想跟我老公吵架。","py":"Wǒ bù xiǎng gēn wǒ lǎogōng chǎojià.","ko":"남편이랑 말다툼하고 싶지 않아.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":15,"t":483,"zh":"我真的不想再跟我老公吵架。","py":"Wǒ zhēnde bù xiǎng zài gēn wǒ lǎogōng chǎojià.","ko":"정말 더는 남편이랑 말다툼하고 싶지 않아.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":16,"t":518,"zh":"我对汉语很感兴趣。","py":"Wǒ duì Hànyǔ hěn gǎn xìngqù.","ko":"중국어에 관심이 많아.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":17,"t":549,"zh":"我最近对用汉语聊天很感兴趣。","py":"Wǒ zuìjìn duì yòng Hànyǔ liáotiān hěn gǎn xìngqù.","ko":"요즘 중국어로 대화하는 데 관심이 많아.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":18,"t":586,"zh":"我对这次考试结果特别满意。","py":"Wǒ duì zhè cì kǎoshì jiéguǒ tèbié mǎnyì.","ko":"이번 시험 결과에 아주 만족해.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":19,"t":620,"zh":"我对中国文化不太了解。","py":"Wǒ duì Zhōngguó wénhuà bú tài liǎojiě.","ko":"중국 문화에 대해 잘 몰라.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":20,"t":653,"zh":"这本书对学习汉语很有帮助。","py":"Zhè běn shū duì xuéxí Hànyǔ hěn yǒu bāngzhù.","ko":"이 책은 중국어 공부에 큰 도움이 돼.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":21,"t":688,"zh":"我想跟你说一件事。","py":"Wǒ xiǎng gēn nǐ shuō yí jiàn shì.","ko":"너한테 한 가지 얘기하고 싶어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":22,"t":720,"zh":"我今天想跟你说一件很重要的事。","py":"Wǒ jīntiān xiǎng gēn nǐ shuō yí jiàn hěn zhòngyào de shì.","ko":"오늘 너한테 아주 중요한 얘기를 하나 하고 싶어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":23,"t":757,"zh":"我应该跟他道歉。","py":"Wǒ yīnggāi gēn tā dàoqiàn.","ko":"그 사람한테 사과해야 해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":24,"t":787,"zh":"我也要跟他道歉。","py":"Wǒ yě yào gēn tā dàoqiàn.","ko":"나도 그 사람한테 사과해야 해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":25,"t":818,"zh":"他对我特别好。","py":"Tā duì wǒ tèbié hǎo.","ko":"그는 나한테 정말 잘해 줘.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":26,"t":847,"zh":"他平时对我真的很好。","py":"Tā píngshí duì wǒ zhēnde hěn hǎo.","ko":"그는 평소에 나한테 정말 잘해 줘.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":27,"t":880,"zh":"我对你很有信心。","py":"Wǒ duì nǐ hěn yǒu xìnxīn.","ko":"난 네가 잘할 거라고 굳게 믿어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":28,"t":910,"zh":"我一直对你有信心。","py":"Wǒ yìzhí duì nǐ yǒu xìnxīn.","ko":"난 줄곧 네가 잘할 거라고 믿어 왔어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":29,"t":941,"zh":"他对我有点儿不满。","py":"Tā duì wǒ yǒudiǎnr bùmǎn.","ko":"그는 나한테 조금 불만이 있어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":30,"t":972,"zh":"他最近对我有点儿不满。","py":"Tā zuìjìn duì wǒ yǒudiǎnr bùmǎn.","ko":"그는 요즘 나한테 조금 불만이 있어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0}];let kind=sentences[0].kind;
 function loadG(a){if(!Array.isArray(a))return;for(const x of sentences){const v=a.find(y=>y?.zh===x.zh);if(v&&Number.isSafeInteger(v.count)&&v.count>=x.count){x.count=v.count;x.best=Math.max(x.best,[1,2,3,4,5].includes(v.best)?v.best:0);x.review=v.review===true;Object.assign(x,historyOf(v))}}}
@@ -206,7 +256,7 @@ const drQueue=()=>reviewQueue(drRows);
 function sourceOf(x){
   if(x.source)return x.source;
   const i=drills.indexOf(x);
-  if(i!==-1)return 'https://www.youtube.com/watch?v=s0d6MN9FTk4&t='+catalog[i][3]+'s';
+  if(i!==-1)return (catalog[i][4]==='l'?lClip:sourceClip).replace('/shorts/','/watch?v=')+'&t='+catalog[i][3]+'s';
   if(sentences.includes(x))return 'https://www.youtube.com/watch?v=qIeQ3sYsBhk&t='+x.t+'s';
   if(dayRows.includes(x))return dayVideo+'&t='+x.t+'s';
   return '';
@@ -226,7 +276,7 @@ function badgeOf(x){
   return x.misses>=3?'<span class="focusTag">집중 복습</span> ':'';
 }
 function sectionRows(){
-  return {sounds:drills,syntax:sentences,daily:dayRows,drama:drRows}[current]||[];
+  return {sounds:activeDrills(),syntax:sentences,daily:dayRows,drama:drRows}[current]||[];
 }
 function startReview(rows){
   if(!rows.length)return;
@@ -296,7 +346,8 @@ $('drStart').onclick=()=>practiceDr(drCurrent());$('drReview').onclick=()=>start
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('practice').hidden){if(current==='drama')paintDr();else renderReview()}});
 let sites=[baseSite,gSite,dSite,drSite],drills=catalog.map(([zh,py,ko])=>({zh,py,ko,cue:'',topic:'발음 편',count:0,best:0,review:false})),current='sounds',sessionOpts=null,siteIndex=-1;
 const originals=[
-  [sourceClip,'성모 r, ‘으’ 없이 시작하기',baseSite,'sounds'],
+  [sourceClip,'성모 r, ‘으’ 없이 시작하기',baseSite,'sounds','r'],
+  [lClip,'성모 l, 혀끝으로 이어 말하기',baseSite,'sounds','l'],
   ['https://www.youtube.com/watch?v=qIeQ3sYsBhk','给 · 跟 · 对 어순 익히기',gSite,'syntax'],
   [dayVideo,'다섯 장면으로 배우는 일상 표현',dSite,'daily'],
   ['https://www.youtube.com/shorts/GtnAyYCk80k','중드 대사로 하루 세 문장 연습하기',drSite,'drama']
@@ -381,7 +432,7 @@ function renderVideos(selected=videoCategory.value){
   $('videoList').innerHTML=rows.map(([v,i])=>{
     const lesson=originals.find(([url])=>videoKey(url)===videoKey(v.url));
     return '<article class="siteItem">'+(active?'':'<span class="chip">'+esc(categoryName(v.category))+'</span>')+'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'"><strong>'+esc(v.name)+' ↗</strong></a></p><small>'+esc(v.note)+'</small><div class="row">'+
-      (lesson?'<button class="soft" data-lesson-tab="'+lesson[3]+'">연습 보기</button>':'')+
+      (lesson?'<button class="soft" data-lesson-tab="'+lesson[3]+'" data-sound="'+(lesson[4]||'')+'">연습 보기</button>':'')+
       '<div class="grow"></div><button data-video="'+i+'">관리</button></div></article>';
   }).join('')||'<p class="guide">연습할 영상 링크를 추가하세요.</p>';
 }
@@ -389,7 +440,7 @@ $('videoAdd').onclick=()=>editSite(-1,true);
 $('videoList').onclick=e=>{
   const d=e.target.dataset;
   if(d.video!=null)editSite(+d.video,true);
-  if(d.lessonTab){goTab(d.lessonTab);save()}
+  if(d.lessonTab){if(d.sound)selectSound(d.sound);goTab(d.lessonTab);save()}
 };
 function verifiedSite(x){const u=new URL(x.url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password||!x.name.trim())throw Error('올바른 사이트 이름과 http 또는 https 주소를 입력하세요.');return{name:x.name.trim().slice(0,100),url:u.href,category:String(x.category||'기타').slice(0,60),note:String(x.note||'').slice(0,800)}}
 function loadR(a){if(Array.isArray(a))for(const x of drills){const s=a.find(v=>v?.zh===x.zh);if(s&&Number.isSafeInteger(s.count)&&s.count>=x.count){x.count=s.count;x.best=Math.max(x.best,[1,2,3,4,5].includes(s.best)?s.best:0);x.review=s.review===true;Object.assign(x,historyOf(s))}}}
@@ -406,7 +457,7 @@ function renderSites(selected=siteCategory.value){
 // A single lesson opens directly. Additional siblings get a compact chooser.
 for(const button of $('pages').children){
   const page=$(button.dataset.tab), lessons=[...page.querySelectorAll(':scope > [data-lesson]')];
-  if(lessons.length<2)continue;
+  if(lessons.length<2||page.id==='sounds')continue;
   const picker=document.createElement('select');
   picker.className='lessonPicker';
   picker.setAttribute('aria-label',button.textContent+' 자료 선택');
@@ -418,6 +469,11 @@ for(const button of $('pages').children){
 try{
   const saved=JSON.parse(localStorage.getItem(key)||'{}');
   if(Array.isArray(saved.videos))videos=saved.videos.map(verifiedSite);
+  if((saved.recommendationBatch||0)<3&&!videos.some(v=>videoKey(v.url)===videoKey(lClip))){
+    const rIndex=videos.findIndex(v=>videoKey(v.url)===videoKey(sourceClip));
+    const [url,name,site]=originals.find(([url])=>url===lClip);
+    videos.splice(rIndex+1,0,{url,name,category:site.category,note:site.name});
+  }
   if(!saved.recommendations20261216) addRecommendations(sites,videos);
   if((saved.recommendationBatch||0)<2) mergeVideos(videos,[
     {"url":"https://www.youtube.com/watch?v=2VdpHmBw780","name":"꼭 고쳐야 할 중국어 단어 8개 · 2부","category":"발음 편","note":"홍미지행 중국어 발음랩"},
@@ -437,7 +493,7 @@ function shelf(view){
 }
 $('shelf').onclick=e=>{if(e.target.dataset.view)shelf(e.target.dataset.view)};
 shelf('home');
-function goTab(tab){stop();document.body.classList.remove('practicing');current=tab;if(tab==='drama')paintDr();if(tab==='daily')paintDaily();if(tab==='syntax')drawG();$('pages').hidden=false;for(let b of $('pages').children){b.setAttribute('aria-current',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}renderSites();drills.forEach((x,i)=>txt('score'+i,x.count?'연습 '+x.count+'회'+(x.misses>=3?' · 집중 복습':x.review?' · 복습 필요':' · '+x.best+'단계 통과'):''));txt('rstatus','');renderReview();window.scrollTo(0,0)}
+function goTab(tab){stop();document.body.classList.remove('practicing');current=tab;if(tab==='drama')paintDr();if(tab==='daily')paintDaily();if(tab==='syntax')drawG();$('pages').hidden=false;for(let b of $('pages').children){b.setAttribute('aria-current',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}renderSites();updateScores();renderReview();window.scrollTo(0,0)}
 $('pages').onclick=e=>{if(e.target.dataset.tab){goTab(e.target.dataset.tab);save()}};
 let editingList;
 function editSite(i=-1,video=false){
@@ -458,7 +514,9 @@ $('siteDelete').onclick=()=>{if(siteIndex>=0&&confirm('추천 목록에서 삭�
 $('siteForm').onsubmit=e=>{e.preventDefault();try{let site=verifiedSite({url:$('siteUrl').value.trim(),name:$('siteName').value,category:categoryName($('siteGroup').value),note:$('siteNote').value.trim()});const identity=editingList===videos?videoKey:url=>url;if(editingList.some((v,i)=>identity(v.url)===identity(site.url)&&i!==siteIndex))throw Error('이미 등록된 주소입니다.');if(siteIndex<0)editingList.push(site);else editingList[siteIndex]=site;siteSaved(site)}catch(err){txt('siteError',err.message)}};
 choices('rr',[1,2,3,5,7,10],'회');$('rr').value=$('repeat').value;$('rl').value=level;
 $('sounds').onclick=e=>{let k=e.target.dataset.play;if(k==null)return;stop();txt('rstatus','');audio(drills[k].zh,()=>{})};
-$('speakAll').onclick=()=>practiceSection(drills,'rl','rr');
+$('speakAll').onclick=()=>practiceSection(activeDrills(),'rl','rr');
+$('soundSwitch').onclick=e=>{if(e.target.dataset.initial){selectSound(e.target.dataset.initial);renderReview()}};
+selectSound('r');
 function endSession(){
   plans.clear();
   if(sessionOpts){
