@@ -95,7 +95,7 @@ const listening = (() => {
   const due=(x,today=localDay())=>!!x.heard && (x.heard.revisit ? x.heard.revisit<=today : !!dueStep(x.heard,today));
   function pools(){
     const sets=groups();
-    sets.due=Object.values(sets).flat().filter(x=>due(x)).sort((a,b)=>b.heard.misses-a.heard.misses);
+    sets.due=reviewHub.scheduled(Object.values(sets).flat(),'듣기');
     return sets;
   }
   function restore(saved){
@@ -185,14 +185,14 @@ const listening = (() => {
         <span>${index+1} / ${list.length}</span>
         <button id="listenNext" aria-label="다음 문장" ${list.length===1?'disabled':''}>›</button>
       </div>
-      ${sets.due.length && group!=='due'?'<button id="listenDue" class="soft">오늘 복습 '+sets.due.length+'개</button>':''}
+      ${sets.due.length && group!=='due'?'<button id="listenDue" class="soft">오늘 듣기 복습 '+sets.due.length+'개</button>':''}
       <section class="listenPanel">
         <div class="listenTrack" aria-hidden="true">${labels.map((_,i)=>'<i class="'+(i<=step?'filled':'')+'"></i>').join('')}</div>
         <div class="spread"><small>${step+1} / 4 단계</small><small>${day?day+'일 복습':tag}</small></div>
         <h1 aria-live="polite">${labels[step]}</h1>
         <p class="listenTip">${tip}</p>
         ${line}${buttons}
-        ${extra&&!recall&&original&&embed?'<button class="bare" id="listenWhole">▶ 문장 듣기</button>':''}
+        ${extra&&!recall&&original&&embed?'<button class="bare" id="listenWhole">▶ 기기 음성으로 듣기</button>':''}
         <div id="clipHost" hidden></div>
         <button class="listenPlay" id="listenPlay" aria-label="문장 듣기"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M9 4L28 16 9 28Z"/></svg></button>
         <div class="listenLinks"><span>기기 음성</span>${source?'<a id="listenSource" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">'+(embed?'원본 영상':'원본 듣기 ↗')+'</a>':''}</div>
@@ -231,6 +231,12 @@ const listening = (() => {
     }
   }
   function play(text,part=null){
+    if(video){
+      const i=part?.dataset.part;
+      original=false;
+      render();
+      if(i!==undefined)part=root.querySelector('[data-part="'+i+'"]');
+    }
     halt();
     notice='';
     const toggle=$('listenPlay');
@@ -318,6 +324,6 @@ const listening = (() => {
     if(document.hidden&&playing)render();
     if(!document.hidden)show();
   });
-  try{const saved=JSON.parse(localStorage.getItem(key)||'{}');restore(saved);listenCursor=saved.listenCursor}catch{$('storage').hidden=false}
+  try{const saved=initialState;restore(saved);listenCursor=saved.listenCursor}catch{$('storage').hidden=false}
   return {show,restore,guide,release,leave};
 })();

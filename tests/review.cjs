@@ -21,6 +21,11 @@ recommended[0].url+='?si=old';
 recommended[0].name='saved';
 installStudySite(recommended,3);
 assert.equal(recommended.length,1);
+const channelIdentity=vm.runInNewContext(
+  html.slice(html.indexOf('function channelKey('),html.indexOf('function addRecommendations('))+'\nchannelKey',{URL});
+assert.equal(channelIdentity('https://www.youtube.com/@Test/videos'),channelIdentity('https://m.youtube.com/@test?si=old'));
+assert.equal(channelIdentity('https://www.youtube.com/channel/UCAbC/videos'),channelIdentity('https://youtube.com/channel/UCAbC'));
+assert.notEqual(channelIdentity('https://youtube.com/channel/UCAbC'),channelIdentity('https://youtube.com/channel/UCabc'));
 const removed=[];
 installStudySite(removed,4);
 assert.equal(removed.length,0);
@@ -45,7 +50,10 @@ assert.equal(reviewQueue([row],'2027-01-06').length,0);
 const hard={count:0};
 for(let i=0;i<3;i++)recordResult(hard,false,0,start);
 assert.equal(hard.misses,3);
-assert.equal(reviewQueue([{review:true},hard],start)[0],hard);
+// Available for manual practice right away, scheduled for tomorrow.
+assert.equal(hard.review,true);
+assert.equal(reviewQueue([hard],start).length,0);
+assert.equal(reviewQueue([{review:true},hard],'2026-12-26')[0],hard);
 recordResult(hard,true,0,start);
 assert.equal(hard.misses,0);
 assert.equal(reviewQueue([hard],start).length,0);
@@ -118,6 +126,14 @@ const plan=reviewPlan(set,today);
 assert.deepEqual(Array.from(plan,x=>x.bucket),['집중 복습','밀린 복습','다시 연습','2일차','7일차','11일차']);
 assert.equal(plan[3].tasks.length,3);
 assert.equal(reviewPlan(set,today,{[reviewKey('我懂了')]:1}).length,5);
+for(const skill of ['말하기','듣기']){
+  const r=sample('测试',2);
+  const item=skill==='듣기'?{zh:r.zh,heard:r}:r;
+  recordResult(r,false,2,today);
+  assert.equal(reviewPlan({a:[item]},today).length,0);
+  assert.equal(reviewPlan({a:[item]},ctx.shiftDay(today,1))[0].skill,skill);
+}
+assert.equal([html,hubCode,listeningScript].join('\n').split('localStorage.getItem(key)').length-1,1);
 const journal={};
 mergeReviewDays(journal,{[today]:{planned:2,done:{[plan[0].id]:1}},'2026-12-29':{planned:1}},today);
 assert.deepEqual(Object.keys(journal),[today]);
@@ -127,10 +143,14 @@ console.log('OK: unified priority, day boundary, shared skills, duplicate rows a
 
 // Drive the shipped speech scheduler with a deterministic synthesis queue.
 {
-  const controls={state:{textContent:'듣기'},voiceGap:{value:'3'},voiceRate:{value:'0.75'},voiceCount:{value:'3'},voiceTools:{},voiceStop:{},voiceTitle:{}};
+  const controls={state:{textContent:'듣기'},voiceGap:{value:'3'},voiceRate:{value:'0.75'},voiceCount:{value:'3'},voiceDialog:{},voiceStop:{},voiceGapRow:{}};
   const pending=new Map(),spoken=[];
   let id=0,completed=0,delay,now=0;
   const context={
+    voicePrefs:'mychn.voice.v1',localStorage:{setItem(key,value){
+      assert.equal(key,'mychn.voice.v1');
+      assert.equal(JSON.parse(value).voiceCount,controls.voiceCount.value);
+    }},
     $:name=>controls[name],txt:(name,value)=>controls[name].textContent=value,
     synth:{getVoices:()=>[],speak:u=>spoken.push(u),cancel(){}},
     document:{querySelector:()=>null}, SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
@@ -138,13 +158,20 @@ console.log('OK: unified priority, day boundary, shared skills, duplicate rows a
     setTimeout:(fn,ms)=>{delay=ms;pending.set(++id,fn);return id},clearTimeout:key=>pending.delete(key)
   };
   context.window=context;
-  vm.runInNewContext('let clock,watch,voiceActive;const voiceTools=$("voiceTools"),voiceRate=$("voiceRate"),voiceCount=$("voiceCount"),voiceGap=$("voiceGap");'+
+  vm.runInNewContext('let clock,watch,voiceActive;const voiceDialog=$("voiceDialog"),voiceRate=$("voiceRate"),voiceCount=$("voiceCount"),voiceGap=$("voiceGap");'+
     html.slice(html.indexOf('function stop(){'),html.indexOf('// Voice repetitions'))+
+    html.slice(html.indexOf('function updateVoiceGap()'),html.indexOf('updateVoiceGap();'))+
     html.slice(html.indexOf('let voiceJob='),html.indexOf('function countdown(')),context);
   function advance(){
     const [key,fn]=pending.entries().next().value;
     pending.delete(key);fn();
   }
+  controls.voiceCount.value='1';
+  controls.voiceDialog.onchange({target:controls.voiceCount});
+  assert.ok(controls.voiceGapRow.hidden);
+  controls.voiceCount.value='3';
+  controls.voiceDialog.onchange({target:controls.voiceCount});
+  assert.ok(!controls.voiceGapRow.hidden);
   const startVoice=()=>context.audio('你好',()=>completed++,1);
   startVoice();
   for(let i=0;i<3;i++){

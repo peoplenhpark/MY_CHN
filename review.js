@@ -8,13 +8,13 @@ function reviewKey(zh){
 }
 function reviewTask(x,skill,area,today){
   const r=skill==='듣기'?x.heard:x;
-  if(!r || r.lastStep===today || r.revisit>today)return;
+  if(!r)return;
   const step=dueStep(r,today);
+  if(!needsReview(r,today,step))return;
   const dates=[];
   if(step)dates.push(shiftDay(r.first,step));
   if(r.revisit)dates.push(r.revisit);
   if(!r.first&&r.day&&r.day<today)dates.push(shiftDay(r.day,1));
-  if(!dates.length&&!r.review&&!r.misses)return;
   const date=dates.sort()[0]||today;
   const bucket=r.misses>=3?'집중 복습':date<today?'밀린 복습':r.review||r.misses?'다시 연습':step?step+'일차':'다음 날 확인';
   const rank=['집중 복습','밀린 복습','다시 연습','다음 날 확인','2일차','7일차','11일차'].indexOf(bucket);
@@ -61,17 +61,30 @@ reviewHub=(()=>{
   let batch=[],active=null,filter=null,handled=0,failed=0,sessionDay='',timer;
   let log={};
   const count=item=>Object.keys(item.done).length;
-  function snapshot(){
+  // Reuse one plan for the header, lists and listening stages until records or date change.
+  let lastPlan=null;
+  function snapshot(rebuild=false){
     const date=localDay();
+    if(!rebuild&&lastPlan?.date===date)return lastPlan;
     for(const d of Object.keys(log))if(d<shiftDay(date,-6))delete log[d];
     const stats=log[date]??={planned:0,done:{}};
     const list=reviewPlan(courses(),date,stats.done);
     const finished=count(stats);
     stats.planned=finished+list.length;
-    return {list,stats,finished,date};
+    lastPlan={list,stats,finished,date};
+    return lastPlan;
   }
-  function refresh(){
-    const {list}=snapshot();
+  // Per-course buttons project the same tasks used by the daily set.
+  function scheduled(rows,skill){
+    const selected=new Set(rows),result=new Set();
+    for(const entry of snapshot().list){
+      for(const task of entry.tasks){
+        if(task.skill===skill&&selected.has(task.x))result.add(task.x);
+      }
+    }
+    return [...result];
+  }
+  function refresh({list}=snapshot(true)){
     txt('reviewCount',list.length);
     $('reviewOpen').setAttribute('aria-label','오늘 복습 '+list.length+'개');
     return log;
@@ -81,9 +94,10 @@ reviewHub=(()=>{
     refresh();
   }
   function mark(id,ok){
-    const {stats}=snapshot();
+    // save() refreshes the counters once after the grade is complete.
+    lastPlan=null;
+    const stats=log[localDay()]??={planned:0,done:{}};
     stats.done[id]=ok?1:2;
-    refresh();
   }
   function nextDayListening(x,today){
     if(x.heard||drills.includes(x)||x.first!==today)return;
@@ -95,6 +109,7 @@ reviewHub=(()=>{
     const first=skill==='말하기'&&ok&&!x.first;
     const scheduled=entry?.tasks.some(t=>t.x===x&&t.skill===skill);
     return ()=>{
+      lastPlan=null;
       if(first)nextDayListening(x,localDay());
       if(scheduled&&!snapshot().list.some(e=>e.id===id))mark(id,ok);
     };
@@ -158,7 +173,8 @@ reviewHub=(()=>{
     batch=[];
     filter=null;
     resetView('오늘 복습');
-    const {stats,finished,list}=snapshot();
+    const summary=snapshot();
+    const {stats,finished,list}=summary;
     const groups=new Map();
     for(const e of list)groups.set(e.bucket,(groups.get(e.bucket)||0)+1);
     const waiting=Object.values(stats.done).filter(v=>v===2).length;
@@ -168,10 +184,10 @@ reviewHub=(()=>{
       <div class="reviewProgress"><div class="spread"><b>오늘 연습</b><strong>${finished} / ${stats.planned}</strong></div>
       <progress max="${stats.planned||1}" value="${finished}"></progress>
       <span>${waiting?'내일 다시 연습 '+waiting+'개':list.length>15?'밀린 복습부터 5개씩 해보세요.':'하루 10~15개를 권장해요.'}</span></div>
-      ${list.length?`<div class="reviewGroups">${actions}</div><button class="main reviewStart" id="reviewStart">${finished?'이어서 복습':'복습 시작'} · ${Math.min(5,list.length)}개</button>`:
+      ${list.length?`<button class="main reviewStart" id="reviewStart">${Math.min(5,list.length)}문장 ${finished?'이어서 복습':'복습 시작'}</button><details class="reviewStats"><summary>복습 대상별 보기</summary><div class="reviewGroups">${actions}</div></details>`:
         '<div class="reviewEmpty">'+(finished?'오늘 복습을 마쳤어요.':'오늘 복습할 문장이 없어요.')+'<p class="muted spaced">'+upcoming()+'</p></div>'}
       ${statsTable(list)}`;
-    refresh();
+    refresh(summary);
   }
   function start(match){
     filter=match;
@@ -299,7 +315,7 @@ reviewHub=(()=>{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});
   rollover();
   try{
-    const saved=JSON.parse(localStorage.getItem(key)||'{}');
+    const saved=initialState;
     restore(saved.reviewDays);
     // Keep the day's denominator even if the app closes before the first exercise.
     if(log[last].planned && !saved.reviewDays?.[last]){
@@ -307,5 +323,5 @@ reviewHub=(()=>{
       localStorage.setItem(key,JSON.stringify(saved));
     }
   }catch{$('storage').hidden=false}
-  return {refresh,restore,ordinary};
+  return {refresh,restore,ordinary,scheduled};
 })();

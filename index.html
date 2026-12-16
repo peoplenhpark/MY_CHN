@@ -5,16 +5,27 @@
 <div id="lessonNav"><nav id="pages" aria-label="학습 메뉴">
 <button data-tab="sounds">발음</button><button data-tab="syntax">어순</button><button data-tab="listening">듣기</button><button data-tab="daily">일상</button><button data-tab="drama">중드</button><button data-tab="library">자료함</button>
 </nav>
-<div id="voiceTools" role="group" aria-label="중국어 문장 음성">
-  <span id="voiceTitle">문장 음성</span>
-  <button type="button" id="voiceStop" aria-label="문장 음성 중지" hidden></button>
-  <select id="voiceRate" aria-label="문장 음성 배속" title="자동은 연습 단계에 맞는 속도입니다"><option value="0">자동 배속</option></select>
-  <select id="voiceCount" aria-label="문장 음성 반복 횟수"></select>
-  <select id="voiceGap" aria-label="문장 음성 반복 간격" title="자동 간격은 문장 길이와 배속에 맞춰집니다" hidden>
-    <option value="auto">자동 간격</option><option value="0">바로 반복</option>
-  </select>
+<div id="voiceTools" hidden>
+  <button type="button" id="voiceStop" aria-label="기기 음성 중지" hidden></button>
 </div>
 </div>
+<button type="button" id="voiceOpen" class="bare" aria-label="음성 설정" aria-haspopup="dialog" aria-controls="voiceDialog" title="음성 설정">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 1-2h4l1 2 2 1 2-1 2 3-1 2 1 2 2 1-1 3-2 1-1 2v2l-3 2-2-1h-4l-2 1-3-2v-2l-1-2-2-1-1-3 2-1 1-2-1-2 2-3 2 1Z"/><circle cx="12" cy="12" r="3.6"/></svg>
+  <span>음성 설정</span>
+</button>
+<dialog id="voiceDialog" aria-labelledby="voiceHeading">
+  <form method="dialog">
+    <div class="spread"><h2 id="voiceHeading">기기 음성 설정</h2><button class="bare" value="close" aria-label="음성 설정 닫기">×</button></div>
+    <label>배속<select id="voiceRate" aria-label="문장 음성 배속"><option value="0">자동 배속</option></select></label>
+    <label>듣기 횟수<select id="voiceCount" aria-label="듣기 횟수"></select></label>
+    <label id="voiceGapRow" hidden>따라 말할 시간<select id="voiceGap" aria-label="따라 말할 시간">
+      <option value="auto">자동 간격</option><option value="0">바로 반복</option>
+    </select></label>
+    <p>자동 배속은 연습 단계에 맞춰져요. 말하기 횟수는 각 편의 연습 설정에서 바꿀 수 있어요.</p>
+    <button id="voiceDialogStop" type="button" class="bare">음성 중지</button>
+    <button class="main" value="done">완료</button>
+  </form>
+</dialog>
 <div id="listening" hidden></div>
 <div id="sounds" hidden>
 <div id="soundSwitch" role="group" aria-label="발음 선택">
@@ -38,7 +49,7 @@
 </div>
 <section class="box" id="soundPractice">
   <div class="spread"><h2>영상 속 표현 <span class="chip" id="soundCount"></span></h2><small id="soundTip"></small></div>
-  <div class="actions"><button class="main" id="speakAll">6개 따라 말하기</button><details><summary>연습 설정</summary><div class="row rcontrols"><label>단계 <select id="rl" aria-label="발음 속도 단계"><option value="0">1단계</option><option value="1">2단계</option><option value="2">3단계</option><option value="3">4단계</option><option value="4">5단계</option></select></label><label>반복 <select id="rr" aria-label="발음 반복 횟수"></select></label></div></details></div>
+  <div class="actions"><button class="main" id="speakAll">6개 따라 말하기</button><details><summary>연습 설정</summary><div class="row rcontrols"><label>단계 <select id="rl" aria-label="발음 속도 단계"><option value="0">1단계</option><option value="1">2단계</option><option value="2">3단계</option><option value="3">4단계</option><option value="4">5단계</option></select></label><label>말하기 횟수<select id="rr" aria-label="발음 말하기 횟수"></select></label></div></details></div>
   <div class="sounds" id="soundCards"></div>
   <p class="muted spaced">‘듣기’는 기기 합성음, ‘시범’은 영상 속 발음입니다.<span id="birthdayTip"> 生日는 일상 대화에서 日를 가볍게 발음하기도 해요.</span></p>
   <p id="rstatus" class="err" role="status"></p>
@@ -46,17 +57,17 @@
 </div>
 <div id="syntax" hidden>
 <div data-lesson="给 · 跟 · 对">
-<div id="overview"><section class="lessonhead"><div class="tag">어순 편　/　01　기초·초급</div><div class="spread"><h1>给 · 跟 · 对, 누구한테 어떻게?</h1></div><p>차이나요중국어 · 30문장</p><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><section class="box"><details class="hint"><summary>给 · 跟 · 对 구분하기</summary><div class="steps"><div><b>给 gěi · 받는 사람</b><p>전화하거나 무언가를 해 줄 때</p><strong class="cn">给你打电话</strong></div><div><b>跟 gēn · 함께하는 상대</b><p>함께 행동하거나 말을 건넬 때</p><strong class="cn">跟你说一件事</strong></div><div><b>对 duì · 태도와 감정의 대상</b><p>어떤 사람을 대하거나 신뢰할 때</p><strong class="cn">对你有信心</strong></div></div><div class="guide">장소를 더해 말해 보세요.　我下班以后 <b style="color:#4843d9">在地铁站</b> 给你打电话。<br>퇴근 후 → 지하철역에서 → 너한테 → 전화할게.</div></details><div class="row" id="kinds"></div><div class="actions"><button class="main" id="grammarStart"></button><details><summary>연습 설정</summary><div class="row rcontrols"><select id="gm" aria-label="말하기 방식"><option value="0">따라 말하기</option><option value="1">가리고 말하기</option></select><select id="gl" aria-label="어순 속도 단계"></select><select id="gr" aria-label="어순 반복 횟수"></select><select id="go" aria-label="문장 순서"><option value="seq">영상 순서</option><option value="mix">무작위</option></select></div></details></div></section></div><section class="box"><div class="spread"><h2>문장별 연습</h2><small>시간을 누르면 영상에서 해당 문장이 열려요.</small></div><div id="sentenceList"></div></section>
+<div id="overview"><section class="lessonhead"><div class="tag">어순 편　/　01　기초·초급</div><div class="spread"><h1>给 · 跟 · 对, 누구한테 어떻게?</h1></div><p>차이나요중국어 · 30문장</p><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><section class="box"><details class="hint"><summary>给 · 跟 · 对 구분하기</summary><div class="steps"><div><b>给 gěi · 받는 사람</b><p>전화하거나 무언가를 해 줄 때</p><strong class="cn">给你打电话</strong></div><div><b>跟 gēn · 함께하는 상대</b><p>함께 행동하거나 말을 건넬 때</p><strong class="cn">跟你说一件事</strong></div><div><b>对 duì · 태도와 감정의 대상</b><p>어떤 사람을 대하거나 신뢰할 때</p><strong class="cn">对你有信心</strong></div></div><div class="guide">장소를 더해 말해 보세요.　我下班以后 <b style="color:#4843d9">在地铁站</b> 给你打电话。<br>퇴근 후 → 지하철역에서 → 너한테 → 전화할게.</div></details><div class="row" id="kinds"></div><div class="actions"><button class="main" id="grammarStart"></button><details><summary>연습 설정</summary><div class="row rcontrols"><select id="gm" aria-label="말하기 방식"><option value="0">따라 말하기</option><option value="1">가리고 말하기</option></select><select id="gl" aria-label="어순 속도 단계"></select><label>말하기 횟수<select id="gr" aria-label="어순 말하기 횟수"></select></label><select id="go" aria-label="문장 순서"><option value="seq">영상 순서</option><option value="mix">무작위</option></select></div></details></div></section></div><section class="box"><div class="spread"><h2>문장별 연습</h2><small>시간을 누르면 영상에서 해당 문장이 열려요.</small></div><div id="sentenceList"></div></section>
 </div>
 </div>
 <div id="daily" hidden>
 <div data-lesson="생활 중국어">
-<div id="dailyHead"><section class="lessonhead"><div class="tag">일상 편　/　01　생활 중국어</div><div class="spread"><h1>한 장면씩, 하루 다섯 문장</h1></div><p>홍미지행 · 5장면 25문장</p><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><section class="box"><div class="spread"><h2>장면 선택</h2><span class="chip" id="dailyDone"></span></div><div id="sceneNav"></div><div class="spread"><div class="row"><button id="dailyAll">전체 25</button><button id="dailyRev"></button></div><a id="sceneLink" target="_blank" rel="noopener noreferrer">장면 처음부터 보기 ↗</a></div><div class="actions"><button id="dailyStart" class="main"></button><details><summary>연습 설정</summary><div class="row rcontrols"><select id="dm" aria-label="일상 연습 방식"><option value="0">따라 말하기</option><option value="1">가리고 말하기</option></select><select id="dl" aria-label="일상 속도 단계"></select><select id="dr" aria-label="일상 반복 횟수"></select><select id="dorder" aria-label="일상 문장 순서"><option value="seq">영상 순서</option><option value="mix">무작위</option></select></div></details></div></section></div><section class="box"><div class="spread"><h2 id="sceneTitle"></h2><small>시간을 누르면 원본 구간이 열려요.</small></div><p class="muted">영상의 표현을 낭독하기 쉽게 일부 다듬었어요. 연습 음성은 기기 합성음입니다.</p><div id="dailyRows"></div></section>
+<div id="dailyHead"><section class="lessonhead"><div class="tag">일상 편　/　01　생활 중국어</div><div class="spread"><h1>한 장면씩, 하루 다섯 문장</h1></div><p>홍미지행 · 5장면 25문장</p><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><section class="box"><div class="spread"><h2>장면 선택</h2><span class="chip" id="dailyDone"></span></div><div id="sceneNav"></div><div class="spread"><div class="row"><button id="dailyAll">전체 25</button><button id="dailyRev"></button></div><a id="sceneLink" target="_blank" rel="noopener noreferrer">장면 처음부터 보기 ↗</a></div><div class="actions"><button id="dailyStart" class="main"></button><details><summary>연습 설정</summary><div class="row rcontrols"><select id="dm" aria-label="일상 연습 방식"><option value="0">따라 말하기</option><option value="1">가리고 말하기</option></select><select id="dl" aria-label="일상 속도 단계"></select><label>말하기 횟수<select id="dr" aria-label="일상 말하기 횟수"></select></label><select id="dorder" aria-label="일상 문장 순서"><option value="seq">영상 순서</option><option value="mix">무작위</option></select></div></details></div></section></div><section class="box"><div class="spread"><h2 id="sceneTitle"></h2><small>시간을 누르면 원본 구간이 열려요.</small></div><p class="muted">영상의 표현을 낭독하기 쉽게 일부 다듬었어요. 연습 음성은 기기 합성음입니다.</p><div id="dailyRows"></div></section>
 </div>
 </div>
 <section id="drama" hidden>
 <div data-lesson="하루 세 문장">
-<div id="drMain"><section class="lessonhead"><div class="tag">중드 편　/　대사로 회화 연습</div><div class="spread"><h1>오늘의 대사, 한 문장부터</h1></div><p>중드참덕후 · 중국어 독학법</p><a href="https://www.youtube.com/shorts/GtnAyYCk80k" rel="noopener noreferrer" target="_blank">학습법 영상 ↗</a></section><section class="box"><div class="spread"><h2>오늘의 대사 <span class="chip" id="drN"></span></h2><button id="drAdd" class="soft">＋ 대사 담기</button></div><div id="drToday"></div><div class="actions"><button id="drStart" class="main">오늘의 대사 연습</button><details><summary>연습 설정</summary><div class="row rcontrols"><select id="drMode" aria-label="대사 연습 방식"><option value="0">따라 말하기</option><option value="1">가리고 말하기</option></select><select id="drSpeed" aria-label="대사 속도 단계"></select><select id="drRep" aria-label="대사 반복 횟수"></select></div></details></div></section><section class="box"><div class="spread"><h2>복습 일정 <span id="drDue" class="chip"></span></h2><button id="drReview" class="soft">복습 시작</button></div><div id="drFocus" hidden></div><details class="hint"><summary>복습 계획 보기</summary><p class="muted">처음 익힌 날부터 2일 뒤에는 뜻만 보고, 7일 뒤에는 조금 빠르게, 11일 뒤에는 장면을 떠올리며 말해요. 어려웠던 대사는 다음 날에도 확인해요. 밀린 단계는 하루에 하나씩 진행해요.</p><div id="drPlan"></div></details><details id="drArchive"><summary>지난 대사 전체 보기</summary><select id="drWork" aria-label="작품 선택" hidden></select><div id="drOld"></div></details></section></div><details class="box hint"><summary>영상 속 독학법</summary><div class="steps"><div><a href="https://www.youtube.com/watch?v=GtnAyYCk80k&amp;t=5s" target="_blank" rel="noopener noreferrer">00:05 ↗</a><b>좋아하는 중드에서 고르기</b><p>영상은 《난홍》을 예로 들어요. 대사와 뜻, 장면을 적고 하루 세 문장만 외워 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=GtnAyYCk80k&amp;t=10s" target="_blank" rel="noopener noreferrer">00:10 ↗</a><b>헷갈리는 표현 비교하기</b><p>비슷한 단어를 바꿔 써도 되는지 AI에 물어보세요. 대사 옆에서 질문 문구를 만들 수 있어요.</p></div><div><a href="https://www.youtube.com/watch?v=GtnAyYCk80k&amp;t=12s" target="_blank" rel="noopener noreferrer">00:12 ↗</a><b>간격을 두고 다시 말하기</b><p>2·7·11일 뒤에 다시 말해 보세요. 지칠 땐 좋아하는 드라마 OST를 들으며 산책해 보세요.</p></div></div></details>
+<div id="drMain"><section class="lessonhead"><div class="tag">중드 편　/　대사로 회화 연습</div><div class="spread"><h1>오늘의 대사, 한 문장부터</h1></div><p>중드참덕후 · 중국어 독학법</p><a href="https://www.youtube.com/shorts/GtnAyYCk80k" rel="noopener noreferrer" target="_blank">학습법 영상 ↗</a></section><section class="box"><div class="spread"><h2>오늘의 대사 <span class="chip" id="drN"></span></h2><button id="drAdd" class="soft">＋ 대사 담기</button></div><div id="drToday"></div><div class="actions"><button id="drStart" class="main">오늘의 대사 연습</button><details><summary>연습 설정</summary><div class="row rcontrols"><select id="drMode" aria-label="대사 연습 방식"><option value="0">따라 말하기</option><option value="1">가리고 말하기</option></select><select id="drSpeed" aria-label="대사 속도 단계"></select><label>말하기 횟수<select id="drRep" aria-label="대사 말하기 횟수"></select></label></div></details></div></section><section class="box"><div class="spread"><h2>복습 일정 <span id="drDue" class="chip"></span></h2><button id="drReview" class="soft">복습 시작</button></div><div id="drFocus" hidden></div><details class="hint"><summary>복습 계획 보기</summary><p class="muted">처음 익힌 날부터 2일 뒤에는 뜻만 보고, 7일 뒤에는 조금 빠르게, 11일 뒤에는 장면을 떠올리며 말해요. 어려웠던 대사는 다음 날에도 확인해요. 밀린 단계는 하루에 하나씩 진행해요.</p><div id="drPlan"></div></details><details id="drArchive"><summary>지난 대사 전체 보기</summary><select id="drWork" aria-label="작품 선택" hidden></select><div id="drOld"></div></details></section></div><details class="box hint"><summary>영상 속 독학법</summary><div class="steps"><div><a href="https://www.youtube.com/watch?v=GtnAyYCk80k&amp;t=5s" target="_blank" rel="noopener noreferrer">00:05 ↗</a><b>좋아하는 중드에서 고르기</b><p>영상은 《난홍》을 예로 들어요. 대사와 뜻, 장면을 적고 하루 세 문장만 외워 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=GtnAyYCk80k&amp;t=10s" target="_blank" rel="noopener noreferrer">00:10 ↗</a><b>헷갈리는 표현 비교하기</b><p>비슷한 단어를 바꿔 써도 되는지 AI에 물어보세요. 대사 옆에서 질문 문구를 만들 수 있어요.</p></div><div><a href="https://www.youtube.com/watch?v=GtnAyYCk80k&amp;t=12s" target="_blank" rel="noopener noreferrer">00:12 ↗</a><b>간격을 두고 다시 말하기</b><p>2·7·11일 뒤에 다시 말해 보세요. 지칠 땐 좋아하는 드라마 OST를 들으며 산책해 보세요.</p></div></div></details>
 </div>
 </section><dialog id="drDialog"><form id="drForm"><div class="spread"><h2>오늘의 대사 담기</h2><button id="drClose" type="button" class="bare">닫기 ×</button></div><label>기존 자료에서 선택하거나 직접 입력<select id="drPick" style="width:100%;margin-top:6px"></select></label><label>작품명 <small>선택</small><input id="drTopic" maxlength="70"></label><label>중국어 대사<input required lang="zh-CN" id="drZh" maxlength="500"></label><label>한국어 뜻 또는 상황<input required id="drKo" maxlength="500"></label><label>병음 <small>선택</small><input id="drPy" maxlength="500"></label><details class="hint" id="drFields"><summary>장면과 표현 설명 추가</summary>
 <label>회차<input id="episode" maxlength="30" placeholder="예) 2화"></label>
@@ -76,7 +87,7 @@
 <div id="home" hidden>
 <div hidden><select id="rate"></select><select id="repeat"></select><select id="gap"></select><select id="order"><option value="seq">등록순</option><option value="mix">무작위</option></select></div>
 <section class="box"><div class="spread"><h2>내 문장함 <span class="chip" id="total"></span></h2><button class="main" id="add">＋ 문장 추가</button></div><p class="muted">저장한 문장은 중드 → 대사 담기에서 선택해 연습하세요.</p><div><button class="bare" id="bulk">여러 문장 추가</button></div><div class="tools"><button id="all">전체</button><button id="review">다시 연습</button><select id="group" aria-label="주제"></select><div class="grow"></div><input type="search" id="search" placeholder="문장 검색" aria-label="문장 검색"></div><div id="list"></div></section></div>
-<section id="backup" class="box" hidden><h2>자료와 기록 백업</h2><p>기기를 바꾸기 전에 저장하세요. 불러올 때 기존 자료와 합쳐집니다.</p><div class="row spaced"><button class="bare" id="export">백업 저장</button><button class="bare" id="load">백업 불러오기</button><input id="file" type="file" hidden accept=".json,application/json"></div></section></div>
+<section id="backup" class="box" hidden><h2>자료와 기록 백업</h2><p>문장·자료·학습 기록을 저장하고 불러올 때 기존 자료와 합칩니다. 기기 음성 설정과 영상 구간 조정값은 이 기기에만 남습니다.</p><div class="row spaced"><button class="bare" id="export">백업 저장</button><button class="bare" id="load">백업 불러오기</button><input id="file" type="file" hidden accept=".json,application/json"></div></section></div>
 <div id="dueBox" hidden><button class="soft" id="dueAll"></button><button id="dueFocus"></button></div>
 <section class="box" id="practice" hidden><div class="spread"><b id="position"></b><button id="exit" class="bare">연습 종료 ×</button></div><div class="meter"><div id="bar"></div></div><div id="panel"></div></section><footer><div><button class="bare" id="copyApp" style="min-height:44px">앱 링크 복사</button><span role="status" id="linkState"></span></div><input aria-label="앱 주소" id="appURL" value="https://peoplenhpark.github.io/MY_CHN/" readonly hidden style="width:100%;max-width:400px">문장과 연습 기록은 이 브라우저에 저장됩니다. 기기를 바꾸기 전에 백업하세요.</footer></main>
 <dialog id="editor"><form id="entry"><div class="spread"><h2 id="title"></h2><button type="button" class="bare" id="cancel">닫기 ×</button></div><label>주제 <small>선택</small><input id="topic" list="groups" maxlength="70" placeholder="주제별로 모아 연습할 수 있어요"></label><datalist id="groups"></datalist><div id="single"><label>내가 말할 중국어 문장<input lang="zh-CN" id="zh" maxlength="500" autocomplete="off"></label><label>한국어 뜻 또는 상황 <small>선택</small><input id="ko" maxlength="500"></label><label>상대방의 중국어 질문 <small>선택</small><input lang="zh-CN" id="cue" maxlength="500"></label><label>병음 <small>선택</small><input id="py" maxlength="500"></label></div><div id="many"><div class="guide">한 줄에 한 문장씩 붙여 넣으세요. 중국어 문장만 있어도 됩니다. 열은 탭이나 | 로 구분합니다.<br><b>중국어 문장 | 한국어 뜻 | 상대방 질문 | 병음</b></div><label>자료 붙여넣기<textarea rows="8" id="paste"></textarea></label></div><div class="err" id="error" role="alert"></div><div class="spread"><button id="delete" class="warn bare" type="button">삭제</button><div class="grow"></div><button class="main" type="submit">저장</button></div></form></dialog><script>
@@ -88,7 +99,15 @@ let data=[],mode=0,only=false,editing=null,multi=false,prefs={},queue=[],pos=0,t
 function choices(id,values,suffix){for(const v of values)$(id).add(new Option(v+suffix,v))}
 const speeds=[2,2.6,3.2,3.8,4.5],rates=[0.65,0.75,0.85,0.95,1],slack=[2,1.5,1,0.7,0.4];let level=0;
 choices('rate',[0.55,0.65,0.75,0.85,0.95,1,1.1,1.25,1.4],'배');choices('repeat',[1,2,3,5,7,10],'회');choices('gap',[0,0.4,0.7,1,1.5,2,3,5],'초');
-try{const old=JSON.parse(localStorage.getItem(key)||'{}');data=old.data||[];prefs=old.prefs||{};mode=prefs.mode||0}catch{$('storage').hidden=false}
+// Read one snapshot before restoring lessons, listening history and the review log.
+let initialState={};
+try{
+  const stored=JSON.parse(localStorage.getItem(key)||'{}');
+  if(stored&&typeof stored==='object'&&!Array.isArray(stored))initialState=stored;
+  data=Array.isArray(initialState.data)?initialState.data:[];
+  prefs=initialState.prefs||{};
+  mode=prefs.mode||0;
+}catch{$('storage').hidden=false}
 level=prefs.level||0;const opts={rate:rates[level],repeat:3,gap:slack[level],order:'seq'};
 for(const id in opts)$(id).value=prefs[id]||opts[id];
 function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,listenCursor,reviewDays:reviewHub?.refresh(),sentences,recommendations20261216:true,recommendationBatch:4,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
@@ -109,7 +128,7 @@ const signature=x=>JSON.stringify([x.topic,x.zh,x.cue]);function merge(rows){let
 $('entry').onsubmit=e=>{e.preventDefault();let line=0;try{let rows=(multi?$('paste').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[\t|]/)):[fields.map(k=>$(k).value)]).map(a=>{line++;return make(a,$('topic').value)});if(!rows.length)throw Error('중국어 문장을 입력하세요.');if(editing){if(data.some(x=>x!==editing&&signature(x)===signature(rows[0])))throw Error('같은 주제와 질문에 이미 있는 문장이에요.');if(editing.zh!==rows[0].zh)delete editing.heard;Object.assign(editing,rows[0],{review:editing.review,count:editing.count})}else{let n=merge(rows);if(!n)throw Error('이미 등록한 문장이에요.');if(n<rows.length)alert(n+'문장 추가, 중복 '+(rows.length-n)+'문장 제외')}
  save();groups();$('editor').close();if(!editing)resetFilters();else draw()}catch(err){txt('error',(multi&&line?line+'번째 줄: ':'')+err.message)}};
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,reviewDays:reviewHub?.refresh(),data,sites,videos,drills,sentences,dayRows,drRows},null,2)],{type:'application/json'}));a.download='my-chn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;for(let s of extra)if(!sites.some(x=>x.url===s.url))sites.push(s);const previous=videos.length;for(const clip of clips)if(!videos.some(v=>videoKey(v.url)===videoKey(clip.url)))videos.push(clip);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);reviewHub.restore(backup.reviewDays);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료')}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
+$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;for(let s of extra)if(!sites.some(x=>channelKey(x.url)===channelKey(s.url)))sites.push(s);const previous=videos.length;for(const clip of clips)if(!videos.some(v=>videoKey(v.url)===videoKey(clip.url)))videos.push(clip);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);reviewHub.restore(backup.reviewDays);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료')}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
 
 let clock,watch,passed=0,paused=false,voiceActive=null;
 const synth=window.speechSynthesis;if(synth)synth.getVoices();
@@ -133,20 +152,31 @@ try{
     if([...select.options].some(o=>o.value===saved[select.id]))select.value=saved[select.id];
   }
 }catch{}
-voiceGap.hidden=Number(voiceCount.value)<2;
+const voiceOpen=$('voiceOpen'),voiceDialog=$('voiceDialog');
+function updateVoiceGap(){
+  $('voiceGapRow').hidden=voiceGap.hidden=Number(voiceCount.value)<2;
+}
+updateVoiceGap();
+voiceOpen.onclick=()=>voiceDialog.showModal();
+$('voiceDialogStop').onclick=()=>$('voiceStop').click();
+function showVoiceTools(visible){
+  voiceOpen.hidden=voiceTools.hidden=!visible;
+  if(!visible&&voiceDialog.open)voiceDialog.close();
+}
 function placeVoiceTools(anchor,visible=true){
+  const actions=anchor===$('pages')?$('installApp'):anchor.querySelector('#exit,#reviewClose');
+  actions.before(voiceOpen);
   anchor.after(voiceTools);
-  voiceTools.hidden=!visible;
+  showVoiceTools(visible);
 }
 let voiceJob=null;
 function finishVoice(){
   voiceJob?.restorePrompt();
   voiceJob=null;
   $('voiceStop').hidden=true;
-  $('voiceTitle').hidden=false;
 }
-voiceTools.onchange=e=>{
-  voiceGap.hidden=Number(voiceCount.value)<2;
+voiceDialog.onchange=e=>{
+  updateVoiceGap();
   try{localStorage.setItem(voicePrefs,JSON.stringify({voiceRate:voiceRate.value,voiceCount:voiceCount.value,voiceGap:voiceGap.value}))}
   catch{$('storage').hidden=false}
   if(e.target===voiceGap)voiceJob?.reschedule();
@@ -176,7 +206,7 @@ function audio(s,done,rateOverride,onFailure,options={}){
       : Number(voiceGap.value)*1000;
     const remaining=Math.max(0,gap-(performance.now()-endedAt));
     if(remaining>=450){
-      txt('voiceStop','■ 말하기');
+      txt('voiceStop','■ 중지 · 따라 말할 시간');
       if(prompt&&previous===null){
         previous=prompt.textContent;
         prompt.textContent='지금 따라 말해 보세요';
@@ -199,9 +229,8 @@ function audio(s,done,rateOverride,onFailure,options={}){
     const rate=Number(voiceRate.value)||automatic;
     const count=Number(voiceCount.value);
     round++;
-    $('voiceTitle').hidden=true;
     $('voiceStop').hidden=false;
-    txt('voiceStop','■ '+round+' / '+count);
+    txt('voiceStop','■ 중지 · 듣기 '+round+' / '+count);
     speakOnce(s,rate,()=>{
       if(voiceJob!==job)return;
       if(round===count){finishVoice();done();return}
@@ -286,7 +315,7 @@ function prepareItem(){
   $('sceneGo').onclick=run;
 }
 function run(){stop();paused=false;const x=queue[pos],len=syllables(x.zh.replace(/(会|天|点)儿/g,'$1')),duration=sessionOpts?Math.max(0.9,len/speeds[level]):len/speeds[level];txt('position',(pos+1)+' / '+queue.length+(current==='sounds'?' 표현 · ':' 문장 · ')+(level+1)+'단계');$('bar').style.width=100*pos/queue.length+'%';
-$('panel').innerHTML='<div class="spread"><span class="chip">반복 '+turn+' / '+$('repeat').value+'</span><small>'+plans.get(x).label+'</small></div><div id="prompt" class="stage"></div><div id="timer"><div id="timeleft"></div></div><div id="state" class="center row spaced"></div><div id="controls" class="row center spaced"><button id="pause">일시 정지</button><button class="soft" id="show">답 확인</button></div><div id="alert" role="status"></div>';
+$('panel').innerHTML='<div class="spread"><span class="chip">말하기 '+turn+' / '+$('repeat').value+'</span><small>'+plans.get(x).label+'</small></div><div id="prompt" class="stage"></div><div id="timer"><div id="timeleft"></div></div><div id="state" class="center row spaced"></div><div id="controls" class="row center spaced"><button id="pause">일시 정지</button><button class="soft" id="show">답 확인</button></div><div id="alert" role="status"></div>';
 $('prompt').innerHTML=mode===0?answer(x):mode===1?'<p>'+esc(plans.get(x).step===11&&x.place?x.place:x.ko)+'</p>':'<small>상대방 질문</small>'+spokenLine(x.cue);
 $('prompt').onclick=e=>{
   const b=e.target.closest('.spoken');
@@ -307,7 +336,7 @@ function after(){if(turn<+$('repeat').value){txt('state','잠시 후 다시 말�
 }
 function grade(){txt('state','편하게 말할 수 있나요?');$('prompt').insertAdjacentHTML('beforeend',sourceLink(queue[pos],'원본 다시 듣기'));$('controls').innerHTML='<button id="again">다시 반복</button><button id="hard" class="soft">다시 연습</button><button id="ok" class="main">익혔어요</button>';$('again').onclick=()=>{turn=1;run()};$('hard').onclick=()=>next(false);$('ok').onclick=()=>next(true)}
 function next(ok){stop();const x=queue[pos];const logged=reviewHub?.ordinary(x,'말하기',ok);recordResult(x,ok,plans.get(x).step);logged?.();if(ok){x.best=Math.max(x.best||0,level+1);passed++}save();turn=1;pos++;if(pos<queue.length){prepareItem();return}
-voiceTools.hidden=true;$('bar').style.width='100%';txt('position','연습 완료');$('panel').innerHTML='<div class="stage"><h1>'+passed+' / '+queue.length+(current==='sounds'?'개 표현':'문장')+' 완료</h1><p class="sub">'+(passed===queue.length?('오늘 연습을 마쳤어요.'):'어려웠던 '+(queue.length-passed)+'개를 복습에 담았어요.')+'</p><div class="row center"><button id="back">'+(current==='drama'?'중드 편':current==='daily'?'일상 편':current==='syntax'?'어순 편':sessionOpts?'발음 편':'문장함')+'</button><button id="redo">한 번 더 연습</button>'+(passed<queue.length?'<button id="retry" class="main">복습만 연습</button>':'')+'</div></div>';
+showVoiceTools(false);$('bar').style.width='100%';txt('position','연습 완료');$('panel').innerHTML='<div class="stage"><h1>'+passed+' / '+queue.length+(current==='sounds'?'개 표현':'문장')+' 완료</h1><p class="sub">'+(passed===queue.length?('오늘 연습을 마쳤어요.'):'어려웠던 '+(queue.length-passed)+'개를 복습에 담았어요.')+'</p><div class="row center"><button id="back">'+(current==='drama'?'중드 편':current==='daily'?'일상 편':current==='syntax'?'어순 편':sessionOpts?'발음 편':'문장함')+'</button><button id="redo">한 번 더 연습</button>'+(passed<queue.length?'<button id="retry" class="main">복습만 연습</button>':'')+'</div></div>';
 $('back').onclick=home;$('redo').onclick=()=>start(queue);if($('retry'))$('retry').onclick=()=>start(queue.filter(x=>x.review))}
 function start(rows){stop();placeVoiceTools($('practice').querySelector('.spread'));document.body.classList.add('practicing');$('drama').hidden=$('daily').hidden=$('syntax').hidden=$('pages').hidden=$('sounds').hidden=$('sites').hidden=true;queue=[...rows];if($('order').value==='mix')for(let i=queue.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}pos=passed=0;turn=1;$('library').hidden=true;$('practice').hidden=false;window.scrollTo(0,0);prepareItem()}
 function home(){stop();$('practice').hidden=true;endSession();draw();window.scrollTo(0,0)}
@@ -345,7 +374,7 @@ let baseSite={name:'진짜중국어Real Chinese',url:official,category:'발음 �
 const gSite={name:'차이나요중국어',url:'https://www.youtube.com/@chinayoclass',category:'어순 편',note:'给 · 跟 · 对 어순 확장과 실생활 말하기 30문장'},sentences=[{"id":1,"t":5,"zh":"我下班以后给你打电话。","py":"Wǒ xiàbān yǐhòu gěi nǐ dǎ diànhuà.","ko":"퇴근하면 너한테 전화할게.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":2,"t":37,"zh":"我下班以后在地铁站给你打电话。","py":"Wǒ xiàbān yǐhòu zài dìtiězhàn gěi nǐ dǎ diànhuà.","ko":"퇴근하면 지하철역에서 너한테 전화할게.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":3,"t":73,"zh":"我一会儿给老师发消息。","py":"Wǒ yíhuìr gěi lǎoshī fā xiāoxi.","ko":"이따가 선생님께 메시지를 보낼 거야.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":4,"t":106,"zh":"我一会儿再用微信给老师发消息。","py":"Wǒ yíhuìr zài yòng Wēixìn gěi lǎoshī fā xiāoxi.","ko":"이따가 위챗으로 선생님께 다시 메시지를 보낼 거야.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":5,"t":143,"zh":"我一会儿再给老师发消息。","py":"Wǒ yíhuìr zài gěi lǎoshī fā xiāoxi.","ko":"이따가 선생님께 다시 메시지를 보낼 거야.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":6,"t":176,"zh":"我周末给孩子做饭。","py":"Wǒ zhōumò gěi háizi zuò fàn.","ko":"주말에는 아이에게 밥을 해 줘.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":7,"t":207,"zh":"我周末经常在家给孩子做饭。","py":"Wǒ zhōumò jīngcháng zài jiā gěi háizi zuò fàn.","ko":"주말에는 집에서 아이에게 자주 밥을 해 줘.","kind":"给","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":8,"t":242,"zh":"我今天晚上跟朋友吃饭。","py":"Wǒ jīntiān wǎnshang gēn péngyou chī fàn.","ko":"오늘 저녁에 친구랑 밥 먹어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":9,"t":275,"zh":"我今天晚上在外边跟朋友吃饭。","py":"Wǒ jīntiān wǎnshang zài wàibian gēn péngyou chī fàn.","ko":"오늘 저녁에 밖에서 친구랑 밥 먹어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":10,"t":310,"zh":"我今晚要在外边跟朋友吃饭。","py":"Wǒ jīnwǎn yào zài wàibian gēn péngyou chī fàn.","ko":"오늘 저녁에 밖에서 친구랑 밥을 먹어야 해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":11,"t":345,"zh":"我经常跟朋友聊天儿。","py":"Wǒ jīngcháng gēn péngyou liáotiānr.","ko":"친구랑 자주 얘기해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":12,"t":376,"zh":"我下班以后经常用微信跟中国朋友聊天。","py":"Wǒ xiàbān yǐhòu jīngcháng yòng Wēixìn gēn Zhōngguó péngyou liáotiān.","ko":"퇴근하면 위챗으로 중국 친구랑 자주 얘기해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":13,"t":416,"zh":"我下班以后经常跟朋友聊天儿。","py":"Wǒ xiàbān yǐhòu jīngcháng gēn péngyou liáotiānr.","ko":"퇴근하고 친구랑 자주 얘기해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":14,"t":451,"zh":"我不想跟我老公吵架。","py":"Wǒ bù xiǎng gēn wǒ lǎogōng chǎojià.","ko":"남편이랑 말다툼하고 싶지 않아.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":15,"t":483,"zh":"我真的不想再跟我老公吵架。","py":"Wǒ zhēnde bù xiǎng zài gēn wǒ lǎogōng chǎojià.","ko":"정말 더는 남편이랑 말다툼하고 싶지 않아.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":16,"t":518,"zh":"我对汉语很感兴趣。","py":"Wǒ duì Hànyǔ hěn gǎn xìngqù.","ko":"중국어에 관심이 많아.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":17,"t":549,"zh":"我最近对用汉语聊天很感兴趣。","py":"Wǒ zuìjìn duì yòng Hànyǔ liáotiān hěn gǎn xìngqù.","ko":"요즘 중국어로 대화하는 데 관심이 많아.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":18,"t":586,"zh":"我对这次考试结果特别满意。","py":"Wǒ duì zhè cì kǎoshì jiéguǒ tèbié mǎnyì.","ko":"이번 시험 결과에 아주 만족해.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":19,"t":620,"zh":"我对中国文化不太了解。","py":"Wǒ duì Zhōngguó wénhuà bú tài liǎojiě.","ko":"중국 문화에 대해 잘 몰라.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":20,"t":653,"zh":"这本书对学习汉语很有帮助。","py":"Zhè běn shū duì xuéxí Hànyǔ hěn yǒu bāngzhù.","ko":"이 책은 중국어 공부에 큰 도움이 돼.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":21,"t":688,"zh":"我想跟你说一件事。","py":"Wǒ xiǎng gēn nǐ shuō yí jiàn shì.","ko":"너한테 한 가지 얘기하고 싶어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":22,"t":720,"zh":"我今天想跟你说一件很重要的事。","py":"Wǒ jīntiān xiǎng gēn nǐ shuō yí jiàn hěn zhòngyào de shì.","ko":"오늘 너한테 아주 중요한 얘기를 하나 하고 싶어.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":23,"t":757,"zh":"我应该跟他道歉。","py":"Wǒ yīnggāi gēn tā dàoqiàn.","ko":"그 사람한테 사과해야 해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":24,"t":787,"zh":"我也要跟他道歉。","py":"Wǒ yě yào gēn tā dàoqiàn.","ko":"나도 그 사람한테 사과해야 해.","kind":"跟","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":25,"t":818,"zh":"他对我特别好。","py":"Tā duì wǒ tèbié hǎo.","ko":"그는 나한테 정말 잘해 줘.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":26,"t":847,"zh":"他平时对我真的很好。","py":"Tā píngshí duì wǒ zhēnde hěn hǎo.","ko":"그는 평소에 나한테 정말 잘해 줘.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":27,"t":880,"zh":"我对你很有信心。","py":"Wǒ duì nǐ hěn yǒu xìnxīn.","ko":"난 네가 잘할 거라고 굳게 믿어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":28,"t":910,"zh":"我一直对你有信心。","py":"Wǒ yìzhí duì nǐ yǒu xìnxīn.","ko":"난 줄곧 네가 잘할 거라고 믿어 왔어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":29,"t":941,"zh":"他对我有点儿不满。","py":"Tā duì wǒ yǒudiǎnr bùmǎn.","ko":"그는 나한테 조금 불만이 있어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0},{"id":30,"t":972,"zh":"他最近对我有点儿不满。","py":"Tā zuìjìn duì wǒ yǒudiǎnr bùmǎn.","ko":"그는 요즘 나한테 조금 불만이 있어.","kind":"对","topic":"어순 편","cue":"","review":false,"count":0,"best":0}];let kind=sentences[0].kind;
 function loadG(a){if(!Array.isArray(a))return;for(const x of sentences){const v=a.find(y=>y?.zh===x.zh);if(v&&Number.isSafeInteger(v.count)&&v.count>=x.count){x.count=v.count;x.best=Math.max(x.best,[1,2,3,4,5].includes(v.best)?v.best:0);x.review=v.review===true;Object.assign(x,historyOf(v))}}}
 function gRows(k){return sentences.filter(x=>k==='전체'||(k==='복습'?x.review:x.kind===k))}
-function drawG(){const a=gRows(kind);$('kinds').innerHTML=[...new Set(sentences.map(x=>x.kind)),'전체','복습'].map(k=>'<button data-kind="'+esc(k)+'" class="'+(k===kind?'on':'')+'">'+(k==='복습'?'표시':esc(k))+' '+gRows(k).length+'</button>').join('');txt('grammarStart',a.length+'문장 시작');$('grammarStart').disabled=!a.length;$('sentenceList').innerHTML=a.map(x=>'<div class="line row"><div class="grow"><small>'+badgeOf(x)+String(x.id).padStart(2,'0')+' · <a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk&amp;t='+x.t+'s" target="_blank" rel="noopener noreferrer">'+Math.floor(x.t/60)+':'+String(x.t%60).padStart(2,'0')+' ↗</a>　'+(x.count?'연습 '+x.count+'회 ':'')+(x.best?x.best+'단계 통과':'')+'</small><div>'+esc(x.ko)+'</div>'+($('gm').value==='1'?'<details><summary>중국어 확인</summary>':'')+spokenLine(x.zh,x.kind)+'<small>'+x.py+'</small>'+($('gm').value==='1'?'</details>':'')+detailsOf(x)+'</div><button data-num="'+x.id+'" class="soft">한 문장 연습</button><button data-review="'+x.id+'">'+(x.review?'표시 해제':'복습 표시')+'</button></div>').join('')||'<p class="guide">복습 표시를 한 문장이 여기에 모여요.</p>'}
+function drawG(){const a=gRows(kind);$('kinds').innerHTML=[...new Set(sentences.map(x=>x.kind)),'전체','복습'].map(k=>'<button data-kind="'+esc(k)+'" class="'+(k===kind?'on':'')+'">'+(k==='복습'?'다시 연습':esc(k))+' '+gRows(k).length+'</button>').join('');txt('grammarStart',a.length+'문장 시작');$('grammarStart').disabled=!a.length;$('sentenceList').innerHTML=a.map(x=>'<div class="line row"><div class="grow"><small>'+badgeOf(x)+String(x.id).padStart(2,'0')+' · <a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk&amp;t='+x.t+'s" target="_blank" rel="noopener noreferrer">'+Math.floor(x.t/60)+':'+String(x.t%60).padStart(2,'0')+' ↗</a>　'+(x.count?'연습 '+x.count+'회 ':'')+(x.best?x.best+'단계 통과':'')+'</small><div>'+esc(x.ko)+'</div>'+($('gm').value==='1'?'<details><summary>중국어 확인</summary>':'')+spokenLine(x.zh,x.kind)+'<small>'+x.py+'</small>'+($('gm').value==='1'?'</details>':'')+detailsOf(x)+'</div><button data-num="'+x.id+'" class="soft">한 문장 연습</button><button data-review="'+x.id+'">'+(x.review?'표시 해제':'복습 표시')+'</button></div>').join('')||'<p class="guide">다시 연습할 문장이 여기에 모여요.</p>'}
 // All four sections share the same repeat engine and preserve saved preferences.
 function practiceSection(rows, speedId, repeatId, modeId, orderId,scheduled=false){
   if(!rows.length)return;
@@ -366,8 +395,8 @@ const dSite={name:'홍미지행 중국어 발음랩',url:'https://www.youtube.co
 let scene=0;
 const showD=()=>dayRows.filter(x=>scene==='all'||x.scene===scene||(scene==='review'&&x.review));
 const timeD=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-function paintDaily(){const a=showD();txt('dailyDone',dayRows.filter(x=>x.best).length+' / '+dayRows.length+' 통과');txt('dailyAll','전체 '+dayRows.length);$('sceneNav').innerHTML=sceneNames.map((name,i)=>'<button data-sc="'+i+'" class="'+(scene===i?'on':'')+'"><small>0'+(i+1)+' · '+timeD(sceneTimes[i])+'</small><b>'+name+'</b></button>').join('');$('dailyAll').classList.toggle('on',scene==='all');$('dailyRev').classList.toggle('on',scene==='review');txt('dailyRev','표시 '+dayRows.filter(x=>x.review).length);txt('dailyStart',a.length+'문장 시작');$('dailyStart').disabled=!a.length;txt('sceneTitle',sceneNames[scene]||(scene==='all'?'모든 장면':'다시 연습'));$('sceneLink').href=dayVideo+'&t='+(sceneTimes[scene]||0)+'s';$('sceneLink').hidden=!Number.isInteger(scene);
-$('dailyRows').innerHTML=a.map(x=>'<div class="line row"><div class="grow"><small>'+badgeOf(x)+x.id+' · <a href="'+dayVideo+'&amp;t='+x.t+'s" target="_blank" rel="noopener noreferrer">'+timeD(x.t)+' ↗</a>　'+(x.count?'연습 '+x.count+'회 ':'')+(x.best?x.best+'단계 통과':'')+'</small><div>'+esc(x.ko)+'</div>'+($('dm').value==='1'?'<details><summary>중국어 확인</summary>':'')+spokenLine(x.zh)+'<small>'+esc(x.py)+'</small>'+($('dm').value==='1'?'</details>':'')+detailsOf(x)+'</div><button data-one="'+x.id+'" class="soft">한 문장 연습</button><button data-flag="'+x.id+'">'+(x.review?'표시 해제':'복습 표시')+'</button></div>').join('')||'<p class="guide">복습 표시를 한 문장이 여기에 모여요.</p>'}
+function paintDaily(){const a=showD();txt('dailyDone',dayRows.filter(x=>x.best).length+' / '+dayRows.length+' 통과');txt('dailyAll','전체 '+dayRows.length);$('sceneNav').innerHTML=sceneNames.map((name,i)=>'<button data-sc="'+i+'" class="'+(scene===i?'on':'')+'"><small>0'+(i+1)+' · '+timeD(sceneTimes[i])+'</small><b>'+name+'</b></button>').join('');$('dailyAll').classList.toggle('on',scene==='all');$('dailyRev').classList.toggle('on',scene==='review');txt('dailyRev','다시 연습 '+dayRows.filter(x=>x.review).length);txt('dailyStart',a.length+'문장 시작');$('dailyStart').disabled=!a.length;txt('sceneTitle',sceneNames[scene]||(scene==='all'?'모든 장면':'다시 연습'));$('sceneLink').href=dayVideo+'&t='+(sceneTimes[scene]||0)+'s';$('sceneLink').hidden=!Number.isInteger(scene);
+$('dailyRows').innerHTML=a.map(x=>'<div class="line row"><div class="grow"><small>'+badgeOf(x)+x.id+' · <a href="'+dayVideo+'&amp;t='+x.t+'s" target="_blank" rel="noopener noreferrer">'+timeD(x.t)+' ↗</a>　'+(x.count?'연습 '+x.count+'회 ':'')+(x.best?x.best+'단계 통과':'')+'</small><div>'+esc(x.ko)+'</div>'+($('dm').value==='1'?'<details><summary>중국어 확인</summary>':'')+spokenLine(x.zh)+'<small>'+esc(x.py)+'</small>'+($('dm').value==='1'?'</details>':'')+detailsOf(x)+'</div><button data-one="'+x.id+'" class="soft">한 문장 연습</button><button data-flag="'+x.id+'">'+(x.review?'표시 해제':'복습 표시')+'</button></div>').join('')||'<p class="guide">다시 연습할 문장이 여기에 모여요.</p>'}
 const dailyRun=rows=>practiceSection(rows,'dl','dr','dm','dorder');
 function switchScene(i){stop();scene=i;paintDaily();save()}
 choices('dl',[1,2,3,4,5],'단계');choices('dr',[1,2,3,5,7,10],'회');$('dl').value=level+1;$('dr').value=$('repeat').value;$('dm').onchange=paintDaily;$('dailyAll').onclick=()=>switchScene('all');$('dailyRev').onclick=()=>switchScene('review');$('dailyStart').onclick=()=>scene==='review'?startReview(showD()):dailyRun(showD());$('sceneNav').onclick=e=>{const b=e.target.closest('button');if(b)switchScene(+b.dataset.sc)};$('dailyRows').onclick=e=>{const d=e.target.dataset;if(d.one)dailyRun([dayRows[d.one-1]]);if(d.flag){const x=dayRows[d.flag-1];x.review=!x.review;save();paintDaily();renderReview()}};
@@ -391,8 +420,9 @@ function dueStep(x,today=localDay()){
   if(!x.first||x.lastStep===today)return 0;
   return drSteps.find(d=>!x.done.includes(d)&&shiftDay(x.first,d)<=today)||0;
 }
-function needsReview(x,today=localDay()){
-  return !!(x.review||x.misses||dueStep(x,today)||(x.revisit&&x.revisit<=today)||(!x.first&&x.day&&x.day<today));
+function needsReview(x,today=localDay(),step=dueStep(x,today)){
+  if(x.lastStep===today||x.revisit>today)return false;
+  return !!(x.review||x.misses||step||(x.revisit&&x.revisit<=today)||(!x.first&&x.day&&x.day<today));
 }
 function reviewQueue(rows,today=localDay()){
   return rows.filter(x=>needsReview(x,today)).sort((a,b)=>(b.misses||0)-(a.misses||0));
@@ -424,8 +454,8 @@ function planFor(x,scheduled,chosenMode,chosenLevel,today=localDay()){
 }
 // End review rules
 const drCurrent=()=>drRows.filter(x=>x.day===localDay());
-const drPending=x=>{const next=dueStep(x);return next?[next]:[]};
-const drQueue=()=>reviewQueue(drRows);
+const drPending=x=>{const next=needsReview(x)?dueStep(x):0;return next?[next]:[]};
+const drQueue=()=>reviewHub.scheduled(drRows,'말하기');
 function sourceOf(x){
   if(x.source)return x.source;
   const i=drills.indexOf(x);
@@ -457,11 +487,11 @@ function startReview(rows){
   const [speed,repeat,method]=sets[current];
   practiceSection(rows,speed,repeat,method,null,true);
 }
-function renderReview(){
+function renderReview(scheduled){
   const box=$('dueBox');
   box.hidden=true;
   if(current==='library'||current==='listening')return;
-  const rows=reviewQueue(sectionRows()),focus=rows.filter(x=>x.misses>=3);
+  const rows=scheduled||reviewHub.scheduled(sectionRows(),'말하기'),focus=rows.filter(x=>x.misses>=3);
   if(current==='drama')$('drFocus').hidden=!focus.length;
   if(!rows.length)return;
   const host=current==='drama'?$('drFocus'):$(current).querySelector('[data-lesson]:not([hidden]) .lessonhead');
@@ -469,7 +499,7 @@ function renderReview(){
   host.after(box);
   box.hidden=false;
   $('dueAll').hidden=current==='drama';
-  txt('dueAll','오늘 복습 '+rows.length+'개');
+  txt('dueAll','오늘 말하기 복습 '+rows.length+'개');
   $('dueFocus').hidden=!focus.length;
   txt('dueFocus','집중 복습 '+focus.length+'개');
   $('dueAll').onclick=()=>startReview(rows);
@@ -507,7 +537,7 @@ $('drWork').onchange=()=>{stop();paintArchive()};
 
 
 function drCard(x){const i=drRows.indexOf(x);return '<div class="line row"><div class="grow"><small>'+badgeOf(x)+esc([x.topic,x.episode,x.place].filter(Boolean).join(' · '))+' · '+x.day+(x.best?' · '+x.best+'단계 통과':'')+'</small><p>'+esc(x.ko)+'</p>'+($('drMode').value==='1'?'<details><summary>대사 확인</summary>':'')+spokenLine(x.zh)+'<small>'+esc(x.py)+'</small>'+($('drMode').value==='1'?'</details>':'')+detailsOf(x)+sourceLink(x,'원본 듣기')+'</div><button data-prac="'+i+'" class="soft">연습</button><button data-ask="'+i+'">AI 질문 만들기</button><button data-del="'+i+'" class="bare">삭제</button></div>'}
-function paintDr(){const a=drCurrent(),due=drQueue();txt('drN',a.length+' / 3');$('drAdd').disabled=a.length>=3;$('drStart').disabled=!a.length;$('drToday').innerHTML=a.map(drCard).join('')||'<div class="empty"><b>오늘 따라 하고 싶은 대사가 있나요?</b>직접 적거나 내 문장함·어순 편·일상 편에서 골라 보세요.</div>';txt('drDue','오늘 '+due.length+'문장');$('drReview').disabled=!due.length;renderReview();const rows=drRows.filter(x=>x.revisit||x.review||drPending(x).length||(!x.first&&x.day<localDay())||(x.first&&x.done.length<3)).sort((x,y)=>Number(due.includes(y))-Number(due.includes(x)));
+function paintDr(){const a=drCurrent(),due=drQueue();txt('drN',a.length+' / 3');$('drAdd').disabled=a.length>=3;$('drStart').disabled=!a.length;$('drToday').innerHTML=a.map(drCard).join('')||'<div class="empty"><b>오늘 따라 하고 싶은 대사가 있나요?</b>직접 적거나 내 문장함·어순 편·일상 편에서 골라 보세요.</div>';txt('drDue','오늘 '+due.length+'문장');$('drReview').disabled=!due.length;renderReview(due);const rows=drRows.filter(x=>x.revisit||x.review||drPending(x).length||(!x.first&&x.day<localDay())||(x.first&&x.done.length<3)).sort((x,y)=>Number(due.includes(y))-Number(due.includes(x)));
 $('drPlan').innerHTML=rows.map(x=>'<div class="plan"><b>'+esc(x.ko)+'</b><div class="row">'+(x.first?drSteps.map(n=>'<span class="'+(drPending(x).includes(n)?'due':'')+'">+'+n+'일 · '+shiftDay(x.first,n).slice(5).replace('-','/')+(x.done.includes(n)?' 완료':drPending(x).includes(n)?' 복습':'')+'</span>').join(''):'<span>첫 연습 대기</span>')+(x.revisit?'<span class="due">추가 확인 · '+x.revisit.slice(5).replace('-','/')+'</span>':'')+(x.review?'<span class="due">다시 연습</span>':'')+'</div></div>').join('')||'<p class="guide">예정된 복습이 없어요. 대사를 처음 통과하면 날짜가 표시됩니다.</p>';paintArchive()}
 let drPool=[];choices('drSpeed',[1,2,3,4,5],'단계');choices('drRep',[1,2,3,5,7,10],'회');$('drSpeed').value=level+1;$('drRep').value=$('repeat').value;$('drMode').onchange=paintDr;
 $('drAdd').onclick=()=>{drPool=[...data,...sentences,...dayRows];$('drForm').reset();$('drFields').open=false;txt('drErr','');$('drPick').replaceChildren(new Option('직접 입력',''));drPool.forEach((x,i)=>$('drPick').add(new Option(x.topic+' · '+x.zh,i)));$('drDialog').showModal()};$('drClose').onclick=()=>$('drDialog').close();$('drPick').onchange=()=>{let x=drPool[$('drPick').value];$('source').value=x?sourceOf(x):'';for(let k of ['Topic','Zh','Ko','Py'])$('dr'+k).value=x?.[k.toLowerCase()]||''};
@@ -535,8 +565,11 @@ function videoKey(url){
 }
 function channelKey(url){
   const u=new URL(url);
-  if(!/(^|\.)youtube\.com$/.test(u.hostname)||!u.pathname.startsWith('/@'))return url;
-  return u.pathname.split('/')[1].toLowerCase();
+  if(!/(^|\.)youtube\.com$/.test(u.hostname))return url;
+  const [,type,id]=u.pathname.split('/');
+  if(type==='channel'&&id)return 'channel:'+id;
+  if(!type.startsWith('@'))return url;
+  try{return decodeURIComponent(type).normalize('NFC').toLowerCase()}catch{return type.toLowerCase()}
 }
 function addRecommendations(siteList,videoList){
   const channels=[
@@ -617,7 +650,7 @@ $('videoList').onclick=e=>{
 };
 function verifiedSite(x){const u=new URL(x.url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password||!x.name.trim())throw Error('올바른 사이트 이름과 http 또는 https 주소를 입력하세요.');return{name:x.name.trim().slice(0,100),url:u.href,category:String(x.category||'기타').slice(0,60),note:String(x.note||'').slice(0,800)}}
 function loadR(a){if(Array.isArray(a))for(const x of drills){const s=a.find(v=>v?.zh===x.zh);if(s&&Number.isSafeInteger(s.count)&&s.count>=x.count){x.count=s.count;x.best=Math.max(x.best,[1,2,3,4,5].includes(s.best)?s.best:0);x.review=s.review===true;Object.assign(x,historyOf(s))}}}
-try{let st=JSON.parse(localStorage.getItem(key)||'{}');if(Array.isArray(st.sites))sites=st.sites.map(verifiedSite);loadR(st.drills);loadG(st.sentences);if(!st.syntaxAdded&&!sites.some(s=>s.url===gSite.url))sites.push(gSite);loadDay(st.dayRows);if(!st.dailyAdded&&!sites.some(s=>s.url===dSite.url))sites.push(dSite);
+try{const st=initialState;if(Array.isArray(st.sites))sites=st.sites.map(verifiedSite);loadR(st.drills);loadG(st.sentences);if(!st.syntaxAdded&&!sites.some(s=>s.url===gSite.url))sites.push(gSite);loadDay(st.dayRows);if(!st.dailyAdded&&!sites.some(s=>s.url===dSite.url))sites.push(dSite);
 const restored=st.sceneVersion===2?st.scene:st.scene===5?'all':st.scene===6?'review':st.scene;
 if(['all','review'].includes(restored)||(Number.isInteger(restored)&&sceneNames[restored]))scene=restored;
 loadDrama(st.drRows);if(!st.dramaAdded&&!sites.some(s=>s.url===drSite.url))sites.push(drSite);if(st.dramaAdded&&['sounds','syntax','listening','daily','drama','library'].includes(st.current))current=st.current}catch{}
@@ -648,7 +681,7 @@ for(const button of $('pages').children){
   picker.onchange();
 }
 try{
-  const saved=JSON.parse(localStorage.getItem(key)||'{}');
+  const saved=initialState;
   if(Array.isArray(saved.videos))videos=saved.videos.map(verifiedSite);
   if((saved.recommendationBatch||0)<3&&!videos.some(v=>videoKey(v.url)===videoKey(lClip))){
     const rIndex=videos.findIndex(v=>videoKey(v.url)===videoKey(sourceClip));
@@ -667,7 +700,7 @@ try{
 }catch{$('storage').hidden=false}
 renderVideos();
 function shelf(view){
-  if(current==='library'){stop();voiceTools.hidden=view!=='home'}
+  if(current==='library'){stop();showVoiceTools(view==='home')}
   for(const b of $('shelf').children){
     const active=b.dataset.view===view;
     b.setAttribute('aria-pressed',active);
@@ -676,7 +709,7 @@ function shelf(view){
 }
 $('shelf').onclick=e=>{if(e.target.dataset.view)shelf(e.target.dataset.view)};
 shelf('home');
-function goTab(tab){listening.leave();stop();placeVoiceTools($('pages'),tab!=='library'||!$('home').hidden);document.body.classList.remove('practicing');current=tab;if(tab==='drama')paintDr();if(tab==='daily')paintDaily();if(tab==='syntax')drawG();$('pages').hidden=false;for(let b of $('pages').children){b.setAttribute('aria-current',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}if(tab==='listening')listening.show();renderSites();updateScores();renderReview();window.scrollTo(0,0)}
+function goTab(tab){listening.leave();stop();placeVoiceTools($('pages'),tab!=='library'||!$('home').hidden);document.body.classList.remove('practicing');current=tab;if(tab==='drama')paintDr();if(tab==='daily')paintDaily();if(tab==='syntax')drawG();$('pages').hidden=false;for(let b of $('pages').children){b.setAttribute('aria-current',b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}if(tab==='listening')listening.show();if(tab==='library')renderSites();if(tab==='sounds')updateScores();if(tab!=='drama')renderReview();window.scrollTo(0,0)}
 $('pages').onclick=e=>{if(e.target.dataset.tab){goTab(e.target.dataset.tab);save()}};
 let editingList;
 function editSite(i=-1,video=false){
@@ -694,7 +727,7 @@ function siteSaved(item){
   renderVideos(item&&editingList===videos&&videoCategory.value?item.category:videoCategory.value);
 }
 $('siteDelete').onclick=()=>{if(siteIndex>=0&&confirm('추천 목록에서 삭제할까요? 학습 자료는 남습니다.')){editingList.splice(siteIndex,1);siteSaved()}};
-$('siteForm').onsubmit=e=>{e.preventDefault();try{let site=verifiedSite({url:$('siteUrl').value.trim(),name:$('siteName').value,category:categoryName($('siteGroup').value),note:$('siteNote').value.trim()});const identity=editingList===videos?videoKey:url=>url;if(editingList.some((v,i)=>identity(v.url)===identity(site.url)&&i!==siteIndex))throw Error('이미 등록된 주소입니다.');if(siteIndex<0)editingList.push(site);else editingList[siteIndex]=site;siteSaved(site)}catch(err){txt('siteError',err.message)}};
+$('siteForm').onsubmit=e=>{e.preventDefault();try{let site=verifiedSite({url:$('siteUrl').value.trim(),name:$('siteName').value,category:categoryName($('siteGroup').value),note:$('siteNote').value.trim()});const identity=editingList===videos?videoKey:channelKey;if(editingList.some((v,i)=>identity(v.url)===identity(site.url)&&i!==siteIndex))throw Error('이미 등록된 주소입니다.');if(siteIndex<0)editingList.push(site);else editingList[siteIndex]=site;siteSaved(site)}catch(err){txt('siteError',err.message)}};
 choices('rr',[1,2,3,5,7,10],'회');$('rr').value=$('repeat').value;$('rl').value=level;
 $('sounds').onclick=e=>{let k=e.target.dataset.play;if(k==null)return;stop();txt('rstatus','');audio(drills[k].zh,()=>{})};
 $('speakAll').onclick=()=>practiceSection(activeDrills(),'rl','rr');
@@ -712,6 +745,7 @@ function endSession(){
   save();
 }
 </script><script src="./clip.js"></script><script src="./listening.js"></script><script src="./review.js"></script><script>
+initialState=null;
 goTab(current);
 </script><script>
 (() => {

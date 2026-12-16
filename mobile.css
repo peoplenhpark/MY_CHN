@@ -472,22 +472,50 @@ button.spoken:active,button.spoken.sounding {color:var(--brand);background:var(-
 @media(max-width:700px){
   #lessonNav {position:sticky;top:0;z-index:20;}
 }
-#voiceTools {
-  display:flex;justify-content:center;align-items:center;gap:6px;
-  color:var(--quiet);font-size:14px;line-height:1.3;padding:2px 0;
+/* The shared gear travels with the active header. Only playback needs a second row. */
+#voiceOpen {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:44px;min-height:44px;padding:8px;color:var(--quiet);
+  white-space:nowrap;border:0;background:transparent;font-size:14px;
 }
-#voiceTools[hidden],#voiceTools [hidden] {display:none;}
-#voiceTools select,#voiceStop {
-  background:transparent;color:var(--brand);width:auto;min-width:0;min-height:44px;
-  padding:0 6px;border:0;font-size:15px;font-weight:600;
-}
-#voiceTitle,#voiceStop {width:78px;text-align:center;font-variant-numeric:tabular-nums;}
-#voiceStop {color:#b42318;}
-@media(max-width:420px){
-  #voiceTools:has(#voiceGap:not([hidden])) {gap:1px;font-size:13px;}
-  #voiceTools:has(#voiceGap:not([hidden])) :is(select,#voiceStop) {font-size:14px;padding-inline:1px;}
-  #voiceTools:has(#voiceGap:not([hidden])) :is(#voiceTitle,#voiceStop) {width:64px;white-space:nowrap;}
-}
-#voiceTools select:hover,#voiceStop:hover {background:var(--tint);}
+#voiceOpen:hover {color:var(--brand);background:var(--tint);}
+#voiceOpen[hidden],#voiceTools[hidden],#voiceGapRow[hidden],
+#voiceTools:has(#voiceStop[hidden]),body:has(#listening.hasVideo:not([hidden])) #voiceOpen {display:none;}
+#voiceDialog {width:min(380px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:20px;color:var(--ink);}
+#voiceDialog::backdrop {background:rgba(23,27,54,.38);}
+body:has(#voiceDialog[open]) {overflow:hidden;}
+#voiceDialog .bare {font-size:22px;min-width:44px;min-height:44px;}
+#voiceDialog label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;font-weight:600;margin-top:14px;}
+#voiceDialog select {width:53%;min-width:0;margin:0;min-height:44px;font-size:16px;}
+#voiceDialog p {font-size:14px;color:var(--quiet);margin:18px 0;line-height:1.55;word-break:keep-all;}
+#voiceDialog .main {width:100%;min-height:48px;}
+#voiceTools {display:flex;align-items:center;justify-content:center;background:var(--paper);padding:3px 0;}
+#voiceStop {font-weight:600;color:#9e2b1d;background:#fff0ed;border:0;min-height:44px;padding:6px 18px;font-size:15px;font-variant-numeric:tabular-nums;}
+#reviewDialog #voiceTools,#practice #voiceTools {position:sticky;z-index:2;background:white;top:58px;}
+#practice #voiceTools {top:52px;}
+#reviewTitle {margin-right:auto;}
+#position {flex:1;}
 body.practicing #lessonNav {display:none;}
-#reviewDialog #voiceTools {border-bottom:1px solid var(--edge);}
+body.practicing header {display:none;}
+.rcontrols {align-items:end;}
+.rcontrols label {display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--quiet);}
+.rcontrols label select {margin:0;}
+@media(max-width:700px), (max-height:500px) {
+  #voiceOpen span {display:none;}
+  header #voiceOpen {padding-inline:5px;}
+  #practice > .spread {gap:4px;}
+  #reviewDialog .reviewHeader {gap:4px;}
+  #reviewDialog #reviewTitle {font-size:17px;}
+  #position {font-size:14px;}
+  #exit {padding-inline:7px;}
+}
+@media(max-width:389px) {
+  header .logo {display:none;}
+  header {gap:4px;}
+  #installApp::before {content:none;}
+  header #installApp {padding-inline:3px;font-size:12px;}
+  #voiceDialog {padding:16px;}
+  #voiceDialog label {font-size:14px;}
+}
+#voiceDialogStop {display:none;}
+body:has(#voiceStop:not([hidden])) #voiceDialogStop {display:block;color:#9e2b1d;width:100%;margin-bottom:8px;font-size:15px;background:#fff0ed;}

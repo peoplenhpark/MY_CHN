@@ -71,7 +71,7 @@ const originalAudio=(()=>{
       <div class="clipBar">
         <button class="main clipPlay" disabled>구간 재생</button>
         <select aria-label="원본 배속" class="clipRate" disabled><option>1배</option></select>
-        <select aria-label="구간 반복 횟수" class="clipCount"><option value="1">1회</option><option value="3">3회</option><option value="5">5회</option><option value="0">계속</option></select>
+        <select aria-label="영상 반복 횟수" class="clipCount"><option value="1">1회</option><option value="3">3회</option><option value="5">5회</option><option value="0">계속</option></select>
       </div>
       <div class="clipStatus" role="status">원본 연결 중…</div>
       <details class="clipAdjust"><summary></summary>
@@ -109,7 +109,7 @@ const originalAudio=(()=>{
       rate.value=String(rates.includes(wantedRate)?wantedRate:1);
       if(yt.getPlaybackRate()!==+rate.value)yt.setPlaybackRate(+rate.value);
     }
-    function info(){say('반복 '+round+(repeats?' / '+repeats:' · 계속'))}
+    function info(){say('영상 반복 '+round+(repeats?' / '+repeats:' · 계속'))}
     function next(){
       if(!running||!armed)return;
       armed=false;
