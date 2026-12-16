@@ -38,7 +38,7 @@
 </section>
 <div id="sites" hidden><section class="box"><div class="spread"><h2>추천 사이트 <span id="siteCount" class="chip"></span></h2><button id="siteAdd" class="main">＋ 사이트 추가</button></div>
 <select id="siteCategory" aria-label="추천 사이트 분류" aria-controls="resources"></select>
-<div id="resources"></div><p class="muted spaced">사이트 목록과 메모는 이 브라우저에 저장됩니다. 사이트를 삭제해도 학습 원본 자료는 유지됩니다.</p></section></div><dialog id="siteDialog"><form id="siteForm"><div class="spread"><h2 id="siteTitle"></h2><button type="button" class="bare" id="siteClose">닫기 ×</button></div><label><span id="resourceLabel">사이트 이름</span><input required maxlength="100" id="siteName"></label><label>주소<input required type="url" id="siteUrl" maxlength="1500" placeholder="https://"></label><label>분류<input id="siteGroup" maxlength="60" placeholder="발음 편"></label><label>메모<textarea rows="3" maxlength="800" id="siteNote"></textarea></label><div id="siteError" class="err" role="alert"></div><div class="spread"><button type="button" class="bare warn" id="siteDelete">삭제</button><div class="grow"></div><button class="main">저장</button></div></form></dialog>
+<div id="resources"></div><p class="muted spaced">사이트 목록과 메모는 이 브라우저에 저장됩니다. 사이트를 삭제해도 학습 원본 자료는 유지됩니다.</p></section></div><dialog id="siteDialog"><form id="siteForm"><div class="spread"><h2 id="siteTitle"></h2><button type="button" class="bare" id="siteClose">닫기 ×</button></div><label><span id="resourceLabel">사이트 이름</span><input required maxlength="100" id="siteName"></label><label>주소<input required type="url" id="siteUrl" maxlength="1500" placeholder="https://"></label><label>분류<input id="siteGroup" list="categoryChoices" maxlength="60" placeholder="발음 편"><datalist id="categoryChoices"></datalist></label><label>메모<textarea rows="3" maxlength="800" id="siteNote"></textarea></label><div id="siteError" class="err" role="alert"></div><div class="spread"><button type="button" class="bare warn" id="siteDelete">삭제</button><div class="grow"></div><button class="main">저장</button></div></form></dialog>
 <div id="home" hidden>
 <div hidden><select id="rate"></select><select id="repeat"></select><select id="gap"></select><select id="order"><option value="seq">등록순</option><option value="mix">무작위</option></select></div>
 <section class="box"><div class="spread"><h2>내 문장함 <span class="chip" id="total"></span></h2><button class="main" id="add">＋ 문장 추가</button></div><p class="muted">저장한 문장은 중드 → 대사 담기에서 선택해 연습하세요.</p><div><button class="bare" id="bulk">여러 문장 추가</button></div><div class="tools"><button id="all">전체</button><button id="review">다시 연습</button><select id="group" aria-label="주제"></select><div class="grow"></div><input type="search" id="search" placeholder="문장 검색" aria-label="문장 검색"></div><div id="list"></div></section></div>
@@ -316,7 +316,7 @@ function channelKey(url){
 }
 function addRecommendations(siteList,videoList){
   const channels=[
-  {"name":"쓰이는 중국어만 알고싶다","url":"https://www.youtube.com/@langdyssja","category":"듣기 · 일상","note":"빠른 중국어 듣기와 일상 인사 표현"},
+  {"name":"쓰이는 중국어만 알고싶다","url":"https://www.youtube.com/@langdyssja","category":"듣기","note":"빠른 중국어 듣기와 일상 인사 표현"},
   {"name":"류리ON RYURI-ON","url":"https://www.youtube.com/@ryuri-on","category":"어순 편","note":"기초 표현과 고정격식(固定搭配)"},
   {"name":"차이나티쳐","url":"https://www.youtube.com/@%EC%B0%A8%EC%9D%B4%EB%82%98%ED%8B%B0%EC%B3%90","category":"공부 방법론","note":"긴 문장 이해와 듣기 연습법"},
   {"name":"하이니중국어","url":"https://www.youtube.com/@Chinese_RisingStar","category":"일상 편","note":"기초 회화 100문장 반복 듣기"},
@@ -345,23 +345,39 @@ const videoCategory=$('videoCategory');
 videoCategory.onchange=()=>renderVideos();
 const siteCategory=$('siteCategory');
 siteCategory.onchange=()=>renderSites();
-function updateCategories(picker,items,countId,selected){
-  const counts=new Map();
-  for(const v of items)counts.set(v.category,(counts.get(v.category)||0)+1);
-  const active=counts.has(selected)?selected:'';
+const commonCategories=['발음 편','어순 편','일상 편','중드 편','듣기','공부 방법론','단어 공부'];
+function categoryName(value){
+  const name=String(value||'').trim()||'기타';
+  if(name==='듣기 · 일상'||name==='듣기 편')return '듣기';
+  return commonCategories.find(c=>c===name||c===name+' 편')||name;
+}
+function categoryOrder(){
+  const names=new Set([...videos,...sites].map(item=>categoryName(item.category)));
+  const extra=[...names].filter(name=>!commonCategories.includes(name)).sort((a,b)=>a.localeCompare(b,'ko'));
+  return commonCategories.concat(extra);
+}
+function categoryRows(picker,items,countId,selected){
+  const order=categoryOrder();
+  const groups=new Map(order.map(name=>[name,[]]));
+  // Keep original indices so editing a sorted card targets the saved item.
+  items.forEach((item,i)=>groups.get(categoryName(item.category)).push([item,i]));
+  const active=groups.get(selected)?.length?selected:'';
   picker.replaceChildren(new Option('전체 분류',''));
-  for(const [name,count] of counts)picker.add(new Option(name+' ('+count+')',name));
+  for(const [name,rows] of groups){
+    const option=new Option(name+' ('+rows.length+')',name);
+    option.disabled=!rows.length;
+    picker.add(option);
+  }
   picker.value=active;
-  picker.hidden=!items.length;
-  txt(countId,active?counts.get(active):items.length);
-  return active;
+  const rows=active?groups.get(active):[...groups.values()].flat();
+  txt(countId,rows.length);
+  return {active,rows};
 }
 function renderVideos(selected=videoCategory.value){
-  const active=updateCategories(videoCategory,videos,'videoCount',selected);
-  $('videoList').innerHTML=videos.map((v,i)=>{
-    if(active&&v.category!==active)return '';
+  const {active,rows}=categoryRows(videoCategory,videos,'videoCount',selected);
+  $('videoList').innerHTML=rows.map(([v,i])=>{
     const lesson=originals.find(([url])=>videoKey(url)===videoKey(v.url));
-    return '<article class="siteItem">'+(active?'':'<span class="chip">'+esc(v.category)+'</span>')+'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'"><strong>'+esc(v.name)+' ↗</strong></a></p><small>'+esc(v.note)+'</small><div class="row">'+
+    return '<article class="siteItem">'+(active?'':'<span class="chip">'+esc(categoryName(v.category))+'</span>')+'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'"><strong>'+esc(v.name)+' ↗</strong></a></p><small>'+esc(v.note)+'</small><div class="row">'+
       (lesson?'<button class="soft" data-lesson-tab="'+lesson[3]+'">연습 보기</button>':'')+
       '<div class="grow"></div><button data-video="'+i+'">관리</button></div></article>';
   }).join('')||'<p class="guide">연습할 영상 링크를 추가하세요.</p>';
@@ -379,10 +395,9 @@ const restored=st.sceneVersion===2?st.scene:st.scene===5?'all':st.scene===6?'rev
 if(['all','review'].includes(restored)||(Number.isInteger(restored)&&sceneNames[restored]))scene=restored;
 loadDrama(st.drRows);if(!st.dramaAdded&&!sites.some(s=>s.url===drSite.url))sites.push(drSite);if(st.dramaAdded&&['sounds','syntax','daily','drama','library'].includes(st.current))current=st.current}catch{}
 function renderSites(selected=siteCategory.value){
-  const active=updateCategories(siteCategory,sites,'siteCount',selected);
-  $('resources').innerHTML=sites.map((s,i)=>{
-    if(active&&s.category!==active)return '';
-    return '<article class="siteItem"><div class="spread"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(s.name)+' ↗</strong></a>'+(active?'':'<span class="chip">'+esc(s.category)+'</span>')+'</div><small>'+esc(new URL(s.url).hostname)+'</small><p>'+esc(s.note)+'</p><div class="row">'+(s.url===drSite.url?'<button class="soft" data-open="drama">중드 편 보기</button><a href="https://www.youtube.com/shorts/GtnAyYCk80k" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===dSite.url?'<button class="soft" data-open="daily">일상 편 보기</button><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===gSite.url?'<button class="soft" data-open="syntax">어순 편 보기</button><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===official?'<button class="soft" data-open="1">발음 편 보기</button><a href="'+sourceClip+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':'')+'<div class="grow"></div><button data-index="'+i+'">관리</button></div></article>';
+  const {active,rows}=categoryRows(siteCategory,sites,'siteCount',selected);
+  $('resources').innerHTML=rows.map(([s,i])=>{
+    return '<article class="siteItem"><div class="spread"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(s.name)+' ↗</strong></a>'+(active?'':'<span class="chip">'+esc(categoryName(s.category))+'</span>')+'</div><small>'+esc(new URL(s.url).hostname)+'</small><p>'+esc(s.note)+'</p><div class="row">'+(s.url===drSite.url?'<button class="soft" data-open="drama">중드 편 보기</button><a href="https://www.youtube.com/shorts/GtnAyYCk80k" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===dSite.url?'<button class="soft" data-open="daily">일상 편 보기</button><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===gSite.url?'<button class="soft" data-open="syntax">어순 편 보기</button><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===official?'<button class="soft" data-open="1">발음 편 보기</button><a href="'+sourceClip+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':'')+'<div class="grow"></div><button data-index="'+i+'">관리</button></div></article>';
   }).join('')||'<p class="guide">사이트를 추가해 주세요.</p>';
 }
 // A single lesson opens directly. Additional siblings get a compact chooser.
@@ -419,9 +434,10 @@ function editSite(i=-1,video=false){
   editingList=video?videos:sites;
   siteIndex=i;
   const s=editingList[i];
+  $('categoryChoices').replaceChildren(...categoryOrder().map(name=>new Option(name,name)));
   txt('resourceLabel',video?'영상 제목':'사이트 이름');
   txt('siteTitle',video?(s?'추천 영상 관리':'영상 추가'):(s?'추천 사이트 관리':'사이트 추가'));
-  $('siteDelete').hidden=!s;$('siteName').value=s?.name||'';$('siteUrl').value=s?.url||'';$('siteGroup').value=s?.category||(video?videoCategory.value:siteCategory.value);$('siteNote').value=s?.note||'';txt('siteError','');$('siteDialog').showModal()}
+  $('siteDelete').hidden=!s;$('siteName').value=s?.name||'';$('siteUrl').value=s?.url||'';$('siteGroup').value=s?categoryName(s.category):(video?videoCategory.value:siteCategory.value);$('siteNote').value=s?.note||'';txt('siteError','');$('siteDialog').showModal()}
 $('siteAdd').onclick=()=>editSite();$('siteClose').onclick=()=>$('siteDialog').close();$('resources').onclick=e=>{if(e.target.dataset.index!=null)editSite(+e.target.dataset.index);if(e.target.dataset.open){goTab(e.target.dataset.open==='drama'?'drama':e.target.dataset.open==='daily'?'daily':e.target.dataset.open==='syntax'?'syntax':'sounds');save()}};
 function siteSaved(item){
   save();$('siteDialog').close();
@@ -429,7 +445,7 @@ function siteSaved(item){
   renderVideos(item&&editingList===videos&&videoCategory.value?item.category:videoCategory.value);
 }
 $('siteDelete').onclick=()=>{if(siteIndex>=0&&confirm('추천 목록에서 삭제할까요? 학습 자료는 남습니다.')){editingList.splice(siteIndex,1);siteSaved()}};
-$('siteForm').onsubmit=e=>{e.preventDefault();try{let site=verifiedSite({url:$('siteUrl').value.trim(),name:$('siteName').value,category:$('siteGroup').value.trim(),note:$('siteNote').value.trim()});const identity=editingList===videos?videoKey:url=>url;if(editingList.some((v,i)=>identity(v.url)===identity(site.url)&&i!==siteIndex))throw Error('이미 등록된 주소입니다.');if(siteIndex<0)editingList.push(site);else editingList[siteIndex]=site;siteSaved(site)}catch(err){txt('siteError',err.message)}};
+$('siteForm').onsubmit=e=>{e.preventDefault();try{let site=verifiedSite({url:$('siteUrl').value.trim(),name:$('siteName').value,category:categoryName($('siteGroup').value),note:$('siteNote').value.trim()});const identity=editingList===videos?videoKey:url=>url;if(editingList.some((v,i)=>identity(v.url)===identity(site.url)&&i!==siteIndex))throw Error('이미 등록된 주소입니다.');if(siteIndex<0)editingList.push(site);else editingList[siteIndex]=site;siteSaved(site)}catch(err){txt('siteError',err.message)}};
 choices('rr',[1,2,3,5,7,10],'회');$('rr').value=$('repeat').value;$('rl').value=level;
 $('sounds').onclick=e=>{let k=e.target.dataset.play;if(k==null)return;stop();txt('rstatus','');audio(drills[k].zh,()=>{})};
 $('speakAll').onclick=()=>practiceSection(drills,'rl','rr');
