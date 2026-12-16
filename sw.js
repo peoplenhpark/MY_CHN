@@ -1,5 +1,5 @@
-const cacheName = 'my-chn-shell-13';
-const files = ['./', './index.html', './mobile.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const cacheName = 'my-chn-shell-14';
+const files = ['./', './index.html', './mobile.css', './listening.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 const base = self.registration.scope;
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);

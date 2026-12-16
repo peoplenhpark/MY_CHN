@@ -50,3 +50,31 @@ assert.equal(rows[1].place,'인사');
 assert.equal(rows[1].misses,3);
 assert.equal(rows[1].source,'https://example.org/');
 console.log('OK: scripts, shell, IDs, review calendar, delays, misses, legacy and current records, URL safety');
+
+// Keep the listening list tied to the original, timestamped lesson texts.
+const listeningScript = fs.readFileSync('listening.js','utf8');
+new vm.Script(listeningScript);
+const boundaryCode = listeningScript.slice(listeningScript.indexOf('const chunks ='),listeningScript.indexOf('const hints ='));
+const boundaries = vm.runInNewContext(boundaryCode+'\nchunks');
+const builtIn = ['dayRows','sentences'].flatMap(key=>{
+  const start = html.indexOf(key+'=[')+key.length+1;
+  return JSON.parse(html.slice(start,html.indexOf(']',start)+1));
+});
+assert.equal(boundaries.size,builtIn.length);
+for(const x of builtIn){
+  const parts=boundaries.get(x.zh);
+  assert(parts?.length>1 && parts.every(Boolean),x.zh);
+  assert.equal(parts.join(''),x.zh);
+  assert(Number.isInteger(x.t));
+}
+const isDue=vm.runInNewContext(listeningScript.slice(listeningScript.indexOf('const due='),listeningScript.indexOf('function pools()'))+'\ndue',{dueStep});
+const spoken={count:4,heard:{count:0,...historyOf({})}};
+recordResult(spoken.heard,true,0,start);
+spoken.heard.revisit='2026-12-26';
+assert.equal(isDue(spoken,start),false);
+assert.equal(isDue(spoken,'2026-12-26'),true);
+recordResult(spoken.heard,true,0,'2026-12-26');
+assert.equal(isDue(spoken,'2026-12-26'),false);
+assert.equal(isDue(spoken,'2026-12-27'),true);
+assert.equal(spoken.count,4);
+console.log('OK: listening chunks, separate review and next-day recall');
