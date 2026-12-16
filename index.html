@@ -56,7 +56,7 @@ choices('rate',[0.55,0.65,0.75,0.85,0.95,1,1.1,1.25,1.4],'배');choices('repeat'
 try{const old=JSON.parse(localStorage.getItem(key)||'{}');data=old.data||[];prefs=old.prefs||{};mode=prefs.mode||0}catch{$('storage').hidden=false}
 level=prefs.level||0;const opts={rate:rates[level],repeat:3,gap:slack[level],order:'seq'};
 for(const id in opts)$(id).value=prefs[id]||opts[id];
-function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,sentences,recommendations20261216:true,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
+function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,sentences,recommendations20261216:true,recommendationBatch:2,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
 function groups(){let g=$('group'),before=g.value;g.replaceChildren(new Option('모든 주제',''));$('groups').replaceChildren();for(const name of new Set(data.map(x=>x.topic))){g.add(new Option(name,name));$('groups').append(new Option(name,name))}g.value=before;if(g.selectedIndex<0)g.selectedIndex=0}
 function filtered(){let term=$('search').value.trim().toLowerCase();return data.filter(x=>(!only||x.review)&&(!$('group').value||x.topic===$('group').value)&&[...fields,'topic'].some(k=>x[k].toLowerCase().includes(term)))}
 
@@ -338,6 +338,9 @@ function addRecommendations(siteList,videoList){
   ];
   for(const channel of channels)
     if(!siteList.some(s=>channelKey(s.url)===channelKey(channel.url)))siteList.push(channel);
+  mergeVideos(videoList,clips);
+}
+function mergeVideos(videoList,clips){
   for(const clip of clips)
     if(!videoList.some(v=>videoKey(v.url)===videoKey(clip.url)))videoList.push(clip);
 }
@@ -416,6 +419,13 @@ try{
   const saved=JSON.parse(localStorage.getItem(key)||'{}');
   if(Array.isArray(saved.videos))videos=saved.videos.map(verifiedSite);
   if(!saved.recommendations20261216) addRecommendations(sites,videos);
+  if((saved.recommendationBatch||0)<2) mergeVideos(videos,[
+    {"url":"https://www.youtube.com/watch?v=2VdpHmBw780","name":"꼭 고쳐야 할 중국어 단어 8개 · 2부","category":"발음 편","note":"홍미지행 중국어 발음랩"},
+    {"url":"https://www.youtube.com/watch?v=z7b5Yvd3hqU","name":"음악처럼 읽는 중국어 발음 · 주자청 산문 코칭 1탄","category":"발음 편","note":"홍미지행 중국어 발음랩"},
+    {"url":"https://www.youtube.com/watch?v=Y5ORDpNk5Dw","name":"빠른 중국어가 느리게 들리는 원리 · 듣기 4가지 원칙","category":"듣기","note":"차이나티쳐"},
+    {"url":"https://www.youtube.com/watch?v=-fumK9gm7kk","name":"초급에서 벗어나는 중국어 회화 5문장","category":"일상 편","note":"류리ON RYURI-ON"},
+    {"url":"https://www.youtube.com/watch?v=ILU_5_FEVms","name":"중국인이 자주 쓰는 문자 표현 · 실생활 회화 1탄","category":"일상 편","note":"류리ON RYURI-ON"}
+  ]);
 }catch{$('storage').hidden=false}
 renderVideos();
 function shelf(view){
