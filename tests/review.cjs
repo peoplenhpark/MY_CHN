@@ -11,11 +11,11 @@ const ids = Array.from(html.split('<script>')[0].matchAll(/\bid="([^"]+)"/g),m=>
 assert.equal(new Set(ids).size,ids.length);
 const core = html.slice(html.indexOf('const drSite='),html.indexOf('// End review rules'));
 const helpers = html.slice(html.indexOf('function safeSource'),html.indexOf('function paintArchive'));
-const {installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos}=vm.runInNewContext(
+const {installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos,pinYixi}=vm.runInNewContext(
   html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
   html.slice(html.indexOf('function mergeVideos('),html.indexOf('const videoCategory='))+
   html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
-  '\n({installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos})',{URL});
+  '\n({installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos,pinYixi})',{URL});
 const recommended=[];
 installStudySite(recommended,3);
 assert.equal(recommended[0].category,'공부 방법론');
@@ -85,6 +85,14 @@ assert.equal(yixi[0].url,'https://www.youtube.com/@yixi2028/videos');
 assert.equal(channelIdentity(channel),channelIdentity(yixi[0].url));
 assert.equal(channelIdentity(channel),channelIdentity('https://m.youtube.com/%40YiXi2028?si=old'));
 const savedSite={url:channel,name:'내 강연',category:'개인',note:'원래 강연 메모'};
+const siteRows=[[fromPublic[1],7],[savedSite,11],[{url:'https://www.youtube.com/@other'},2]];
+pinYixi(siteRows);
+assert.deepEqual(siteRows.map(([,i])=>i),[11,7,2]);
+pinYixi(siteRows);
+assert.deepEqual(siteRows.map(([,i])=>i),[11,7,2]);
+const otherRows=siteRows.slice(1);
+pinYixi(otherRows);
+assert.deepEqual(otherRows.map(([,i])=>i),[7,2]);
 mergeSites(yixi,[{...savedSite}],true);
 installShelfSites(yixi,6);
 mergeSites(yixi,[{...savedSite,note:'나중 메모'}],true);
