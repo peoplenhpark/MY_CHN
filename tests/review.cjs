@@ -32,6 +32,27 @@ assert.equal(removed.length,0);
 const existingVideo=[{name:'saved',url:'https://youtu.be/L80QQ9s_FNk?si=old'}];
 installStudySite(existingVideo,3);
 assert.equal(existingVideo.length,1);
+const {installShelfVideos,mergeVideos}=vm.runInNewContext(
+  html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
+  html.slice(html.indexOf('function mergeVideos('),html.indexOf('const videoCategory='))+'\n({installShelfVideos,mergeVideos})',{URL});
+const shelfVideos=[];
+installShelfVideos(shelfVideos);
+assert.equal(shelfVideos.map(v=>v.category).join(','),'문화,단어 공부,발음 편');
+const oldMap={url:'https://youtu.be/-MNnbVUHlDc?si=old',name:'내 지도',note:'북쪽부터',category:'기타'};
+const savedClips=[{...oldMap},{url:'https://m.youtube.com/shorts/JkdKGzWwa6U',name:'기존 단어',category:'복습',note:'내 메모'}];
+installShelfVideos(savedClips,4);
+assert.equal(savedClips.length,3);
+assert.deepEqual(savedClips[0],{...oldMap,category:'문화'});
+assert.equal(savedClips[1].category,'복습');
+assert.equal(savedClips[1].note,'내 메모');
+mergeVideos(shelfVideos,savedClips,true);
+assert.equal(shelfVideos.length,3);
+assert.equal(shelfVideos[0].note,'북쪽부터');
+mergeVideos(shelfVideos,[{...oldMap,note:'덮어쓰지 않기'}],true);
+assert.equal(shelfVideos[0].note,'북쪽부터');
+savedClips.shift();
+installShelfVideos(savedClips,5);
+assert.equal(savedClips.length,2);
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);
 vm.runInNewContext(core+helpers+'\nthis.rows=drRows;',ctx);
