@@ -11,11 +11,11 @@ const ids = Array.from(html.split('<script>')[0].matchAll(/\bid="([^"]+)"/g),m=>
 assert.equal(new Set(ids).size,ids.length);
 const core = html.slice(html.indexOf('const drSite='),html.indexOf('// End review rules'));
 const helpers = html.slice(html.indexOf('function safeSource'),html.indexOf('function paintArchive'));
-const {installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos,pinYixi}=vm.runInNewContext(
+const {installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos,pinFeaturedSites}=vm.runInNewContext(
   html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
   html.slice(html.indexOf('function mergeVideos('),html.indexOf('const videoCategory='))+
   html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
-  '\n({installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos,pinYixi})',{URL});
+  '\n({installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos,pinFeaturedSites})',{URL});
 const recommended=[];
 installStudySite(recommended,3);
 assert.equal(recommended[0].category,'공부 방법론');
@@ -124,12 +124,21 @@ assert.equal(channelIdentity(channel),channelIdentity(yixi[0].url));
 assert.equal(channelIdentity(channel),channelIdentity('https://m.youtube.com/%40YiXi2028?si=old'));
 const savedSite={url:channel,name:'내 강연',category:'개인',note:'원래 강연 메모'};
 const siteRows=[[fromPublic[1],7],[savedSite,11],[{url:'https://www.youtube.com/@other'},2]];
-pinYixi(siteRows);
+pinFeaturedSites(siteRows);
 assert.deepEqual(siteRows.map(([,i])=>i),[11,7,2]);
-pinYixi(siteRows);
+pinFeaturedSites(siteRows);
 assert.deepEqual(siteRows.map(([,i])=>i),[11,7,2]);
+const yunRow=[fromPublic[2],12];
+const both=[yunRow,siteRows[1],siteRows[0],siteRows[2]];
+pinFeaturedSites(both);
+assert.deepEqual(both.map(([,i])=>i),[11,12,7,2]);
+pinFeaturedSites(both);
+assert.deepEqual(both.map(([,i])=>i),[11,12,7,2]);
+const onlyYun=[siteRows[1],[{url:'https://youtube.com/channel/UCDP-hyB52kR_arwiD6y475g'},12]];
+pinFeaturedSites(onlyYun);
+assert.deepEqual(onlyYun.map(([,i])=>i),[12,7]);
 const otherRows=siteRows.slice(1);
-pinYixi(otherRows);
+pinFeaturedSites(otherRows);
 assert.deepEqual(otherRows.map(([,i])=>i),[7,2]);
 mergeSites(yixi,[{...savedSite}],true);
 installShelfSites(yixi,6);

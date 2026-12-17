@@ -748,17 +748,22 @@ function installStudySite(items,batch=0){
     videoKey(s.url)===videoKey(janeVideo)||s.name.replace(/\s/g,'')==='방구석중국어');
   if(!exists)items.push({...janeSite});
 }
-function pinYixi(rows){
-  // Move the display row together with its saved index, after filtering.
-  const index=rows.findIndex(([site])=>channelKey(site.url)==='@yixi2028');
-  if(index>0){
-    const [row]=rows.splice(index,1);
-    rows.unshift(row);
+function pinFeaturedSites(rows){
+  // Move only visible rows, keeping each site's original index for editing.
+  let next=0;
+  for(const key of ['@yixi2028','@yunchinesestories']){
+    const index=rows.findIndex(([site])=>channelKey(site.url)===key);
+    if(index<0)continue;
+    if(index>next){
+      const [row]=rows.splice(index,1);
+      rows.splice(next,0,row);
+    }
+    next++;
   }
 }
 function renderSites(selected=siteCategory.value){
   const {active,rows}=categoryRows(siteCategory,sites,'siteCount',selected);
-  pinYixi(rows);
+  pinFeaturedSites(rows);
   $('resources').innerHTML=rows.map(([s,i])=>{
     return '<article class="siteItem"><div class="spread"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(s.name)+' ↗</strong></a>'+(active?'':'<span class="chip">'+esc(categoryName(s.category))+'</span>')+'</div><small>'+esc(new URL(s.url).hostname)+'</small><p>'+esc(s.note)+'</p><div class="row">'+(channelKey(s.url)===channelKey(janeSite.url)?'<a href="'+janeVideo+'" target="_blank" rel="noopener noreferrer">추천 영상 보기 ↗</a>':s.url===drSite.url?'<button class="soft" data-open="drama">중드 편 보기</button><a href="https://www.youtube.com/shorts/GtnAyYCk80k" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===dSite.url?'<button class="soft" data-open="daily">일상 편 보기</button><a href="https://www.youtube.com/watch?v=JrbyqOrZF6s" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===gSite.url?'<button class="soft" data-open="syntax">어순 편 보기</button><a href="https://www.youtube.com/watch?v=qIeQ3sYsBhk" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':s.url===official?'<button class="soft" data-open="1">발음 편 보기</button><a href="'+sourceClip+'" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>':'')+'<div class="grow"></div><button data-index="'+i+'">관리</button></div></article>';
   }).join('')||'<p class="guide">사이트를 추가해 주세요.</p>';
