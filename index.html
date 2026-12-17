@@ -114,7 +114,7 @@ try{
 }catch{$('storage').hidden=false}
 level=prefs.level||0;const opts={rate:rates[level],repeat:3,gap:slack[level],order:'seq'};
 for(const id in opts)$(id).value=prefs[id]||opts[id];
-function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,listenCursor,reviewDays:reviewHub?.refresh(),sentences,recommendations20261216:true,recommendationBatch:5,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
+function save(){prefs={mode,level};for(const id in opts)prefs[id]=$(id).value;try{localStorage.setItem(key,JSON.stringify({data,prefs:sessionOpts||prefs,sites,videos,drills,current,listenCursor,reviewDays:reviewHub?.refresh(),sentences,recommendations20261216:true,recommendationBatch,syntaxAdded:true,dayRows,scene,sceneVersion:2,dailyAdded:true,drRows,dramaAdded:true}));$('storage').hidden=true}catch{$('storage').hidden=false}}
 function groups(){let g=$('group'),before=g.value;g.replaceChildren(new Option('모든 주제',''));$('groups').replaceChildren();for(const name of new Set(data.map(x=>x.topic))){g.add(new Option(name,name));$('groups').append(new Option(name,name))}g.value=before;if(g.selectedIndex<0)g.selectedIndex=0}
 function filtered(){let term=$('search').value.trim().toLowerCase();return data.filter(x=>(!only||x.review)&&(!$('group').value||x.topic===$('group').value)&&[...fields,'topic'].some(k=>x[k].toLowerCase().includes(term)))}
 
@@ -132,7 +132,7 @@ const signature=x=>JSON.stringify([x.topic,x.zh,x.cue]);function merge(rows){let
 $('entry').onsubmit=e=>{e.preventDefault();let line=0;try{let rows=(multi?$('paste').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[\t|]/)):[fields.map(k=>$(k).value)]).map(a=>{line++;return make(a,$('topic').value)});if(!rows.length)throw Error('중국어 문장을 입력하세요.');if(editing){if(data.some(x=>x!==editing&&signature(x)===signature(rows[0])))throw Error('같은 주제와 질문에 이미 있는 문장이에요.');if(editing.zh!==rows[0].zh)delete editing.heard;Object.assign(editing,rows[0],{review:editing.review,count:editing.count})}else{let n=merge(rows);if(!n)throw Error('이미 등록한 문장이에요.');if(n<rows.length)alert(n+'문장 추가, 중복 '+(rows.length-n)+'문장 제외')}
  save();groups();$('editor').close();if(!editing)resetFilters();else draw()}catch(err){txt('error',(multi&&line?line+'번째 줄: ':'')+err.message)}};
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,reviewDays:reviewHub?.refresh(),data,sites,videos,drills,sentences,dayRows,drRows},null,2)],{type:'application/json'}));a.download='my-chn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;for(let s of extra)if(!sites.some(x=>channelKey(x.url)===channelKey(s.url)))sites.push(s);const previous=videos.length;mergeVideos(videos,clips,true);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);reviewHub.restore(backup.reviewDays);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료')}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
+$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;mergeSites(sites,extra,true);const previous=videos.length;mergeVideos(videos,clips,true);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);reviewHub.restore(backup.reviewDays);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료')}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
 
 let clock,watch,passed=0,paused=false,voiceActive=null;
 const synth=window.speechSynthesis;if(synth)synth.getVoices();
@@ -571,8 +571,16 @@ function channelKey(url){
   const u=new URL(url);
   if(!/(^|\.)youtube\.com$/.test(u.hostname))return url;
   const [,type,id]=u.pathname.split('/');
-  if(type==='channel'&&id)return 'channel:'+id;
-  if(!type.startsWith('@'))return url;
+  if(type==='channel'&&id){
+    const handles={
+      'UCKFB_rVEFEF3l-onQGvGx1A':'@yixi2028',
+      'UCKlkq5f_g8lufQfXnFYcG3Q':'@realchinese2534',
+      'UCwk1mPtTL0VpxHh1uXrYOLw':'@langdyssja',
+      'UC8T0Jmj27LQMdpSeAuTcnSg':'@chaitea_chinese'
+    };
+    return Object.prototype.hasOwnProperty.call(handles,id)?handles[id]:'channel:'+id;
+  }
+  if(!/^(@|%40)/i.test(type))return url;
   try{return decodeURIComponent(type).normalize('NFC').toLowerCase()}catch{return type.toLowerCase()}
 }
 function addRecommendations(siteList,videoList){
@@ -611,18 +619,55 @@ function mergeVideos(videoList,clips,fromBackup=false){
   }
 }
 const shelfDefaults=[
-  {url:'https://www.youtube.com/watch?v=-MNnbVUHlDc',name:'중국 33개 성 외우는 법 | 세 줄로 끝내는 중국 지도 암기',category:'문화',note:'숲부터 | 세상을 한 장으로'},
-  {url:'https://www.youtube.com/watch?v=JkdKGzWwa6U',name:'[원어민 발음] 중국인도 평생 쓰는 단어 TOP 100',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
-  {url:'https://www.youtube.com/watch?v=2UJa5GDRqa8',name:'한국인99%틀리는 중국어 발음 ! 당장 고치세요 !(3부)',category:'발음 편',note:'홍미지행 중국어 발음랩'}
+  {batch:5,url:'https://www.youtube.com/watch?v=-MNnbVUHlDc',name:'중국 33개 성 외우는 법 | 세 줄로 끝내는 중국 지도 암기',category:'문화',note:'숲부터 | 세상을 한 장으로'},
+  {batch:5,url:'https://www.youtube.com/watch?v=JkdKGzWwa6U',name:'[원어민 발음] 중국인도 평생 쓰는 단어 TOP 100',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
+  {batch:5,url:'https://www.youtube.com/watch?v=2UJa5GDRqa8',name:'한국인99%틀리는 중국어 발음 ! 당장 고치세요 !(3부)',category:'발음 편',note:'홍미지행 중국어 발음랩'},
+  {batch:6,url:'https://www.youtube.com/watch?v=32AXt6zCig4',name:'HSK 4급 어순 배열과 핵심 어법',category:'어순 편',note:'차이나요중국어'},
+  {batch:6,url:'https://www.youtube.com/watch?v=zG1RFYs4om0',name:'조춘청랑 12화 · 실전 중국어 말하기와 듣기 연습 66탄',category:'중드 편',note:'바로 써먹는 중국어 | 써먹중'},
+  {batch:6,url:'https://www.youtube.com/watch?v=29mCJIpSf7I',name:'말이 터지는 중국어 공부 노하우',category:'공부 방법론',note:'루이루이 | 차근차근 중국어'},
+  {batch:6,url:'https://www.youtube.com/watch?v=LUGoqHr9d_A',name:'중국어 성조 3단계로 익히기 · 1탄',category:'발음 편',note:'홍미지행 중국어 발음랩'},
+  {batch:6,url:'https://www.youtube.com/watch?v=OI1lA9kJ--Y',name:'한국인이 자주 틀리는 중국어 발음 TOP 7',category:'발음 편',note:'홍미지행 중국어 발음랩'},
+  {batch:7,url:'https://www.youtube.com/watch?v=0vxM8ZEvKGw',name:'기초부터 고급까지 중국어 공부 순서와 추천 도서',category:'공부 방법론',note:'차이티중국어'},
+  {batch:8,url:'https://www.youtube.com/watch?v=Pi2lV3H_6gM',name:'자주 쓰는 중국어 5단어 활용법',category:'단어 공부',note:'진짜중국어Real Chinese'},
+  {batch:8,url:'https://www.youtube.com/watch?v=0b7IPUJqp0E',name:'원어민이 매일 쓰는 중국어 회화',category:'일상 편',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=wGvqE-kcW1I',name:'공식처럼 쓰는 중국어 필수 패턴 10개',category:'어순 편',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=z3bLgcHSXe0',name:'중국어 了의 위치에 따른 의미 변화',category:'어순 편',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=cqIhBVsstsY',name:'HSK 4급 필수 형용사 99개 · 원어민 발음',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=fE_eB4NOnAk',name:'빠른 중국어 듣기 연습 · 1시간',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=PCfWhIfU32Q',name:'원어민처럼 말하는 중국어 발음 비결',category:'발음 편',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=n37Ebggrz6E',name:'중국인이 평생 쓰는 회화 100문장',category:'일상 편',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=wM6JjXC2wqM',name:'원어민의 실제 속도로 듣는 중국어 · 2시간',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
+  {batch:8,url:'https://www.youtube.com/watch?v=ahU3yQ-Rzqo',name:'원어민이 자주 쓰는 중국어 양사 50개',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'}
 ];
+const shelfSites=[
+  {batch:7,name:'一席YiXi',url:'https://www.youtube.com/@yixi2028/videos',category:'듣기',note:'다양한 주제의 중국어 강연 듣기'},
+  {batch:8,name:'차이티중국어',url:'https://www.youtube.com/@chaitea_chinese/videos',category:'공부 방법론',note:'중국어 학습 순서와 단계별 추천 도서'}
+];
+const recommendationBatch=Math.max(...[...shelfDefaults,...shelfSites].map(item=>item.batch));
+function pendingDefaults(defaults,batch){
+  return defaults.filter(item=>item.batch>batch).map(({batch,...item})=>item);
+}
+function mergeSites(items,extra,fromBackup=false){
+  for(const site of extra){
+    const key=channelKey(site.url);
+    const i=items.findIndex(s=>channelKey(s.url)===key);
+    if(i<0)items.push(site);
+    else if(fromBackup&&shelfSites.some(d=>['url','name','category','note'].every(k=>items[i][k]===d[k])))items[i]=site;
+  }
+}
+function installShelfSites(items,batch=0){
+  mergeSites(items,pendingDefaults(shelfSites,batch));
+}
 function installShelfVideos(items,batch=0){
-  if(batch>=5)return;
-  for(const clip of shelfDefaults){
+  // Only install new batches. User-deleted recommendations stay deleted.
+  if(batch>=recommendationBatch)return;
+  const pending=pendingDefaults(shelfDefaults,batch);
+  for(const clip of pending){
     if(clip.category!=='문화')continue;
     const saved=items.find(v=>videoKey(v.url)===videoKey(clip.url));
     if(saved)saved.category='문화';
   }
-  mergeVideos(items,shelfDefaults.map(clip=>({...clip})));
+  mergeVideos(items,pending);
 }
 const videoCategory=$('videoCategory');
 videoCategory.onchange=()=>renderVideos();
@@ -730,6 +775,7 @@ try{
     {"url":"https://www.youtube.com/watch?v=ILU_5_FEVms","name":"중국인이 자주 쓰는 문자 표현 · 실생활 회화 1탄","category":"일상 편","note":"류리ON RYURI-ON"}
   ]);
   installShelfVideos(videos,saved.recommendationBatch);
+  installShelfSites(sites,saved.recommendationBatch);
 }catch{$('storage').hidden=false}
 renderVideos();
 function shelf(view){

@@ -11,9 +11,11 @@ const ids = Array.from(html.split('<script>')[0].matchAll(/\bid="([^"]+)"/g),m=>
 assert.equal(new Set(ids).size,ids.length);
 const core = html.slice(html.indexOf('const drSite='),html.indexOf('// End review rules'));
 const helpers = html.slice(html.indexOf('function safeSource'),html.indexOf('function paintArchive'));
-const installStudySite=vm.runInNewContext(
+const {installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos}=vm.runInNewContext(
   html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
-  html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+'\ninstallStudySite',{URL});
+  html.slice(html.indexOf('function mergeVideos('),html.indexOf('const videoCategory='))+
+  html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
+  '\n({installStudySite,installShelfSites,mergeSites,installShelfVideos,mergeVideos})',{URL});
 const recommended=[];
 installStudySite(recommended,3);
 assert.equal(recommended[0].category,'공부 방법론');
@@ -32,27 +34,93 @@ assert.equal(removed.length,0);
 const existingVideo=[{name:'saved',url:'https://youtu.be/L80QQ9s_FNk?si=old'}];
 installStudySite(existingVideo,3);
 assert.equal(existingVideo.length,1);
-const {installShelfVideos,mergeVideos}=vm.runInNewContext(
-  html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
-  html.slice(html.indexOf('function mergeVideos('),html.indexOf('const videoCategory='))+'\n({installShelfVideos,mergeVideos})',{URL});
 const shelfVideos=[];
 installShelfVideos(shelfVideos);
-assert.equal(shelfVideos.map(v=>v.category).join(','),'문화,단어 공부,발음 편');
+assert.equal(shelfVideos.slice(0,9).map(v=>v.category).join(','),'문화,단어 공부,발음 편,어순 편,중드 편,공부 방법론,발음 편,발음 편,공부 방법론');
 const oldMap={url:'https://youtu.be/-MNnbVUHlDc?si=old',name:'내 지도',note:'북쪽부터',category:'기타'};
 const savedClips=[{...oldMap},{url:'https://m.youtube.com/shorts/JkdKGzWwa6U',name:'기존 단어',category:'복습',note:'내 메모'}];
 installShelfVideos(savedClips,4);
-assert.equal(savedClips.length,3);
+assert.equal(savedClips.length,19);
 assert.deepEqual(savedClips[0],{...oldMap,category:'문화'});
 assert.equal(savedClips[1].category,'복습');
 assert.equal(savedClips[1].note,'내 메모');
 mergeVideos(shelfVideos,savedClips,true);
-assert.equal(shelfVideos.length,3);
+assert.equal(shelfVideos.length,19);
 assert.equal(shelfVideos[0].note,'북쪽부터');
 mergeVideos(shelfVideos,[{...oldMap,note:'덮어쓰지 않기'}],true);
 assert.equal(shelfVideos[0].note,'북쪽부터');
 savedClips.shift();
 installShelfVideos(savedClips,5);
-assert.equal(savedClips.length,2);
+assert.equal(savedClips.length,18);
+assert(!savedClips.some(v=>v.url.includes('-MNnbVUHlDc')));
+const priorClip={name:'직접 저장한 제목',url:'https://youtu.be/32AXt6zCig4?si=old',category:'내 분류',note:'기존 메모'};
+const recent=[{...priorClip}];
+installShelfVideos(recent,5);
+assert.deepEqual(recent[0],priorClip);
+assert.equal(recent.length,16);
+assert.deepEqual(recent.slice(0,6).map(v=>v.url.includes('32AXt6zCig4')?'32AXt6zCig4':new URL(v.url).searchParams.get('v')),
+  ['32AXt6zCig4','zG1RFYs4om0','29mCJIpSf7I','LUGoqHr9d_A','OI1lA9kJ--Y','0vxM8ZEvKGw']);
+assert(recent.every(v=>!('batch' in v)));
+mergeVideos(shelfVideos,[priorClip],true);
+assert.equal(shelfVideos.find(v=>v.url.includes('32AXt6zCig4')).note,'기존 메모');
+recent.pop();
+installShelfVideos(recent,8);
+assert.equal(recent.length,15);
+const method=[];
+installShelfVideos(method,6);
+assert.equal(method.length,11);
+assert.equal(method[0].url,'https://www.youtube.com/watch?v=0vxM8ZEvKGw');
+assert.equal(method[0].category,'공부 방법론');
+const myClip={url:'https://youtu.be/0vxM8ZEvKGw?si=old',category:'보관',name:'내 공부법',note:'원래 메모'};
+const unchanged=[{...myClip}];
+installShelfVideos(unchanged,6);
+assert.deepEqual(unchanged.filter(v=>v.url.includes("0vxM8ZEvKGw")),[myClip]);
+const fromPublic=[];
+installShelfSites(fromPublic,5);
+assert.deepEqual(fromPublic.map(s=>s.url),['https://www.youtube.com/@yixi2028/videos','https://www.youtube.com/@chaitea_chinese/videos']);
+assert(fromPublic.every(s=>!('batch' in s)));
+const yixi=[],channel='https://www.youtube.com/channel/UCKFB_rVEFEF3l-onQGvGx1A';
+installShelfSites(yixi,6);
+assert.equal(yixi[0].url,'https://www.youtube.com/@yixi2028/videos');
+assert.equal(channelIdentity(channel),channelIdentity(yixi[0].url));
+assert.equal(channelIdentity(channel),channelIdentity('https://m.youtube.com/%40YiXi2028?si=old'));
+const savedSite={url:channel,name:'내 강연',category:'개인',note:'원래 강연 메모'};
+mergeSites(yixi,[{...savedSite}],true);
+installShelfSites(yixi,6);
+mergeSites(yixi,[{...savedSite,note:'나중 메모'}],true);
+assert.deepEqual(yixi,[savedSite,fromPublic[1]]);
+yixi.shift();installShelfSites(yixi,7);assert.deepEqual(yixi,[fromPublic[1]]);
+const newVideos=[];
+installShelfVideos(newVideos,7);
+assert.deepEqual(newVideos.map(v=>new URL(v.url).searchParams.get('v')),["Pi2lV3H_6gM","0b7IPUJqp0E","wGvqE-kcW1I","z3bLgcHSXe0","cqIhBVsstsY","fE_eB4NOnAk","PCfWhIfU32Q","n37Ebggrz6E","wM6JjXC2wqM","ahU3yQ-Rzqo"]);
+assert.equal(newVideos.map(v=>v.category).join(','),'단어 공부,일상 편,어순 편,어순 편,단어 공부,듣기,발음 편,일상 편,듣기,단어 공부');
+const earlier={name:'내 발음 영상',url:'https://youtu.be/PCfWhIfU32Q?si=old',note:'원래 메모',category:'내 복습'};
+const imported=[{...earlier}];
+installShelfVideos(imported,7);
+assert.equal(imported.length,10);
+assert.deepEqual(imported[0],earlier);
+const channelAliases=[["UCKlkq5f_g8lufQfXnFYcG3Q","realchinese2534"],["UCwk1mPtTL0VpxHh1uXrYOLw","langdyssja"],["UC8T0Jmj27LQMdpSeAuTcnSg","chaitea_chinese"]];
+for(const [id,handle] of channelAliases){
+  assert.equal(channelIdentity('https://youtube.com/channel/'+id+'/videos'),channelIdentity('https://m.youtube.com/@'+handle));
+}
+const myChannels=channelAliases.slice(0,2).map(([id])=>({url:'https://www.youtube.com/channel/'+id,note:'내 채널 메모',name:'저장된 채널',category:'개인'}));
+const librarySites=structuredClone(myChannels);
+installShelfSites(librarySites,7);
+assert.equal(librarySites.length,3);
+assert.deepEqual(librarySites.slice(0,2),myChannels);
+assert.equal(librarySites[2].url,'https://www.youtube.com/@chaitea_chinese/videos');
+assert.equal(librarySites[2].category,'공부 방법론');
+mergeSites(librarySites,[{url:'https://youtube.com/@chaitea_chinese',name:'차이티',note:'내 방법',category:'복습'}],true);
+assert.equal(librarySites.length,3);
+assert.equal(librarySites[2].note,'내 방법');
+librarySites.pop();
+installShelfSites(librarySites,8);
+assert.equal(librarySites.length,2);
+const fromBatch5=[];
+installShelfVideos(fromBatch5,5);
+assert.deepEqual(fromBatch5.map(v=>new URL(v.url).searchParams.get('v')),["32AXt6zCig4","zG1RFYs4om0","29mCJIpSf7I","LUGoqHr9d_A","OI1lA9kJ--Y","0vxM8ZEvKGw","Pi2lV3H_6gM","0b7IPUJqp0E","wGvqE-kcW1I","z3bLgcHSXe0","cqIhBVsstsY","fE_eB4NOnAk","PCfWhIfU32Q","n37Ebggrz6E","wM6JjXC2wqM","ahU3yQ-Rzqo"]);
+assert(!fromBatch5.some(v=>'batch' in v));
+console.log('OK: 16 videos, 2 channels, aliases, notes and removals');
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);
 vm.runInNewContext(core+helpers+'\nthis.rows=drRows;',ctx);
