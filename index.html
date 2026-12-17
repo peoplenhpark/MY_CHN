@@ -576,7 +576,8 @@ function channelKey(url){
       'UCKFB_rVEFEF3l-onQGvGx1A':'@yixi2028',
       'UCKlkq5f_g8lufQfXnFYcG3Q':'@realchinese2534',
       'UCwk1mPtTL0VpxHh1uXrYOLw':'@langdyssja',
-      'UC8T0Jmj27LQMdpSeAuTcnSg':'@chaitea_chinese'
+      'UC8T0Jmj27LQMdpSeAuTcnSg':'@chaitea_chinese',
+      'UCDP-hyB52kR_arwiD6y475g':'@yunchinesestories'
     };
     return Object.prototype.hasOwnProperty.call(handles,id)?handles[id]:'channel:'+id;
   }
@@ -639,11 +640,17 @@ const shelfDefaults=[
   {batch:8,url:'https://www.youtube.com/watch?v=wM6JjXC2wqM',name:'원어민의 실제 속도로 듣는 중국어 · 2시간',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
   {batch:8,url:'https://www.youtube.com/watch?v=ahU3yQ-Rzqo',name:'원어민이 자주 쓰는 중국어 양사 50개',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
   {batch:9,url:'https://www.youtube.com/watch?v=8Y3Uyw6Wtfg',name:'원어민 발음으로 듣는 중국어 몰입 1시간',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
-  {batch:9,url:'https://www.youtube.com/watch?v=v-Nk41XXt7M',name:'예문으로 익히는 비슷한 중국어 단어의 차이',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'}
+  {batch:9,url:'https://www.youtube.com/watch?v=v-Nk41XXt7M',name:'예문으로 익히는 비슷한 중국어 단어의 차이',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
+  {batch:10,url:'https://www.youtube.com/watch?v=FYtjACVh5kI',name:'칭다오 바닷가를 걸으며 듣는 중국어',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
+  {batch:10,url:'https://www.youtube.com/watch?v=BKvvynV7aLo',name:'쉬운 원어민 중국어 듣기 1시간',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
+  {batch:10,url:'https://www.youtube.com/watch?v=1TjOd82LNF8',name:'중국 일상 브이로그로 듣기 3회 반복',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
+  {batch:10,url:'https://www.youtube.com/watch?v=lhfMDNycmsk',name:'원어민이 자주 쓰는 중국어 부사 50개',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
+  {batch:10,url:'https://www.youtube.com/watch?v=IZBXug4J9eo',name:'5개월 만에 중국어를 배운 방법 · HSK 3~4급',category:'공부 방법론',note:'Yun Chinese Stories'}
 ];
 const shelfSites=[
   {batch:7,name:'一席YiXi',url:'https://www.youtube.com/@yixi2028/videos',category:'듣기',note:'다양한 주제의 중국어 강연 듣기'},
-  {batch:8,name:'차이티중국어',url:'https://www.youtube.com/@chaitea_chinese/videos',category:'공부 방법론',note:'중국어 학습 순서와 단계별 추천 도서'}
+  {batch:8,name:'차이티중국어',url:'https://www.youtube.com/@chaitea_chinese/videos',category:'공부 방법론',note:'중국어 학습 순서와 단계별 추천 도서'},
+  {batch:10,name:'Yun Chinese Stories',url:'https://www.youtube.com/@YunChineseStories/videos',category:'듣기',note:'중국어 이야기와 학습 경험을 담은 팟캐스트'}
 ];
 const recommendationBatch=Math.max(...[...shelfDefaults,...shelfSites].map(item=>item.batch));
 function pendingDefaults(defaults,batch){
