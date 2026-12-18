@@ -177,6 +177,45 @@ installShelfVideos(fromBatch5,5);
 assert.deepEqual(fromBatch5.map(v=>new URL(v.url).searchParams.get('v')),["32AXt6zCig4","zG1RFYs4om0","29mCJIpSf7I","LUGoqHr9d_A","OI1lA9kJ--Y","0vxM8ZEvKGw","Pi2lV3H_6gM","0b7IPUJqp0E","wGvqE-kcW1I","z3bLgcHSXe0","cqIhBVsstsY","fE_eB4NOnAk","PCfWhIfU32Q","n37Ebggrz6E","wM6JjXC2wqM","ahU3yQ-Rzqo",...addedIds,...latestIds]);
 assert(!fromBatch5.some(v=>'batch' in v));
 console.log('OK: 23 videos, 3 channels, aliases, notes and removals');
+
+// Exercise the same category rules and row indices as both library views.
+{
+  const lib=fs.readFileSync('library.js','utf8');
+  new vm.Script(lib);
+  assert(sw.includes("'./library.js'"));
+  const videos=[
+    {url:'https://example.org/map',category:'문화'},
+    {url:'https://youtu.be/abc?si=test',category:'중드'},
+    {url:'https://example.org/listen',category:'듣기 편'}
+  ];
+  const sites=[
+    {url:'https://www.youtube.com/@YunChineseStories/videos',category:'듣기'},
+    {url:'https://www.youtube.com/@yixi2028/videos',category:'듣기'},
+    {url:'https://example.org/channel',category:'중드 편'}
+  ];
+  const data=[{zh:'你好',topic:'중드 편'}];
+  const originals=[['https://www.youtube.com/watch?v=abc','제목',sites[2],'drama']];
+  const rows=vm.runInNewContext(
+    html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
+    html.slice(html.indexOf('const commonCategories='),html.indexOf('function categoryRows('))+
+    html.slice(html.indexOf('function videoLesson('),html.indexOf('function videoCards('))+
+    html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
+    lib.slice(0,lib.indexOf('const libraryViews='))+'\nlibraryRows',
+    {URL,videos,sites,data,originals});
+  assert.equal(rows().length,7);
+  assert.equal(rows().filter(r=>r.kind==='culture').length,1);
+  assert.equal(rows().filter(r=>r.kind==='home')[0].item,data[0]);
+  assert.equal(rows('중드 편').map(r=>r.tab).join(','),'drama,drama');
+  assert.equal(rows('듣기').map(r=>r.kind+r.i).join(','),'videos2,sites1,sites0');
+  assert.equal(rows('듣기')[1].item,sites[1]);
+  videos[1].category='일상';
+  assert.equal(rows('중드 편').length,1);
+  assert.equal(rows('일상 편')[0].item,videos[1]);
+  videos.splice(1,1);
+  assert.equal(rows('일상 편').length,0);
+  assert.equal(rows('듣기')[0].i,1);
+  console.log('OK: library, category changes, pinning, lesson links, culture and personal rows');
+}
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);
 vm.runInNewContext(core+helpers+'\nthis.rows=drRows;',ctx);
