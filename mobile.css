@@ -2,11 +2,19 @@
 button, a, select { touch-action: manipulation; }
 :focus-visible { outline: 3px solid #7168e8; outline-offset: 3px; }
 
+/* Only the space at the edges of each screen scales. Preserve device safe areas. */
+:root {
+  --gutter-scale: 1.1;
+  --phone-gutter: calc(12px * var(--gutter-scale));
+  --practice-gutter: calc(16px * var(--gutter-scale));
+}
+main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
+
 @media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
   html { scroll-padding-top: 120px; -webkit-text-size-adjust: 100%; }
   body { padding: 0; }
   main {
-    padding: 0 max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: 0 max(var(--phone-gutter), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(var(--phone-gutter), env(safe-area-inset-left));
   }
   button, select, input { min-height: 44px; }
   button { min-width: 44px; }
@@ -98,7 +106,7 @@ button, a, select { touch-action: manipulation; }
   .siteItem .row { gap: 8px; }
   .siteItem .row button { min-height: 44px; font-size: 14px; padding: 10px 12px; }
   dialog {
-    width: calc(100% - 24px);
+    width: calc(100% - 2 * var(--phone-gutter));
     max-width: 540px;
     max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     margin: auto;
@@ -125,7 +133,7 @@ button, a, select { touch-action: manipulation; }
     margin: 0;
     border: 0;
     border-radius: 0;
-    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    padding: max(12px, env(safe-area-inset-top)) max(var(--practice-gutter), env(safe-area-inset-right)) 0 max(var(--practice-gutter), env(safe-area-inset-left));
   }
   #practice > .spread { position: sticky; top: 0; z-index: 12; gap: 8px; padding-block: 4px; background: white; }
   #position { font-size: 16px; flex: 1; }
@@ -395,7 +403,7 @@ body.practicing #reviewOpen,body.practicing #installApp {display:none;}
 }
 @media(max-width:359px){header .logo {display:none;}header {gap:4px;}}
 body:has(#reviewDialog[open]) {overflow:hidden;}
-#reviewDialog {width:min(480px,calc(100% - 20px));padding:0;max-height:92dvh;overscroll-behavior:contain;color:var(--ink);}
+#reviewDialog {width:min(480px,calc(100% - 20px * var(--gutter-scale)));padding:0;max-height:92dvh;overscroll-behavior:contain;color:var(--ink);}
 #reviewDialog::backdrop {background:rgba(23,27,54,.38);}
 .reviewHeader {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:8px 14px 6px 20px;background:white;z-index:3;border-bottom:1px solid var(--edge);}
 #reviewDialog button {min-height:44px;}
@@ -481,7 +489,7 @@ button.spoken:active,button.spoken.sounding {color:var(--brand);background:var(-
 #voiceOpen:hover {color:var(--brand);background:var(--tint);}
 #voiceOpen[hidden],#voiceTools[hidden],#voiceGapRow[hidden],
 #voiceTools:has(#voiceStop[hidden]),body:has(#listening.hasVideo:not([hidden])) #voiceOpen {display:none;}
-#voiceDialog {width:min(380px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:20px;color:var(--ink);}
+#voiceDialog {width:min(380px,calc(100% - 2 * var(--phone-gutter)));max-height:90dvh;overflow:auto;padding:20px;color:var(--ink);}
 #voiceDialog::backdrop {background:rgba(23,27,54,.38);}
 body:has(#voiceDialog[open]) {overflow:hidden;}
 #voiceDialog .bare {font-size:22px;min-width:44px;min-height:44px;}

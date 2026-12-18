@@ -134,7 +134,7 @@ const listening = (() => {
       render();
     }
   }
-  function choose(list,i){
+  function selectRow(list,i){
     index=(i+list.length)%list.length;
     row=list[index];
     step=0;
@@ -142,10 +142,38 @@ const listening = (() => {
     speed=row.heard && dueStep(row.heard)>=7?1:0.85;
     listenCursor={group,index};
     notice='';
+  }
+  function choose(list,i){
+    selectRow(list,i);
     render();
   }
   let showText=true;
   let video=null,original=false,videoRow=null;
+  // A widget link identifies one built-in lesson. Never load private rows or grade on open.
+  function openLinkedSentence(){
+    const target=/^#listen\/(daily|syntax)\/([1-9]\d*)$/.exec(location.hash);
+    if(!target)return;
+    const list=groups()[target[1]];
+    const i=list.findIndex(x=>x.id===Number(target[2]));
+    if(i<0)return;
+    const dialog=document.querySelector('dialog[open]');
+    if(dialog){
+      // Allow an unfinished edit to be saved or cancelled by the user first.
+      dialog.addEventListener('close',openLinkedSentence,{once:true});
+      if(['voiceDialog','reviewDialog','installHelp'].includes(dialog.id))dialog.close();
+      return;
+    }
+    if(!$('practice').hidden)home();
+    original=false;
+    showText=true;
+    group=target[1];
+    selectRow(list,i);
+    goTab('listening');
+    // A second tap on the same sentence should also return to step one.
+    history.replaceState(history.state,'',location.pathname+location.search);
+  }
+  document.addEventListener('DOMContentLoaded',openLinkedSentence,{once:true});
+  window.addEventListener('hashchange',openLinkedSentence);
   function leave(){
     video?.destroy();
     video=videoRow=null;

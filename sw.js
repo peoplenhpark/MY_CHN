@@ -1,4 +1,4 @@
-const cacheName = 'my-chn-shell-28';
+const cacheName = 'my-chn-shell-29';
 const files = ['./', './index.html', './mobile.css', './clip.js', './listening.js', './review.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 const base = self.registration.scope;
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -14,7 +14,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(base)) return;
-  const url = new URL(req.url); url.search = '';
+  const url = new URL(req.url); url.search = ''; url.hash = '';
   if (!files.some(name => new URL(name, base).href === url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
