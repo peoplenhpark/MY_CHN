@@ -75,7 +75,17 @@
 <label>원본 링크<input type="text" inputmode="url" id="source" maxlength="1500" placeholder="https://… (시작 시간 포함 가능)"></label>
 <label>문장 구조 · 비슷한 표현<textarea rows="3" id="note" maxlength="600"></textarea></label></details>
 <div class="err" role="alert" id="drErr"></div><button class="main">오늘의 대사로 저장</button></form></dialog><dialog id="drQuestion"><h2>AI에 물어볼 질문</h2><p class="muted spaced">질문을 복사해 사용하는 AI에 붙여 넣으세요. 자동으로 전송되지 않습니다.</p><textarea id="drText" rows="6" aria-label="질문 내용"></textarea><div class="spread"><button id="drDismiss">닫기</button><button id="drCopy" class="main">질문 복사</button></div></dialog><div id="library" hidden>
-<div id="shelf" class="row" role="group" aria-label="자료함 메뉴"><button data-view="libraryAll">전체</button><button data-view="home">내 문장</button><button data-view="videos">추천 영상</button><button data-view="sites">추천 사이트</button><button data-view="culture">문화</button><button data-view="backup">백업</button></div>
+<div id="shelf" class="row" role="group" aria-label="자료함 메뉴"><button data-view="libraryAll">전체</button><button data-view="home">내 문장</button><button data-view="videos">추천 영상</button><button data-view="sites">추천 사이트</button><button data-view="culture">문화</button><button data-view="backup">백업</button><button data-view="widgetLog">위젯 기록</button></div>
+<section id="widgetLog" class="box" hidden aria-labelledby="widgetHeading">
+  <div class="spread"><h2 id="widgetHeading">위젯 기록</h2><span class="chip" id="widgetCount"></span></div>
+  <p class="muted" id="widgetStatus" role="status"></p>
+  <div id="widgetFilter" class="row spaced">
+    <input type="search" id="widgetSearch" aria-label="위젯 기록 검색" placeholder="문장, 병음, 뜻, 날짜 검색">
+    <button id="widgetStars" aria-pressed="false">★ 즐겨찾기</button>
+  </div>
+  <div id="widgetRows"></div>
+  <button class="bare" id="widgetMore" hidden>이전 묶음 더 보기</button>
+</section>
 <section id="libraryAll" class="box" hidden aria-labelledby="allHeading">
   <div class="spread">
     <h2 id="allHeading">전체 목록 <span id="allCount" class="chip" role="status"></span></h2>
@@ -108,7 +118,7 @@
 <div id="home" hidden>
 <div hidden><select id="rate"></select><select id="repeat"></select><select id="gap"></select><select id="order"><option value="seq">등록순</option><option value="mix">무작위</option></select></div>
 <section class="box"><div class="spread"><h2>내 문장함 <span class="chip" id="total"></span></h2><button class="main" id="add">＋ 문장 추가</button></div><p class="muted">저장한 문장은 중드 → 대사 담기에서 선택해 연습하세요.</p><div><button class="bare" id="bulk">여러 문장 추가</button></div><div class="tools"><button id="all">전체</button><button id="review">다시 연습</button><select id="group" aria-label="주제"></select><div class="grow"></div><input type="search" id="search" placeholder="문장 검색" aria-label="문장 검색"></div><div id="list"></div></section></div>
-<section id="backup" class="box" hidden><h2>자료와 기록 백업</h2><p>문장·자료·학습 기록을 저장하고 불러올 때 기존 자료와 합칩니다. 기기 음성 설정과 영상 구간 조정값은 이 기기에만 남습니다.</p><div class="row spaced"><button class="bare" id="export">백업 저장</button><button class="bare" id="load">백업 불러오기</button><input id="file" type="file" hidden accept=".json,application/json"></div></section></div>
+<section id="backup" class="box" hidden><h2>자료와 기록 백업</h2><p>문장·자료·학습 기록과 위젯 기록·즐겨찾기를 저장하고 불러올 때 기존 자료와 합칩니다. 기기 음성 설정과 영상 구간 조정값은 이 기기에만 남습니다.</p><div class="row spaced"><button class="bare" id="export">백업 저장</button><button class="bare" id="load">백업 불러오기</button><input id="file" type="file" hidden accept=".json,application/json"></div></section></div>
 <section id="related" class="box" hidden aria-labelledby="relatedHeading">
   <div class="spread">
     <h2 id="relatedHeading">관련 자료 <span class="chip" id="relatedCount"></span></h2>
@@ -155,8 +165,8 @@ function make(parts,topic){if(!parts[0]?.trim()||parts.length>4||parts.some(v=>t
 const signature=x=>JSON.stringify([x.topic,x.zh,x.cue]);function merge(rows){let known=new Set(data.map(signature)),n=0;for(let x of rows){let id=signature(x);if(!known.has(id)){data.push(x);n++;known.add(id)}}return n}
 $('entry').onsubmit=e=>{e.preventDefault();let line=0;try{let rows=(multi?$('paste').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[\t|]/)):[fields.map(k=>$(k).value)]).map(a=>{line++;return make(a,$('topic').value)});if(!rows.length)throw Error('중국어 문장을 입력하세요.');if(editing){if(data.some(x=>x!==editing&&signature(x)===signature(rows[0])))throw Error('같은 주제와 질문에 이미 있는 문장이에요.');if(editing.zh!==rows[0].zh)delete editing.heard;Object.assign(editing,rows[0],{review:editing.review,count:editing.count})}else{let n=merge(rows);if(!n)throw Error('이미 등록한 문장이에요.');if(n<rows.length)alert(n+'문장 추가, 중복 '+(rows.length-n)+'문장 제외')}
  save();groups();$('editor').close();if(!editing)resetFilters();else draw()}catch(err){txt('error',(multi&&line?line+'번째 줄: ':'')+err.message)}};
-$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,reviewDays:reviewHub?.refresh(),data,sites,videos,drills,sentences,dayRows,drRows},null,2)],{type:'application/json'}));a.download='my-chn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;mergeSites(sites,extra,true);const previous=videos.length;mergeVideos(videos,clips,true);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);reviewHub.restore(backup.reviewDays);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료')}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,widgetHistory:widgetArchive.read(),reviewDays:reviewHub?.refresh(),data,sites,videos,drills,sentences,dayRows,drRows},null,2)],{type:'application/json'}));a.download='my-chn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]??''),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록, 위젯 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;mergeSites(sites,extra,true);const previous=videos.length;mergeVideos(videos,clips,true);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);reviewHub.restore(backup.reviewDays);const addedSets=widgetArchive.merge(backup.widgetHistory);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료'+(addedSets<0?' · 위젯 기록 저장 실패':addedSets?' · 위젯 '+addedSets+'묶음 추가':''))}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
 
 let clock,watch,passed=0,paused=false,voiceActive=null;
 const synth=window.speechSynthesis;if(synth)synth.getVoices();
@@ -848,6 +858,7 @@ function shelf(view){
     $(b.dataset.view).hidden=!active;
   }
   if(view==='libraryAll'&&current==='library')libraryViews.showAll();
+  if(view==='widgetLog'&&current==='library')widgetArchive.show();
 }
 $('shelf').onclick=e=>{if(e.target.dataset.view)shelf(e.target.dataset.view)};
 function goTab(tab){
@@ -868,6 +879,7 @@ function goTab(tab){
   if(tab==='library'){
     renderSites();
     if(!$('libraryAll').hidden)libraryViews.showAll();
+    if(!$('widgetLog').hidden)widgetArchive.show();
   }
   libraryViews.showRelated(tab);
   if(tab==='sounds')updateScores();
@@ -923,7 +935,7 @@ function endSession(){
   goTab(current);
   save();
 }
-</script><script src="./library.js"></script><script src="./clip.js"></script><script src="./listening.js"></script><script src="./review.js"></script><script>
+</script><script src="./library.js"></script><script src="./widget-history.js"></script><script src="./clip.js"></script><script src="./listening.js"></script><script src="./review.js"></script><script>
 initialState=null;
 shelf('libraryAll');
 goTab(current);

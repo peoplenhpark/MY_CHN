@@ -151,11 +151,11 @@ const listening = (() => {
   let video=null,original=false,videoRow=null;
   // A widget link identifies one built-in lesson. Never load private rows or grade on open.
   function openLinkedSentence(){
-    const target=/^#listen\/(daily|syntax)\/([1-9]\d*)$/.exec(location.hash);
+    const target=/^#(?:listen\/(daily|syntax)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(location.hash);
     if(!target)return;
-    const list=groups()[target[1]];
-    const i=list.findIndex(x=>x.id===Number(target[2]));
-    if(i<0)return;
+    const list=target[1]&&groups()[target[1]];
+    const i=list?.findIndex(x=>x.id===Number(target[2]));
+    if(list&&i<0)return;
     const dialog=document.querySelector('dialog[open]');
     if(dialog){
       // Allow an unfinished edit to be saved or cancelled by the user first.
@@ -164,6 +164,16 @@ const listening = (() => {
       return;
     }
     if(!$('practice').hidden)home();
+    const message=target[3]?widgetArchive.receive(target[3]):'';
+    if(!list){
+      $('widgetSearch').value='';
+      $('widgetStars').setAttribute('aria-pressed','false');
+      shelf('widgetLog');
+      goTab('library');
+      widgetArchive.show(message);
+      history.replaceState(history.state,'',location.pathname+location.search);
+      return;
+    }
     original=false;
     showText=true;
     group=target[1];
