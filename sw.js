@@ -1,4 +1,4 @@
-const cacheName = 'my-chn-shell-35';
+const cacheName = 'my-chn-shell-36';
 const files = ['./', './index.html', './mobile.css', './huangshan.webp', './library.js', './widget-history.js', './clip.js', './listening.js', './review.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 const base = self.registration.scope;
 self.addEventListener('install', event => event.waitUntil((async () => {
