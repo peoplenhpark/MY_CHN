@@ -374,6 +374,25 @@ for(const [i,r] of fiveCourse.entries()){
   assert($('courseRows').innerHTML.includes('위젯 예상'));
   assert(!$('courseRows').innerHTML.includes('현재 위젯'));
   assert.equal(widgetArchive.read().sets.length,21);
+  const oldRecords=values.get(storageKey);
+  for(const [i,item] of fiveCourse.entries()){
+    widgetArchive.rememberTap(item);
+    assert.equal(current().set,Math.floor(i/5)+1);
+    assert.equal(current().lessons[i%5],item);
+    assert.equal(current().source,'tap');
+  }
+  library.showCourse();
+  assert($('courseRows').innerHTML.includes('오늘 위젯에서 연결'));
+  assert.equal(values.get(storageKey),oldRecords);
+  today++;
+  assert.equal(current().source,'estimate');
+  widgetArchive.receive(pack(4,today),fiveCourse[18]);
+  assert.equal(current().source,'widget');
+  assert.equal(current().lessons[3],fiveCourse[18]);
+  widgetArchive.receive(pack(5,today),fiveCourse[24]);
+  assert.equal(current().lessons[4],fiveCourse[24]);
+  assert.equal(current().source,'tap');
+  console.log('OK: exact tapped sentence across 100 widget links, no synthetic history, expiry and sync');
   console.log('OK: widget groups, 60 days, no duplicates, legacy, missing, conflict, date rollover and manual match');
   console.log('OK: active speaking library, all practice IDs, numbered search, 20 sets and text filters');
 }

@@ -151,13 +151,14 @@ const listening = (() => {
   let video=null,original=false,videoRow=null;
   // A widget link identifies one built-in lesson. Never load private rows or grade on open.
   function openLinkedSentence(){
-    // Keep #listen/five/N links from the widget body working.
+    // Installed widgets send #listen/five/N?sets=...; browser fallback sends just the ID.
+    const body=/^#speak\/widget\/([1-9]\d*)$/.exec(location.hash);
     // Only the explicit native-audio button requests playback, never a regular lesson link.
     const play=/^#speak\/[1-9]\d*\/play(?:\?|$)/.test(location.hash);
     // Do not consume an unlock-time playback request while the player cannot start.
     // The URL stays pending until visible, or is superseded by a newer link.
     if(play&&document.hidden)return;
-    const hash=location.hash.replace(/^#speak\/([1-9]\d*)(?:\/play)?(?=\?|$)/,'#listen/five/$1');
+    const hash=body?'#listen/five/'+body[1]:location.hash.replace(/^#speak\/([1-9]\d*)(?:\/play)?(?=\?|$)/,'#listen/five/$1');
     const catalog=hash==='#library/speaking',widgetFive=hash==='#speak/widget';
     const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(hash);
     if(!target&&!catalog&&!widgetFive)return;
@@ -179,7 +180,8 @@ const listening = (() => {
       history.replaceState(history.state,'',location.pathname+location.search);
       return;
     }
-    const message=target[3]?widgetArchive.receive(target[3]):'';
+    const installedBody=location.hash.startsWith('#listen/five/')&&!!target[3];
+    const message=target[3]?widgetArchive.receive(target[3],installedBody?list[i]:undefined):'';
     if(!list){
       $('widgetSearch').value='';
       $('widgetStars').setAttribute('aria-pressed','false');
@@ -190,7 +192,9 @@ const listening = (() => {
       return;
     }
     if(isSpeaking){
-      speaking.open(list[i]);
+      const item=list[i];
+      if(body&&fiveCourse.includes(item))widgetArchive.rememberTap(item);
+      speaking.open(item,!!body||installedBody);
       goTab('speaking');
       if(play)$('fiveJump').click();
     }else{

@@ -20,11 +20,33 @@ const widgetArchive=(()=>{
     try{
       const matched=todayIndex();
       localStorage.setItem(scheduleKey,JSON.stringify({matched,row:[matched-day+1,...ids].join('-')}));
+      rememberTap(null);
       return true;
     }catch{return false}
   }
+  // The browser fallback has a stable lesson ID but no widget history or start day.
+  // Keep only a same-day selection for this tab. Never invent a three-day record.
+  const tapKey='mychn.widget.tap.v1';
+  let tapped=null;
+  try{tapped=JSON.parse(sessionStorage.getItem(tapKey))}catch{}
+  function rememberTap(item){
+    tapped=item?{day:todayIndex(),id:item.id}:null;
+    try{
+      if(tapped)sessionStorage.setItem(tapKey,JSON.stringify(tapped));
+      else sessionStorage.removeItem(tapKey);
+    }catch{}
+  }
   function currentCourse({sets}=read()){
     const today=todayIndex();
+    const schedule=scheduledCourse(sets,today);
+    if(tapped?.day!==today)return schedule;
+    const index=fiveCourse.findIndex(r=>r.id===tapped.id);
+    if(index<0)return schedule;
+    const offset=index-index%5;
+    if(schedule?.set===offset/5+1&&schedule.source!=='estimate')return schedule;
+    return {set:offset/5+1,lessons:fiveCourse.slice(offset,offset+5),source:'tap'};
+  }
+  function scheduledCourse(sets,today){
     // Build 22 and 23 may have the same start date after an upgrade.
     // Only an exact, ordered match of all five active IDs is a course anchor.
     let first,confirmed;
@@ -96,10 +118,15 @@ const widgetArchive=(()=>{
     if(next.sets.length===old.sets.length&&next.stars.length===old.stars.length)return 0;
     return saveLog(next)?next.sets.length-old.sets.length:-1;
   }
-  function receive(payload){
+  function receive(payload,tappedLesson){
     const sets=payload.split('.');
     if(sets.length>60||!sets.every(valid))return '위젯 기록 형식을 확인해 주세요.';
     const added=merge({sets});
+    const incoming=scheduledCourse(normalize(sets,[]).sets,todayIndex());
+    if(incoming?.source==='widget'){
+      // A current widget link is sufficient even if an old backup conflicts, or storage is full.
+      rememberTap(incoming.lessons.includes(tappedLesson)?tappedLesson:null);
+    }
     if(added<0)return '저장 공간을 확인하고 위젯에서 다시 보내 주세요.';
     return added?'새 묶음 '+added+'개를 저장했어요.':'모두 저장된 묶음이에요.';
   }
@@ -165,9 +192,10 @@ const widgetArchive=(()=>{
   };
   window.addEventListener('storage',e=>{
     if(e.key!==key&&e.key!==scheduleKey&&e.key!==null)return;
+    if(e.key===scheduleKey||e.key===null||scheduledCourse(read().sets,todayIndex())?.source==='widget')rememberTap(null);
     if(e.key!==scheduleKey&&!$('widgetLog').hidden)show('',true);
     if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
     if(!$('speaking').hidden)speaking.refreshWidget();
   });
-  return {read,merge,receive,show,currentCourse,setSchedule};
+  return {read,merge,receive,show,currentCourse,setSchedule,rememberTap};
 })();

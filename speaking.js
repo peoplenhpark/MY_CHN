@@ -52,11 +52,13 @@ const speaking=(()=>{
       }
     }
   }
-  function open(x){
+  function open(x,widgetBody=false){
     row=x;
     historyOnly=!fiveCourse.includes(x);
-    // Follow the tapped widget sentence without exiting an explicitly chosen five-row loop.
-    if(group==='currentFive'&&widgetArchive.currentCourse()?.lessons.includes(x))return;
+    if(!historyOnly&&(widgetBody||group==='currentFive')&&widgetArchive.currentCourse()?.lessons.includes(x)){
+      group='currentFive';
+      return;
+    }
     group=historyOnly?'archive':'all';
   }
   function leave(){

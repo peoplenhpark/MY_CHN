@@ -98,8 +98,9 @@ const libraryViews=(()=>{
     let html='';
     if(pinned.length){
       const mmdd=date=>date.slice(5).replace('-','.');
+      const timing=now.source==='tap'?'오늘 위젯에서 연결':mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차';
       html='<section class="courseNow" aria-labelledby="courseNowHeading">'+
-        '<h3 id="courseNowHeading"><span>'+label+'</span><small>'+mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차</small></h3>'+
+        '<h3 id="courseNowHeading"><span>'+label+'</span><small>'+timing+'</small></h3>'+
         '<div class="courseNowTools"><span>'+now.set+'묶음 · '+esc(pinned[0].item.topic)+'</span>'+
         '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+
         pinned.map(courseLine).join('')+'</section>';
