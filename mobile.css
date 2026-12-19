@@ -289,15 +289,18 @@ nav#pages {
 }
 @media (hover:hover) { #pages button:hover { color:var(--brand); } }
 .lessonhead {
-  background:#e8effc;
+  background:linear-gradient(100deg,#edf1fb,#faf9f4);
+  box-shadow:inset 0 0 0 1px #38426d0a;
   color:var(--ink); padding:25px 28px; border-radius:20px;
   position:relative; isolation:isolate; overflow:hidden;
 }
 .lessonhead::before {
   content:""; position:absolute; right:0; bottom:0; z-index:-1; pointer-events:none;
-  width:min(100%,570px); height:100%;
-  background:url("./huangshan.webp") right 18% / cover no-repeat;
-  --mist:linear-gradient(100deg,transparent,#0005 22%,#000f 68%);
+  width:min(100%,470px); height:100%;
+  background:url("./huangshan.webp") 42% 12% / cover no-repeat;
+  /* Two 30% increases in pencil density, anchored at white (1.3 × 1.3). */
+  filter:brightness(.710084) contrast(2.38);
+  --mist:linear-gradient(95deg,transparent 2%,#0002 20%,#000c 40%,#000 60%);
   -webkit-mask-image:var(--mist);
   mask-image:var(--mist);
 }
@@ -371,13 +374,13 @@ details[open] > summary::after { transform:rotate(225deg); margin-bottom:0; }
   .sounds article a { padding-inline: 1px; }
   .sounds article p { margin-block: 3px 10px; }
 }
-/* Keep contrast behind the title while leaving the Huangshan pines visible. */
-@media(max-width:560px) {
-  .lessonhead::before { --mist:radial-gradient(ellipse 88% 76% at 8% 35%,#0003 47%,#0004 65%,#000c 87%,#000e 100%); }
-  .lessonhead h1 { text-shadow:0 1px 5px white,0 0 10px white; }
+/* Leave more of the sketch visible beyond the text. */
+.lessonhead a, .lessonhead h1 { text-shadow:0 0 5px white,0 1px 3px white; }
+@media(max-width:700px) {
+  .lessonhead::before { width:83%; --mist:linear-gradient(95deg,transparent 2%,#0002 28%,#000b 52%,black 87%); }
 }
-@media(max-width:370px) {
-  .lessonhead::before { --mist:radial-gradient(ellipse 95% 68% at 10% 34%,#0002 40%,#0003 68%,#000b 91%,#000e 100%); }
+@media(max-width:489px) {
+  .lessonhead::before { width:100%; --mist:radial-gradient(ellipse 86% 81% at 4% 44%,#0002 26%,#0003 52%,#0008 68%,#000 89%); }
 }
 @media(max-width:359px) {
   .sounds article > .row:first-child { display: flex; gap: 10px; }
