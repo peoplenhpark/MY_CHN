@@ -229,7 +229,6 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 #pages button { flex: 1; }
 #shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
 #shelf button { min-height:44px; padding-inline:3px; font-size:14px; white-space:nowrap; }
-#shelf [data-view="widgetLog"] { grid-column:1/-1; }
 #widgetStatus { margin:8px 0 0; line-height:1.65; }
 #widgetSearch { flex:1; min-width:120px; width:100%; font-size:16px; }
 #widgetStars { font-size:14px; padding-inline:10px; }
@@ -247,9 +246,6 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 .widgetStar { padding:5px 10px; }
 #widgetMore { width:100%; justify-content:center; }
 #widgetMore[hidden],#widgetFilter[hidden] { display:none; }
-@media(max-width: 570px) {
-  #shelf { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
 summary { cursor: pointer; padding: 12px 0; min-height: 44px; font-weight: 600; }
 details.box.hint { padding-block: 4px; }
 .hint summary, .actions summary { color: #4843d9; }
@@ -689,4 +685,43 @@ body.practicing #related {display:none;}
 @media(max-width:359px) {
   .libraryFilters {gap:4px;}
   .libraryFilters select {font-size:13px;}
+}
+
+/* Speaking collection in the library */
+#shelf [data-view="speakingList"],#shelf [data-view="widgetLog"] {grid-column:span 3;}
+#shelf [data-view="speakingList"]:not([aria-pressed=true]) {background:#f6f8ff;color:var(--brand);}
+@media(max-width:570px){
+  #shelf {grid-template-columns:repeat(6,minmax(0,1fr));}
+  #shelf button {grid-column:span 2;}
+}
+#speakingList {padding-block:12px 4px;}
+#courseHeading {font-size:18px;}
+#courseCount {white-space:nowrap;font-variant-numeric:tabular-nums;}
+#courseClear {color:var(--brand);font-size:14px;padding:5px 0;min-height:44px;}
+.courseFilters {display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,34%);gap:8px;margin:7px 0 10px;}
+.courseFilters input,.courseFilters select {margin:0;width:100%;font-size:16px;padding:9px 10px;min-width:0;min-height:44px;}
+#courseIntro {font-size:14px;line-height:1.55;margin:0 0 16px;}
+#courseRows h3 {display:flex;align-items:center;gap:8px;margin:16px 0 0;padding:9px 12px;font-size:16px;border-radius:10px;background:#f1f4fb;}
+#courseRows h3 span {color:var(--brand);font-size:14px;}
+#courseRows h3 small {margin-left:auto;color:var(--quiet);font-weight:500;font-size:13px;}
+.courseLine {display:grid;grid-template-columns:28px minmax(0,1fr) 14px;align-items:start;padding:14px 3px;gap:6px;text-decoration:none;color:var(--ink);scroll-margin-top:86px;}
+.courseLine+.courseLine {border-top:1px solid var(--edge);}
+.courseLine:hover,.courseLine:focus {background:#f6f8ff;}
+.courseLine:focus-visible {outline:2px solid var(--brand);border-radius:8px;}
+.courseNo {color:var(--brand);font-weight:650;font-size:14px;font-variant-numeric:tabular-nums;padding-top:4px;}
+.courseText {display:grid;gap:3px;font-size:16px;line-height:1.5;overflow-wrap:anywhere;}
+.courseText strong {font-size:21px;font-weight:600;word-break:keep-all;text-wrap:balance;}
+.courseText small {font-size:13px;color:var(--quiet);}
+.courseArrow {align-self:center;font-size:24px;color:var(--brand);}
+.speakFoot {flex-wrap:wrap;gap:0 10px;}
+.speakFoot [role=status]:empty {display:none;}
+#speakList {margin-right:auto;}
+@media(max-width:570px){
+  .courseFilters {grid-template-columns:minmax(0,1fr);}
+  .speakFoot [role=status] {width:100%;margin-top:8px;}
+}
+@media(max-width:359px){
+  #courseHeading {font-size:16px;}
+  #courseRows h3 {font-size:14px;gap:5px;padding:9px 7px;}
+  #courseRows h3 span,#courseRows h3 small {font-size:12px;}
 }

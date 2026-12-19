@@ -281,6 +281,45 @@ for(const [i,r] of fiveCourse.entries()){
   assert(r.zh.replace(/[^\p{Script=Han}]/gu,'').length>=10,r.zh);
   assert.equal(r.topic,fiveCourse[i-i%5].topic);
 }
+// Exercise the collection from the same fiveCourse that feeds the widget.
+{
+  const controls=new Map();
+  const $=id=>{
+    if(!controls.has(id))controls.set(id,{
+      value:'',options:[{}],add(option){this.options.push(option)},addEventListener(){}
+    });
+    return controls.get(id);
+  };
+  const library=vm.runInNewContext(fs.readFileSync('library.js','utf8')+'\nlibraryViews',{
+    $,fiveCourse,fiveDisplay,esc:String,txt:(id,value)=>{$(id).textContent=value},
+    Option:function(label,value){this.label=label;this.value=value}
+  });
+  const links=()=>[...$('courseRows').innerHTML.matchAll(/href="#speak\/(\d+)"/g)].map(m=>Number(m[1]));
+  library.showCourse();
+  assert.equal($('courseGroup').options.length,21);
+  assert.deepEqual(links(),Array.from(fiveCourse,r=>r.id));
+  assert.equal($('courseCount').textContent,'100 / 100');
+  for(const [i,r] of fiveCourse.entries()){
+    $('courseQuery').value=String(i+1);
+    $('courseQuery').oninput();
+    assert.deepEqual(links(),[r.id]);
+    assert($('courseRows').innerHTML.includes(fiveDisplay(r,r.zh)));
+  }
+  $('courseClear').onclick();
+  for(let i=0;i<20;i++){
+    $('courseGroup').value=String(i+1);
+    $('courseGroup').onchange();
+    assert.deepEqual(links(),Array.from(fiveCourse.slice(i*5,i*5+5),r=>r.id));
+  }
+  $('courseClear').onclick();
+  for(const word of ['wo you yi jian','我 有一件','너한테 할 말']){
+    $('courseQuery').value=word;
+    $('courseQuery').oninput();
+    assert(links().includes(1));
+  }
+  assert.equal($('courseGroup').options.length,21);
+  console.log('OK: active speaking library, all practice IDs, numbered search, 20 sets and text filters');
+}
 assert.equal(fiveGroups.length,course.length);
 assert.equal(fiveDisplay(course[0],course[0].zh),'我\u2005有一件事情\u2005要\u2005跟你\u2005说');
 assert.equal(fiveDisplay(course[0],course[0].steps[2][0]),'要\u2005跟你\u2005说');

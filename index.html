@@ -76,7 +76,19 @@
 <label>원본 링크<input type="text" inputmode="url" id="source" maxlength="1500" placeholder="https://… (시작 시간 포함 가능)"></label>
 <label>문장 구조 · 비슷한 표현<textarea rows="3" id="note" maxlength="600"></textarea></label></details>
 <div class="err" role="alert" id="drErr"></div><button class="main">오늘의 대사로 저장</button></form></dialog><dialog id="drQuestion"><h2>AI에 물어볼 질문</h2><p class="muted spaced">질문을 복사해 사용하는 AI에 붙여 넣으세요. 자동으로 전송되지 않습니다.</p><textarea id="drText" rows="6" aria-label="질문 내용"></textarea><div class="spread"><button id="drDismiss">닫기</button><button id="drCopy" class="main">질문 복사</button></div></dialog><div id="library" hidden>
-<div id="shelf" class="row" role="group" aria-label="자료함 메뉴"><button data-view="libraryAll">전체</button><button data-view="home">내 문장</button><button data-view="videos">추천 영상</button><button data-view="sites">추천 사이트</button><button data-view="culture">문화</button><button data-view="backup">백업</button><button data-view="widgetLog">위젯 기록</button></div>
+<div id="shelf" class="row" role="group" aria-label="자료함 메뉴"><button data-view="libraryAll">전체</button><button data-view="home">내 문장</button><button data-view="videos">추천 영상</button><button data-view="sites">추천 사이트</button><button data-view="culture">문화</button><button data-view="backup">백업</button><button data-view="speakingList">말하기 100</button><button data-view="widgetLog">위젯 기록</button></div>
+<section id="speakingList" class="box" hidden aria-labelledby="courseHeading">
+  <div class="spread">
+    <h2 id="courseHeading">말하기 100문장 <span class="chip" id="courseCount" role="status"></span></h2>
+    <button id="courseClear" class="bare">초기화</button>
+  </div>
+  <div class="courseFilters">
+    <input type="search" id="courseQuery" placeholder="번호, 중국어, 병음, 뜻 검색" aria-label="말하기 문장 검색" autocomplete="off">
+    <select id="courseGroup" aria-label="말하기 묶음"><option value="">전체 묶음</option></select>
+  </div>
+  <p class="muted" id="courseIntro">문장 선택 → 단계별 연습 · 원어민 5회 듣기</p>
+  <div id="courseRows"></div>
+</section>
 <section id="widgetLog" class="box" hidden aria-labelledby="widgetHeading">
   <div class="spread"><h2 id="widgetHeading">위젯 기록</h2><span class="chip" id="widgetCount"></span></div>
   <p class="muted" id="widgetStatus" role="status"></p>
@@ -859,6 +871,7 @@ function shelf(view){
     $(b.dataset.view).hidden=!active;
   }
   if(view==='libraryAll'&&current==='library')libraryViews.showAll();
+  if(view==='speakingList'&&current==='library')libraryViews.showCourse();
   if(view==='widgetLog'&&current==='library')widgetArchive.show();
 }
 $('shelf').onclick=e=>{if(e.target.dataset.view)shelf(e.target.dataset.view)};
@@ -882,6 +895,7 @@ function goTab(tab){
     renderSites();
     if(!$('libraryAll').hidden)libraryViews.showAll();
     if(!$('widgetLog').hidden)widgetArchive.show();
+    if(!$('speakingList').hidden)libraryViews.showCourse();
   }
   libraryViews.showRelated(tab);
   if(tab==='sounds')updateScores();

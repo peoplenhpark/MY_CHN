@@ -158,10 +158,11 @@ const listening = (() => {
     // The URL stays pending until visible, or is superseded by a newer link.
     if(play&&document.hidden)return;
     const hash=location.hash.replace(/^#speak\/([1-9]\d*)(?:\/play)?(?=\?|$)/,'#listen/five/$1');
+    const catalog=hash==='#library/speaking';
     const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(hash);
-    if(!target)return;
-    const isSpeaking=target[1]==='five';
-    const list=isSpeaking?fiveLessons:target[1]&&groups()[target[1]];
+    if(!target&&!catalog)return;
+    const isSpeaking=target?.[1]==='five';
+    const list=isSpeaking?fiveLessons:target?.[1]&&groups()[target[1]];
     const i=list?.findIndex(x=>x.id===Number(target[2]));
     if(list&&i<0)return;
     const dialog=document.querySelector('dialog[open]');
@@ -172,6 +173,11 @@ const listening = (() => {
       return;
     }
     if(!$('practice').hidden)home();
+    if(catalog){
+      libraryViews.openCourse('');
+      history.replaceState(history.state,'',location.pathname+location.search);
+      return;
+    }
     const message=target[3]?widgetArchive.receive(target[3]):'';
     if(!list){
       $('widgetSearch').value='';

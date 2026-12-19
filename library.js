@@ -29,18 +29,71 @@ function libraryRows(category=''){
 
 const libraryViews=(()=>{
   const subjects={sounds:'발음 편',syntax:'어순 편',listening:'듣기',daily:'일상 편',drama:'중드 편'};
-  const types={videos:'추천 영상',sites:'추천 사이트',culture:'문화',home:'내 문장'};
+  const types={speaking:'말하기',videos:'추천 영상',sites:'추천 사이트',culture:'문화',home:'내 문장'};
   const statuses={linked:'탭 연결',external:'원본만',personal:'내 문장'};
   const kind=$('allKind'),category=$('allCategory'),status=$('allLink'),query=$('allQuery');
   const linkType=r=>r.kind==='home'?'personal':r.tab?'linked':'external';
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   let rows=[];
 
+  // IDs in saved data and widget links are stable. List numbers follow the active course.
+  const search=$('courseQuery'),bundle=$('courseGroup');
+  const simple=s=>norm(s).normalize('NFD').replace(/[\p{M}\p{P}]/gu,'');
+  let course;
+  function entries(){
+    if(!course)course=fiveCourse.map((item,i)=>({
+      item,number:i+1,set:Math.floor(i/5)+1,
+      key:simple([item.zh,item.py,item.ko,item.topic].join(' '))
+    }));
+    return course;
+  }
+  function matchesCourse(row,q){
+    return /^\d+$/.test(q)?row.number===Number(q):row.key.includes(q);
+  }
+  function showCourse(){
+    const all=entries(),term=simple(search.value),set=Number(bundle.value);
+    if(bundle.options.length===1){
+      for(const r of all)if((r.number-1)%5===0)
+        bundle.add(new Option(r.set+'묶음 · '+r.item.topic,r.set));
+    }
+    const matches=all.filter(r=>(!set||r.set===set)&&matchesCourse(r,term));
+    txt('courseCount',matches.length+' / '+all.length);
+    $('courseClear').disabled=!(search.value||set);
+    let last=0;
+    $('courseRows').innerHTML=matches.map(({item,number,set})=>{
+      const heading=set===last?'':'<h3><span>'+set+'묶음</span>'+esc(item.topic)+
+        '<small>'+(set*3-2)+'~'+set*3+'일차</small></h3>';
+      last=set;
+      const length=item.zh.match(/\p{Script=Han}/gu).length;
+      return heading+'<a class="courseLine" href="#speak/'+item.id+'">'+
+        '<span class="courseNo">'+number+'</span><span class="courseText">'+
+        '<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
+        '<span>'+esc(item.ko)+'</span><small>한자 '+length+'자 · '+item.steps.length+'단계</small></span>'+
+        '<span aria-hidden="true" class="courseArrow">›</span></a>';
+    }).join('')||'<p class="empty">맞는 문장이 없어요. 검색어나 묶음을 바꿔 보세요.</p>';
+  }
+  function openCourse(q,id){
+    if(q!==undefined){search.value=q;bundle.value=''}
+    shelf('speakingList');
+    if(current!=='library'){goTab('library');save()}
+    if(id){
+      const link=$('courseRows').querySelector('a[href="#speak/'+id+'"]');
+      if(link){link.focus({preventScroll:true});link.scrollIntoView({block:'center'})}
+    }else window.scrollTo(0,0);
+  }
+  search.oninput=bundle.onchange=showCourse;
+  $('courseClear').onclick=()=>{search.value=bundle.value='';showCourse()};
+
   function anchor(url,label,cls){
     return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' <span aria-hidden="true">↗</span></a>';
   }
   function renderRow(row,related){
     const {item,i,kind,category,tab,sound,extra}=row;
+    if(kind==='speaking'){
+      return '<li class="resourceRow"><div class="resourceInfo"><span class="resourceType">말하기</span>'+
+        '<strong class="resourceTitle">말하기 100문장</strong><p class="resourceNote">한자 10자 이상 · 5문장씩 20묶음</p></div>'+
+        '<div class="resourceActions"><button class="resourceLesson" data-course>목록 보기 ›</button></div></li>';
+    }
     const mine=kind==='home',title=mine?item.zh:item.name;
     const note=mine?[item.py,item.ko,item.cue].filter(Boolean).join(' · '):item.note;
     const label=kind==='sites'?'사이트':mine?'내 문장':'영상';
@@ -55,11 +108,19 @@ const libraryViews=(()=>{
       heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+'</div>'+
       (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+'</li>';
   }
+  function courseTerm(){
+    const q=simple(query.value);
+    return q&&simple('말하기 100문장').includes(q)&&!/^\d+$/.test(q)?'':q;
+  }
   function render(){
     const terms=query.value.trim().split(/\s+/).map(norm);
     const matched=rows.filter(r=>{
       if(kind.value&&r.kind!==kind.value||category.value&&r.category!==category.value||status.value&&linkType(r)!==status.value)return false;
       if(!terms[0])return true;
+      if(r.kind==='speaking'){
+        const q=courseTerm();
+        return !q||entries().some(row=>matchesCourse(row,q));
+      }
       const x=r.item;
       const value=norm([x.name,x.note,x.url,x.zh,x.py,x.ko,x.cue,types[r.kind],r.category].join(' '));
       return terms.every(term=>value.includes(term));
@@ -78,6 +139,8 @@ const libraryViews=(()=>{
   }
   function showAll(){
     rows=libraryRows();
+    // Index the built-in collection once, outside personal notes and editable resources.
+    rows.push({kind:'speaking',category:'말하기',tab:'speaking'});
     const names=new Set(rows.map(r=>r.category));
     choicesFor(kind,'종류 전체',Object.entries(types));
     choicesFor(category,'분류 전체',[...names].map(name=>[name,name]));
@@ -107,6 +170,7 @@ const libraryViews=(()=>{
   $('allRows').onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
+    if(button.hasAttribute('data-course'))return openCourse(courseTerm()?query.value:'');
     const {go,sound,kind,row}=button.dataset;
     if(go){
       if(sound)selectSound(sound);
@@ -119,5 +183,5 @@ const libraryViews=(()=>{
   });
   $('clearLibrary').onclick=()=>{reset();render()};
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
-  return {showAll,showRelated};
+  return {showAll,showRelated,showCourse,openCourse};
 })();

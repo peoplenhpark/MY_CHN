@@ -82,7 +82,7 @@ const speaking=(()=>{
       <div class="speakGrade">
         <button id="speakRetry">다시 연습</button><button id="speakPass" class="main">익혔어요</button>
       </div>
-      <div class="speakFoot"><span role="status"></span><button id="speakLog" class="bare">위젯 기록 ›</button></div>`;
+      <div class="speakFoot"><span role="status"></span><button id="speakList" class="bare">100문장 목록 ›</button><button id="speakLog" class="bare">위젯 기록 ›</button></div>`;
     if(group==='archive')root.querySelector('.speakGrade').remove();
     root.querySelector('[role=status]').textContent=message||(row.count?'이 문장 연습 '+row.count+'회':'');
     let revealed=0;
@@ -127,6 +127,7 @@ const speaking=(()=>{
     $('speakPrev').onclick=()=>move(list[(index+list.length-1)%list.length]);
     $('speakNext').onclick=()=>move(list[(index+1)%list.length]);
     $('speakGroup').onchange=e=>{group=e.target.value;move(sets[group][0])};
+    $('speakList').onclick=()=>libraryViews.openCourse(undefined,row.id);
     $('speakLog').onclick=()=>{
       $('widgetSearch').value='';
       $('widgetStars').setAttribute('aria-pressed','false');
