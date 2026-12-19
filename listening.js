@@ -151,9 +151,12 @@ const listening = (() => {
   let video=null,original=false,videoRow=null;
   // A widget link identifies one built-in lesson. Never load private rows or grade on open.
   function openLinkedSentence(){
-    // Widgets through build 18 use #listen/five/N. Keep those installed links working.
+    // Keep #listen/five/N links from the widget body working.
     // Only the explicit native-audio button requests playback, never a regular lesson link.
     const play=/^#speak\/[1-9]\d*\/play(?:\?|$)/.test(location.hash);
+    // Do not consume an unlock-time playback request while the player cannot start.
+    // The URL stays pending until visible, or is superseded by a newer link.
+    if(play&&document.hidden)return;
     const hash=location.hash.replace(/^#speak\/([1-9]\d*)(?:\/play)?(?=\?|$)/,'#listen/five/$1');
     const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(hash);
     if(!target)return;
@@ -195,6 +198,9 @@ const listening = (() => {
   }
   document.addEventListener('DOMContentLoaded',openLinkedSentence,{once:true});
   window.addEventListener('hashchange',openLinkedSentence);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&location.hash.startsWith('#speak/'))openLinkedSentence();
+  });
   function leave(){
     video?.destroy();
     video=videoRow=null;
