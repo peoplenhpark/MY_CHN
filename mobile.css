@@ -2,6 +2,22 @@
 button, a, select { touch-action: manipulation; }
 :focus-visible { outline: 3px solid #7168e8; outline-offset: 3px; }
 
+/* Reading text is two pixels larger. Keep navigation and controls at their
+   original sizes, including the narrow-screen button rule in index.html. */
+body { font-size: 17px; }
+button, select, input, textarea { font-size: 15px; }
+@media (max-width: 620px) { button { font-size: 14px; } }
+.steps p, #intro p, .sounds article p { font-size: 16px; }
+.steps strong.cn, .siteItem strong { font-size: 21px; }
+.guide, p.muted, .line .muted, .line .spoken + small, .siteItem small,
+.reviewStats small, .footnote { font-size: 15px; }
+.line .cn { font-size: 22px; }
+.stage .cn { font-size: calc(clamp(26px, 4vw, 40px) + 2px); }
+.stage p { font-size: 22px; }
+.stage .sub { font-size: 19px; }
+.reviewPrompt .spoken { font-size: inherit; }
+@media (max-width: 620px) { .reviewPrompt .spoken { font-size: 16px; } }
+
 /* Only the space at the edges of each screen scales. Preserve device safe areas. */
 :root {
   --gutter-scale: 1.1;
@@ -66,7 +82,7 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
   .tools button { min-height: 44px; }
   .line { gap: 8px; padding-block: 16px; }
   .line > .grow { flex-basis: 100%; }
-  .line .cn { font-size: 22px; line-height: 1.55; }
+  .line .cn { font-size: 24px; line-height: 1.55; }
   .line > button { flex: 1 1 auto; min-height: 44px; padding: 10px 12px; font-size: 14px; }
   .line a, .steps a, .sounds article a, .lessonhead a, #sceneLink, .siteItem .row a {
     display: inline-flex;
@@ -102,7 +118,7 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
   #sceneNav button:last-child { grid-column: 1 / -1; }
   #sceneNav b { margin-top: 3px; }
   .siteItem { padding: 15px; }
-  .siteItem strong { font-size: 18px; }
+  .siteItem strong { font-size: 20px; }
   .siteItem .row { gap: 8px; }
   .siteItem .row button { min-height: 44px; font-size: 14px; padding: 10px 12px; }
   dialog {
@@ -141,9 +157,8 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
   #panel { flex: 1; display: flex; flex-direction: column; }
   #panel > .spread { align-items: center; }
   #prompt.stage { flex: 1; min-height: 32svh; padding: 24px 0; }
-  .stage .cn { font-size: clamp(27px, 7.5vw, 38px); line-height: 1.55; }
-  .stage p { font-size: 20px; }
-  .stage .sub { font-size: 17px; line-height: 1.6; }
+  .stage .cn { font-size: calc(clamp(27px, 7.5vw, 38px) + 2px); line-height: 1.55; }
+  .stage .sub { line-height: 1.6; }
   #timer { flex-shrink: 0; height: 8px; }
   #state { padding: 10px 0; font-size: 16px; text-align: center; }
   #controls {
@@ -271,7 +286,7 @@ nav#pages {
 .lessonhead .tag { color: var(--brand); letter-spacing: .02em; margin-bottom: 7px; font-size: 13px; }
 .lessonhead .spread { display: contents; }
 .lessonhead h1 { font-size: clamp(22px,3vw,28px); line-height: 1.4; }
-.lessonhead p { color: #555c79; margin: 6px 0 0; font-size: 14px; }
+.lessonhead p { color: #555c79; margin: 6px 0 0; font-size: 16px; }
 .lessonhead a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand); font-weight: 600; font-size: 14px; margin-bottom: -12px; }
 #videoCategory, #siteCategory { width:100%; min-width:0; min-height:44px; margin:12px 0 0; padding:10px 12px; background:var(--paper); color:var(--brand); font-weight:600; }
 #videoList .chip, #resources .chip { display:inline-block; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
@@ -300,8 +315,8 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
 .sounds { gap: 14px; }
 .sounds article { background: white; padding: 16px 18px; }
 .sounds article > .row:first-child { justify-content: flex-start; gap: 10px; align-items: baseline; }
-.sounds .cn { font-size: 29px; font-weight: 600; }
-.sounds .pin { font-size: 17px; }
+.sounds .cn { font-size: 31px; font-weight: 600; }
+.sounds .pin { font-size: 19px; }
 .sounds article p { color: var(--quiet); margin: 1px 0 12px; }
 .sounds article a { color: var(--quiet); }
 .sounds article button { min-height: 44px; padding-inline: 14px; border-radius: 24px; }
@@ -317,15 +332,15 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
   .lessonhead { padding: 17px 16px; }
   .lessonhead::before { background-size: auto 58%; mask-image: linear-gradient(to right,transparent 50%,black 85%); }
   .lessonhead h1 { font-size: 21px; }
-  .lessonhead p { font-size: 13px; max-width: 72%; }
+  .lessonhead p { font-size: 15px; max-width: 72%; }
   .lessonhead .tag { font-size: 12px; }
   .lessonhead a { font-size: 13px; }
   #sounds .spread { gap: 3px 12px; }
   .sounds { gap: 10px; }
   .sounds article { padding: 12px; }
   .sounds article > .row:first-child { display: grid; gap: 0; }
-  .sounds .cn { font-size: 26px; }
-  .sounds .pin { font-size: 16px; }
+  .sounds .cn { font-size: 28px; }
+  .sounds .pin { font-size: 18px; }
   .sounds article button { padding-inline: 10px; }
   .sounds article a { padding-inline: 1px; }
   .sounds article p { margin-block: 3px 10px; }
@@ -344,7 +359,7 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
 .focusTag { padding:3px 6px; border-radius:6px; }
 .original { display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:600; }
 .explain summary { color:var(--brand); font-size:14px; }
-.explain p { white-space:pre-line; background:var(--paper); border-radius:10px; padding:12px; line-height:1.8; font-size:14px; }
+.explain p { white-space:pre-line; background:var(--paper); border-radius:10px; padding:12px; line-height:1.8; font-size:16px; }
 #drFields label { display:block; }
 #drWork { width:100%; }
 #drPlan .plan { overflow-wrap:anywhere; }
@@ -366,16 +381,17 @@ nav#pages {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(
 .listenTrack i {flex:1;height:4px;border-radius:8px;background:var(--edge);}
 .listenTrack .filled {background:var(--brand);}
 .listenPanel h1 {font-size:23px;margin:16px 0 5px;}
-.listenTip,.listenLinks,#listenMessage {color:var(--quiet);font-size:14px;}
+.listenTip,#listenMessage {color:var(--quiet);font-size:16px;}
+.listenLinks {color:var(--quiet);font-size:14px;}
 .listenPlay {display:grid;place-items:center;width:80px;height:80px;margin:26px auto 4px;background:var(--brand);color:white;border:0;border-radius:50%;box-shadow:0 0 0 8px var(--tint);}
 .listenPlay:hover:not(:disabled) {background:#3432aa;}
 .listenPlay.active {background:#14766d;}
 .listenLinks {gap:16px;min-height:44px;}
 .listenLinks a {display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:600;}
 .listenChunks {margin-top:18px;flex-wrap:wrap;gap:6px;}
-.listenChunks button {font:600 22px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;padding:6px 9px;border:0;color:var(--brand);background:var(--tint);max-width:100%;word-break:normal;}
+.listenChunks button {font:600 24px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;padding:6px 9px;border:0;color:var(--brand);background:var(--tint);max-width:100%;word-break:normal;}
 .listenChunks button.active {background:var(--brand);color:white;}
-.listenCue {font-size:19px;margin:16px 0 10px;}
+.listenCue {font-size:21px;margin:16px 0 10px;}
 .listenInfo {text-align:left;}
 .listenInfo details {border-top:1px solid var(--edge);}
 .listenInfo summary {cursor:pointer;line-height:44px;font-size:15px;color:var(--brand);font-weight:600;}
@@ -431,9 +447,9 @@ body:has(#reviewDialog[open]) {overflow:hidden;}
 .reviewStats small {display:block;margin-top:4px;}
 .reviewSpeak {text-align:center;padding-top:8px;}
 .reviewSpeak h2 {margin-top:12px;}
-.reviewPrompt {font-size:18px;margin:20px 0;white-space:pre-wrap;}
-#reviewAnswer .cn {font-size:26px;line-height:1.4;margin-top:20px;}
-#reviewAnswer p {color:var(--quiet);font-size:15px;}
+.reviewPrompt {font-size:20px;margin:20px 0;white-space:pre-wrap;}
+#reviewAnswer .cn {font-size:28px;line-height:1.4;margin-top:20px;}
+#reviewAnswer p {color:var(--quiet);font-size:17px;}
 .reviewGrade {display:flex;gap:8px;margin-top:18px;}
 .reviewGrade button {flex:1;padding-inline:4px;}
 #reviewError:not(:empty){margin-top:10px;}
@@ -468,7 +484,7 @@ button.spoken::after {
 }
 button.spoken:active,button.spoken.sounding {color:var(--brand);background:var(--tint);}
 .stage .spoken,.listenText .spoken,.reviewSpeak .spoken {margin-inline:auto;text-align:center;}
-.listenText .spoken {font-size:23px;}
+.listenText .spoken {font-size:25px;}
 #listenTextToggle,#listenWhole {min-height:44px;padding:4px 10px;font-size:14px;}
 #listenTextToggle ~ .listenPlay {margin-top:10px;}
 .speechError {display:block;color:#b42318;font-size:13px;}
@@ -494,7 +510,7 @@ body:has(#voiceDialog[open]) {overflow:hidden;}
 #voiceDialog .bare {font-size:22px;min-width:44px;min-height:44px;}
 #voiceDialog label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;font-weight:600;margin-top:14px;}
 #voiceDialog select {width:53%;min-width:0;margin:0;min-height:44px;font-size:16px;}
-#voiceDialog p {font-size:14px;color:var(--quiet);margin:18px 0;line-height:1.55;word-break:keep-all;}
+#voiceDialog p {font-size:16px;color:var(--quiet);margin:18px 0;line-height:1.55;word-break:keep-all;}
 #voiceDialog .main {width:100%;min-height:48px;}
 #voiceTools {display:flex;align-items:center;justify-content:center;background:var(--paper);padding:3px 0;}
 #voiceStop {font-weight:600;color:#9e2b1d;background:#fff0ed;border:0;min-height:44px;padding:6px 18px;font-size:15px;font-variant-numeric:tabular-nums;}
@@ -546,10 +562,10 @@ body.practicing #related {display:none;}
 .resourceType {padding:1px 7px;border-radius:6px;color:var(--brand);background:var(--tint);font-size:12px;font-weight:650;}
 .resourceType[data-type="sites"] {color:#15695e;background:#e5f6f1;}
 .resourceType[data-type="home"] {color:#855020;background:#fff1df;}
-.resourceTitle {display:block;color:var(--ink);font-size:16px;font-weight:650;line-height:1.5;margin:4px 0 2px;}
+.resourceTitle {display:block;color:var(--ink);font-size:18px;font-weight:650;line-height:1.5;margin:4px 0 2px;}
 .resourceTitle span,.resourceTitle:hover {color:var(--brand);}
 .resourceInfo a.resourceTitle::after {content:"";position:absolute;inset:0;}
-.resourceNote {margin:0;color:var(--quiet);font-size:13px;line-height:1.5;}
+.resourceNote {margin:0;color:var(--quiet);font-size:15px;line-height:1.5;}
 .resourceActions button,.resourceExtra {display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:13px;padding:7px 10px;}
 .resourceLesson {color:var(--brand);border-color:transparent;background:var(--tint);}
 .resourceEdit {color:var(--quiet);}
@@ -565,7 +581,7 @@ body.practicing #related {display:none;}
 @media(max-width:460px) {
   #libraryAll,#related {padding-top:10px;}
   .resourceRow {gap:8px;padding:12px 0;}
-  .resourceTitle {font-size:15px;}
+  .resourceTitle {font-size:17px;}
   .libraryFilters select {font-size:14px;padding-inline:2px;}
   .resourceEdit {border-color:transparent;background:transparent;}
   #clearLibrary,#relatedOpen {font-size:13px;}
