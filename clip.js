@@ -56,8 +56,10 @@ const originalAudio=(()=>{
   function time(v){
     return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')+(v%1?'.'+Math.round((v%1)*10):'');
   }
-  let wantedRate=1, repeats=3;
-  function mount(host,source,phrase,back,onStart){
+  let wantedRate=1, preferredCount=3;
+  function mount(host,source,phrase,back,onStart,fixedCount=0){
+    let repeats=fixedCount||preferredCount;
+    const playLabel=fixedCount?'원어민 '+fixedCount+'회 듣기':'구간 재생';
     const clip=segment(source);
     if(!clip)return;
     const storage='mychn.clip.'+clip.id+'.'+clip.a+'.'+clip.b+'.'+reviewKey(phrase);
@@ -69,7 +71,7 @@ const originalAudio=(()=>{
     }catch{}
     host.innerHTML=`<div class="clipFrame"><div class="clipMount"></div></div>
       <div class="clipBar">
-        <button class="main clipPlay" disabled>구간 재생</button>
+        <button class="main clipPlay" disabled>${playLabel}</button>
         <select aria-label="원본 배속" class="clipRate" disabled><option>1배</option></select>
         <select aria-label="영상 반복 횟수" class="clipCount"><option value="1">1회</option><option value="3">3회</option><option value="5">5회</option><option value="0">계속</option></select>
       </div>
@@ -88,18 +90,23 @@ const originalAudio=(()=>{
     }
     range();
     count.value=String(repeats);
+    if(fixedCount){
+      count.hidden=true;
+      el('.clipBack').hidden=true;
+      el('.clipLinks a').textContent='쓰이는 중국어만 알고싶다 · YouTube ↗';
+    }
     el('.clipBack').onclick=back;
     function pause(){
       running=false;armed=false;
       clearInterval(timer);
-      play.textContent='구간 재생';
+      play.textContent=playLabel;
       if(ready)yt.pauseVideo();
     }
     function fail(){
       clearTimeout(deadline);clearInterval(timer);
       ready=running=false;
       play.disabled=rate.disabled=true;
-      say('앱에서 재생할 수 없어요. 기기 음성이나 YouTube를 이용하세요.');
+      say(fixedCount?'원본 영상에 연결하지 못했어요. 인터넷 연결을 확인하거나 YouTube에서 열어 주세요.':'앱에서 재생할 수 없어요. 기기 음성이나 YouTube를 이용하세요.');
     }
     function syncRates(){
       const rates=yt.getAvailablePlaybackRates()||[];
@@ -121,7 +128,7 @@ const originalAudio=(()=>{
       if(!running||dead)return;
       const now=yt.getCurrentTime();
       if(!Number.isFinite(now))return;
-      if(now>=a-0.25 && now<b)armed=true;
+      if(now>=a-0.25 && now<b&&(!fixedCount||yt.getPlayerState()===1))armed=true;
       if(armed&&now>=b){next();return}
       if(Date.now()>seekUntil&&(now<a-0.5||now>=b)&&yt.getPlayerState()===1){
         seekUntil=Date.now()+1800;yt.seekTo(a,true);
@@ -140,16 +147,17 @@ const originalAudio=(()=>{
       onStart();
       running=true;round=1;armed=false;
       clearInterval(timer);
-      timer=setInterval(tick,70);
+      timer=setInterval(tick,fixedCount?40:70);
       play.textContent='정지';
-      if(manual)seek();else{info();tick()}
+      if(manual||fixedCount)seek();else{info();tick()}
     }
     play.onclick=()=>{
       if(running){pause();say('');return}
       start(true);
     };
     count.onchange=()=>{
-      repeats=Number(count.value);
+      if(fixedCount)return;
+      preferredCount=repeats=Number(count.value);
       if(running){round=1;info()}
     };
     rate.onchange=()=>{
@@ -200,7 +208,7 @@ const originalAudio=(()=>{
               if(!running&&!el('.clipAdjust').open)start(false);
               else if(!running)stop();
             }
-            if(data===2&&running&&yt.getPlayerState()===2){pause();say('')}
+            if(data===2&&running&&yt.getPlayerState()===2&&(!fixedCount||armed||Date.now()>seekUntil)){pause();say('')}
             if(data===0&&running)next();
           },
           onPlaybackRateChange({data}){

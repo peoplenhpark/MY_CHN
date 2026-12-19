@@ -2,12 +2,13 @@
 // The widget passes a local start day and five built-in lesson indices, never grades.
 const widgetArchive=(()=>{
   const key='mychn.widget.v1';
-  const lesson=n=>n<25?dayRows.find(r=>r.id===n+1):sentences.find(r=>r.id===n-24);
-  const route=n=>n<25?'daily/'+(n+1):'syntax/'+(n-24);
+  const lesson=n=>n>=55?fiveLessons[n-55]:n<25?dayRows.find(r=>r.id===n+1):sentences.find(r=>r.id===n-24);
+  const route=n=>n>=55?'five/'+(n-54):n<25?'daily/'+(n+1):'syntax/'+(n-24);
   const date=day=>new Date(day*86400000).toISOString().slice(0,10);
   function valid(row){
     if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d?)){5}$/.test(row))return false;
     const [,a,b,c,d,e]=row.split('-').map(Number);
+    if(a>=55)return a<=80&&(a-55)%5===0&&b===a+1&&c===a+2&&d===a+3&&e===a+4;
     return a<b&&b<c&&c<25&&Math.floor(a/5)===Math.floor(c/5)&&
       d>=25&&d<55&&e>=25&&e<55&&d!==e&&lesson(d)?.kind===lesson(e)?.kind;
   }

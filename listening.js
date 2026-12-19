@@ -86,8 +86,8 @@ const listening = (() => {
     guided=null;
     if(!root.hidden)show();
   }
-  const groups=()=>({daily:dayRows,syntax:sentences,drama:drRows,mine:data});
-  const names={daily:'일상',syntax:'어순',drama:'중드',mine:'내 문장',due:'오늘 복습'};
+  const groups=()=>({daily:dayRows,syntax:sentences,drama:drRows,mine:data,five:fiveLessons});
+  const names={five:'5단계 말하기',daily:'일상',syntax:'어순',drama:'중드',mine:'내 문장',due:'오늘 복습'};
   const labels=['그냥 듣기','나누어 이해하기','따라 말하기','다시 듣기'];
   const tips=['어떤 상황인지 떠올려 보세요.','놓친 부분을 눌러 다시 들어 보세요.','한 번 듣고 같은 리듬으로 말해 보세요.','이제 소리만 듣고 뜻이 떠오르나요?'];
   let group='daily', row, index=0, step=0, speed=0.85, playing=false, notice='', recalled=false;
@@ -151,7 +151,7 @@ const listening = (() => {
   let video=null,original=false,videoRow=null;
   // A widget link identifies one built-in lesson. Never load private rows or grade on open.
   function openLinkedSentence(){
-    const target=/^#(?:listen\/(daily|syntax)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(location.hash);
+    const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(location.hash);
     if(!target)return;
     const list=target[1]&&groups()[target[1]];
     const i=list?.findIndex(x=>x.id===Number(target[2]));
@@ -195,9 +195,57 @@ const listening = (() => {
     stop();
     playing=false;
   }
+  function navigation(sets,list){
+    return `
+      <div class="listenNav">
+        <select id="listenGroup" aria-label="듣기 자료">${Object.keys(names).filter(k=>k!=='due'||sets[k].length).map(k=>'<option value="'+k+'" '+(k===group?'selected':sets[k].length?'':'disabled')+'>'+names[k]+' ('+sets[k].length+')</option>').join('')}</select>
+        <button id="listenPrev" aria-label="이전 문장" ${list.length===1?'disabled':''}>‹</button>
+        <span>${index+1} / ${list.length}</span>
+        <button id="listenNext" aria-label="다음 문장" ${list.length===1?'disabled':''}>›</button>
+      </div>`;
+  }
+  function renderFive(sets,list){
+    leave();
+    original=false;
+    const [a,b]=row.range;
+    const src='https://www.youtube.com/watch?v='+row.yt+'&start='+a+'&end='+b;
+    const stages=row.steps.map(([zh,ko,py],i)=>{
+      const prev=i?row.steps[i-1][0]:'';
+      let pos=0;
+      const words=Array.from(zh,c=>{
+        if(c===prev[pos]){pos++;return esc(c)}
+        return '<em>'+esc(c)+'</em>';
+      }).join('');
+      return '<li><span>'+(i+1)+'</span><div><b lang="zh-CN">'+words+'</b><p>'+esc(py)+'</p>'+esc(ko)+'</div></li>';
+    }).join('');
+    root.classList.add('hasVideo');
+    root.innerHTML=navigation(sets,list)+`
+      <section class="listenPanel fivePanel">
+        <div class="fiveTitle">${Math.floor(index/5)+1}묶음 · ${esc(row.topic)}<button id="fiveJump" class="bare">원어민 5회 듣기 ↓</button></div>
+        <h1>${esc(row.ko)}</h1>
+        <div class="fiveTools"><span>보라색 표현을 더해 말해 보세요</span><button class="bare" id="fiveHide" aria-expanded="true">문장 가리기</button></div>
+        <ol id="fiveSteps">${stages}</ol>
+        <div class="fiveTip">${esc(row.tip)}</div>
+        <div id="clipHost"></div>
+      </section>`;
+    $('fiveJump').onclick=()=>{
+      const host=$('clipHost');
+      host.scrollIntoView({block:'center'});
+      const play=host.querySelector('.clipPlay');
+      if(!play.disabled&&play.textContent!=='정지')play.click();
+    };
+    $('fiveHide').onclick=()=>{
+      const hidden=root.querySelector('.fivePanel').classList.toggle('fiveHidden');
+      $('fiveHide').textContent=hidden?'문장 보기':'문장 가리기';
+      $('fiveHide').setAttribute('aria-expanded',String(!hidden));
+    };
+    videoRow=row;
+    video=originalAudio.mount($('clipHost'),src,row.zh,null,stop,5);
+  }
   function render(){
     halt();
     const sets=pools(), list=sets[group];
+    if(group==='five'&&!guided)return renderFive(sets,list);
     const extra=step===1||step===2;
     const source=safeSource(sourceOf(row));
     const phrase=parts(row);
@@ -217,12 +265,7 @@ const listening = (() => {
     const line=extra?'':`<div class="listenText" ${showText?'':'hidden'}>${spokenLine(row.zh)}</div>
       <button class="bare" id="listenTextToggle" aria-expanded="${showText}">${showText?'문장 가리기':'문장 보기'}</button>`;
     const markup=`
-      <div class="listenNav">
-        <select id="listenGroup" aria-label="듣기 자료">${Object.keys(names).filter(k=>k!=='due'||sets[k].length).map(k=>'<option value="'+k+'" '+(k===group?'selected':sets[k].length?'':'disabled')+'>'+names[k]+' ('+sets[k].length+')</option>').join('')}</select>
-        <button id="listenPrev" aria-label="이전 문장" ${list.length===1?'disabled':''}>‹</button>
-        <span>${index+1} / ${list.length}</span>
-        <button id="listenNext" aria-label="다음 문장" ${list.length===1?'disabled':''}>›</button>
-      </div>
+      ${navigation(sets,list)}
       ${sets.due.length && group!=='due'?'<button id="listenDue" class="soft">오늘 듣기 복습 '+sets.due.length+'개</button>':''}
       <section class="listenPanel">
         <div class="listenTrack" aria-hidden="true">${labels.map((_,i)=>'<i class="'+(i<=step?'filled':'')+'"></i>').join('')}</div>

@@ -273,6 +273,27 @@ const {segment}=vm.runInNewContext(fs.readFileSync('clip.js','utf8')+'\noriginal
 assert.equal(segment('https://youtube.com.example/watch?v=JrbyqOrZF6s'),null);
 assert.equal(segment('https://youtu.be/JrbyqOrZF6s?t=1m2s&end=65').b,65);
 assert.equal(segment('https://youtube.com/shorts/w1XPW1dKas0#t=3').a,3);
+const course=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\nfiveLessons');
+assert.equal(course.length,30);
+assert.equal(new Set(course.map(r=>r.zh)).size,30);
+for(const [i,r] of course.entries()){
+  assert.equal(r.id,i+1);
+  assert.equal(course[i-i%5].topic,r.topic);
+  assert.equal(r.steps.length,5);
+  let previous='';
+  for(const [zh,ko,py] of r.steps){
+    assert(zh.length>previous.length && ko && py);
+    assert.equal(py.split(' ').length,zh.replaceAll('事儿','事').length);
+    let pos=0;
+    for(const c of zh)if(c===previous[pos])pos++;
+    assert.equal(pos,previous.length);
+    previous=zh;
+  }
+  const [a,b]=r.range;
+  const clip=segment('https://www.youtube.com/watch?v='+r.yt+'&start='+a+'&end='+b);
+  assert(clip.id===r.yt&&a>=0&&clip.a===a&&clip.b===b&&b-a>=0.5);
+}
+console.log('OK: 30 stable widget IDs, 150 cumulative phrases, pinyin and video ranges');
 for(const [i,x] of builtIn.entries()){
   const id=i<25?'JrbyqOrZF6s':'qIeQ3sYsBhk';
   const clip=segment('https://youtu.be/'+id+'?t='+x.t+'s');
