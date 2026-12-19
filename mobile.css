@@ -739,7 +739,16 @@ body.practicing #related {display:none;}
 #courseRows .courseNow h3 {border-radius:0;margin:0;padding:12px 12px 4px;background:#e1f4ed;gap:4px;}
 #courseRows .courseNow h3 span {color:#125e50;font-size:16px;}
 #courseRows .courseNow h3 small {font-size:13px;color:#255f53;}
-.courseNow p {font-size:14px;margin:0;padding:0 12px 10px;background:#e1f4ed;color:#24594e;}
+.courseNowTools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;font-size:14px;padding:0 12px 3px;background:#e1f4ed;color:#24594e;}
+#practiceFive {display:inline-flex;align-items:center;min-height:44px;color:#095948;font-weight:700;white-space:nowrap;}
+#speakGroup.widgetFive {background-color:#e1f4ed;border-color:#9ccfc3;color:#125e50;font-weight:650;}
+#speakGroup.widgetFive option {color:var(--ink);background:white;}
+#speakGroup.widgetFive option:disabled {color:var(--quiet);}
+#speakSetup {margin:12px 0 0;width:100%;}
+@media(max-width:370px){
+  #speakGroup {font-size:14px;padding-inline:5px;}
+  .courseNowTools {font-size:13px;padding-inline:9px;}
+}
 .courseNow .courseLine {padding-inline:10px;grid-template-columns:25px minmax(0,1fr) 12px;}
 .courseNow .courseLine+.courseLine {border-color:#d4e8e1;}
 .courseNow .courseLine:is(:hover,:focus) {background:#e6f6ef;}

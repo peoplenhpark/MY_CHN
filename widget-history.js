@@ -23,9 +23,8 @@ const widgetArchive=(()=>{
       return true;
     }catch{return false}
   }
-  function currentCourse(){
+  function currentCourse({sets}=read()){
     const today=todayIndex();
-    const {sets}=read();
     // Build 22 and 23 may have the same start date after an upgrade.
     // Only an exact, ordered match of all five active IDs is a course anchor.
     let first,confirmed;
@@ -56,7 +55,8 @@ const widgetArchive=(()=>{
     const periods=Math.floor((today-first)/3);
     const set=(confirmed-1+periods)%(fiveCourse.length/5)+1;
     const start=first+periods*3;
-    return {set,day:today-start+1,from:date(start),to:date(start+2),source:periods?'estimate':source};
+    const lessons=fiveCourse.slice((set-1)*5,set*5);
+    return {set,lessons,day:today-start+1,from:date(start),to:date(start+2),source:periods?'estimate':source};
   }
   function valid(row){
     if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d{0,2})){5}$/.test(row))return false;
@@ -167,6 +167,7 @@ const widgetArchive=(()=>{
     if(e.key!==key&&e.key!==scheduleKey&&e.key!==null)return;
     if(e.key!==scheduleKey&&!$('widgetLog').hidden)show('',true);
     if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
+    if(!$('speaking').hidden)speaking.refreshWidget();
   });
   return {read,merge,receive,show,currentCourse,setSchedule};
 })();

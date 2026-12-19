@@ -100,7 +100,8 @@ const libraryViews=(()=>{
       const mmdd=date=>date.slice(5).replace('-','.');
       html='<section class="courseNow" aria-labelledby="courseNowHeading">'+
         '<h3 id="courseNowHeading"><span>'+label+'</span><small>'+mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차</small></h3>'+
-        '<p>'+now.set+'묶음 · '+esc(pinned[0].item.topic)+' · '+pinned.length+'문장</p>'+
+        '<div class="courseNowTools"><span>'+now.set+'묶음 · '+esc(pinned[0].item.topic)+'</span>'+
+        '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+
         pinned.map(courseLine).join('')+'</section>';
     }
     let last=0;

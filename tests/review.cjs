@@ -359,11 +359,13 @@ for(const [i,r] of fiveCourse.entries()){
     library.showCourse();
     assert.equal(current().set,set);
     assert.equal(current().day,day);
+    assert.deepEqual(Array.from(current().lessons,r=>r.id),Array.from(fiveCourse.slice((set-1)*5,set*5),r=>r.id));
     assert.equal(current().source,'widget');
     assert.equal(links().length,100);
     assert.equal(new Set(links()).size,100);
     assert.deepEqual(links().slice(0,5),Array.from(fiveCourse.slice((set-1)*5,set*5),r=>r.id));
     assert($('courseRows').innerHTML.includes('현재 위젯'));
+    assert($('courseRows').innerHTML.includes('href="#speak/widget"'));
   }
   today++;
   assert.equal(current().source,'estimate');

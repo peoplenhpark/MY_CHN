@@ -2,18 +2,40 @@
 const speaking=(()=>{
   const root=$('speaking');
   let row=fiveLessons[0],group='all',video=null,historyOnly=false;
-  const names={all:'10자 이상',widget:'위젯 문장',stars:'즐겨찾기',due:'오늘 복습'};
+  const names={all:'10자 이상',currentFive:'현재 위젯',widget:'위젯 누적',stars:'즐겨찾기',due:'오늘 복습'};
+  const widgetLabel=now=>(now?.source==='estimate'?'위젯 예상':names.currentFive)+' 5문장';
   function pools(){
-    const {sets,stars}=widgetArchive.read();
+    const archive=widgetArchive.read(),{sets,stars}=archive;
+    const now=widgetArchive.currentCourse(archive);
     // Speaking lesson IDs start at widget slot 55.
     const lessons=ids=>[...new Set(ids)].filter(n=>n>=55).map(n=>fiveLessons[n-55]).filter(x=>fiveCourse.includes(x));
-    return {
+    return {now,sets:{
       all:fiveCourse,
+      currentFive:now?.lessons||[],
       archive:historyOnly?[row]:[],
       widget:lessons(sets.flatMap(s=>s.split('-').slice(1).map(Number))),
       stars:lessons(stars),
       due:reviewHub.scheduled(fiveCourse,'말하기')
-    };
+    }};
+  }
+  function practiceWidget(){
+    row=widgetArchive.currentCourse()?.lessons[0]||fiveCourse[0];
+    historyOnly=false;
+    group='currentFive';
+    goTab('speaking');
+    save();
+  }
+  function refreshWidget(){
+    if(!$('speakGroup'))return;
+    const now=widgetArchive.currentCourse();
+    const needsSetup=!!$('speakSetup');
+    const changed=now ? needsSetup||!now.lessons.includes(row) : !needsSetup;
+    if(group==='currentFive'&&changed){
+      show();
+      return;
+    }
+    // Do not reset an open hint or restart a clip when only the source label changes.
+    $('speakGroup').querySelector('[value="currentFive"]').textContent=widgetLabel(now);
   }
   function snapshot(){
     const records=fiveLessons.filter(x=>x.count).map(x=>({
@@ -30,7 +52,13 @@ const speaking=(()=>{
       }
     }
   }
-  function open(x){row=x;historyOnly=!fiveCourse.includes(x);group=historyOnly?'archive':'all'}
+  function open(x){
+    row=x;
+    historyOnly=!fiveCourse.includes(x);
+    // Follow the tapped widget sentence without exiting an explicitly chosen five-row loop.
+    if(group==='currentFive'&&widgetArchive.currentCourse()?.lessons.includes(x))return;
+    group=historyOnly?'archive':'all';
+  }
   function leave(){
     video?.destroy();
     video=null;
@@ -50,17 +78,44 @@ const speaking=(()=>{
   }
   function show(message=''){
     leave();
-    const sets=pools();
-    if(!sets[group]?.length)group='all';
+    const {sets,now}=pools();
+    if(group!=='currentFive'&&!sets[group]?.length)group='all';
     historyOnly=false;
     const list=sets[group];
+    const options=(group==='archive'?'<option value="archive" selected disabled>과거 기록</option>':'')+
+      Object.entries(names).map(([key,title])=>{
+        const label=key==='currentFive'?widgetLabel(now):title+' ('+sets[key].length+')';
+        const disabled=key!=='currentFive'&&!sets[key].length;
+        const state=key===group?'selected':disabled?'disabled':'';
+        return '<option value="'+key+'" '+state+'>'+label+'</option>';
+      }).join('');
+    const picker='<select id="speakGroup" class="'+(group==='currentFive'?'widgetFive':'')+
+      '" aria-label="말하기 자료">'+options+'</select>';
+    function selectGroup(e){
+      group=e.target.value;
+      const first=group==='currentFive'?widgetArchive.currentCourse()?.lessons[0]:sets[group][0];
+      move(first||fiveCourse[0]);
+    }
+    if(!list.length){
+      // Never fall back to an unrelated group if the device has no current widget record.
+      root.innerHTML='<div class="listenNav">'+picker+'</div><section class="listenPanel">'+
+        '<p>위젯의 5문장을 확인하려면 위젯 본문을 눌러 MY CHN을 열거나 묶음과 일차를 맞춰 주세요.</p>'+
+        '<button id="speakSetup" class="soft">위젯 5문장 맞추기 ›</button></section>';
+      $('speakGroup').onchange=selectGroup;
+      $('speakSetup').onclick=()=>{
+        libraryViews.openCourse('');
+        const sync=$('courseSync');
+        sync.open=true;
+        sync.scrollIntoView({block:'center'});
+        $('courseSyncSet').focus({preventScroll:true});
+      };
+      return;
+    }
     if(!list.includes(row))row=list[0];
     const index=list.indexOf(row),total=row.steps.length;
-    const options=(group==='archive'?'<option value="archive" selected disabled>과거 기록</option>':'')+Object.entries(names).map(([key,title])=>
-      '<option value="'+key+'" '+(key===group?'selected':sets[key].length?'':'disabled')+'>'+title+' ('+sets[key].length+')</option>').join('');
     root.innerHTML=`
       <div class="listenNav">
-        <select id="speakGroup" aria-label="말하기 자료">${options}</select>
+        ${picker}
         <button id="speakPrev" aria-label="이전 문장" ${list.length===1?'disabled':''}>‹</button>
         <span>${index+1} / ${list.length}</span>
         <button id="speakNext" aria-label="다음 문장" ${list.length===1?'disabled':''}>›</button>
@@ -126,7 +181,7 @@ const speaking=(()=>{
     }
     $('speakPrev').onclick=()=>move(list[(index+list.length-1)%list.length]);
     $('speakNext').onclick=()=>move(list[(index+1)%list.length]);
-    $('speakGroup').onchange=e=>{group=e.target.value;move(sets[group][0])};
+    $('speakGroup').onchange=selectGroup;
     $('speakList').onclick=()=>libraryViews.openCourse(undefined,row.id);
     $('speakLog').onclick=()=>{
       $('widgetSearch').value='';
@@ -137,7 +192,7 @@ const speaking=(()=>{
       const logged=reviewHub.ordinary(row,'말하기',ok);
       recordResult(row,ok,dueStep(row));
       logged();
-      const next=group==='due'?pools().due[0]:list[(index+1)%list.length];
+      const next=group==='due'?pools().sets.due[0]:list[(index+1)%list.length];
       if(!next)group='all';
       move(next||row,ok?(next?'말하기 기록을 저장했어요.':'오늘 말하기 복습을 마쳤어요.'):'내일 다시 연습해요.');
     }
@@ -161,5 +216,5 @@ const speaking=(()=>{
   // Direct links to archived sentences are handled independently by open().
   if(group==='all'&&!fiveCourse.includes(row))row=fiveCourse[row.id-1]||fiveCourse[0];
   document.addEventListener('visibilitychange',()=>{if(document.hidden)video?.pause()});
-  return {show,open,leave,snapshot,restore};
+  return {show,open,leave,snapshot,restore,practiceWidget,refreshWidget};
 })();
