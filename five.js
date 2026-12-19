@@ -31,3 +31,51 @@ const fiveLessons = [
 {"id":29,"topic":"약속과 관계","yt":"yr2Bo7KzWQ0","range":[0,1.58],"steps":[["距离","거리","jù lí"],["保持距离","거리를 두다","bǎo chí jù lí"],["跟他保持距离","그 사람과 거리를 두다","gēn tā bǎo chí jù lí"],["不跟他保持距离","그 사람과 거리를 두지 않다","bù gēn tā bǎo chí jù lí"],["你为什么不跟他保持距离","넌 왜 그 사람과 거리를 두지 않아?","nǐ wèi shén me bù gēn tā bǎo chí jù lí"]],"tip":"为什么 뒤에 부정문을 이어서 하지 않는 이유를 물어요."},
 {"id":30,"topic":"약속과 관계","yt":"D4pQkyd5V0E","range":[0.2,2.02],"steps":[["做主","결정하다","zuò zhǔ"],["替你做主","너 대신 결정하다","tì nǐ zuò zhǔ"],["没办法替你做主","너 대신 결정할 수 없다","méi bàn fǎ tì nǐ zuò zhǔ"],["我真没办法替你做主","내가 정말 너 대신 결정할 수 없어","wǒ zhēn méi bàn fǎ tì nǐ zuò zhǔ"],["这事儿我真没办法替你做主","이 일은 내가 정말 너 대신 결정해 줄 수 없어.","zhè shìr wǒ zhēn méi bàn fǎ tì nǐ zuò zhǔ"]],"tip":"替你는 ‘너 대신’이라는 뜻으로 동작 앞에 붙어요."}
 ].map(r=>{const [zh,ko,py]=r.steps[r.steps.length-1];return {...r,zh,ko,py,count:0,review:false}});
+
+// Full-sentence reading units shared with the Galaxy widget. Keep source text intact.
+const fiveGroups = [
+  "我 有一件事情 要 跟你 说",
+  "我 想 听听 你的 想法",
+  "那 有空 一起 吃饭吧",
+  "我 请你 吃个饭吧",
+  "你能 出来 跟我 见一面吗",
+  "我 先 收拾 一下 房间",
+  "其实 我 还 准备了 别的",
+  "我 得 打个电话 确认 一下",
+  "我 得 帮他 做点事情",
+  "我 还有 一大堆 没 弄完呢",
+  "我 也 不太 记得了",
+  "你 送了 我 很多 东西",
+  "这一个多月 确实 学到了 很多东西",
+  "我 还真的 没 一个人 生活过",
+  "我 没有 告诉过 任何人",
+  "你 什么时候 认出我的",
+  "一年 能 挣 多少钱",
+  "有什么 需要 我 帮忙的吗",
+  "你 最近 是不是 心情 不太好啊",
+  "我就是问问 你 最近 情况 怎么样",
+  "或者 还有 一种 可能",
+  "我 真的 不能 理解啊",
+  "这个回答 我也 不是 特别 满意",
+  "这事儿 你 想 怎么 解决",
+  "决定 重新 考虑 一下 我们的关系",
+  "我 以后会 提前 跟你 说的",
+  "我 肯定 不会 跟别人 说的",
+  "你 是不是 对我 有 意见",
+  "你 为什么 不 跟他 保持距离",
+  "这事儿 我真 没办法 替你 做主"
+];
+function fiveDisplay(lesson,zh){
+  const grouped=fiveGroups[lesson.id-1];
+  if(!grouped || grouped.replaceAll(' ','')!==lesson.zh)return zh;
+  // A hint can omit words at either end or in the middle of the sentence.
+  let pos=0,text='';
+  for(const c of zh){
+    const i=grouped.indexOf(c,pos);
+    if(i<0)return zh;
+    if(text && grouped[i-1]===' ')text+='\u2005';
+    text+=c;
+    pos=i+1;
+  }
+  return text;
+}

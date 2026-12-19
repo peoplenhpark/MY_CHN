@@ -39,7 +39,8 @@ const speaking=(()=>{
     return x.steps.map(([zh,ko,py],i)=>{
       const previous=i?x.steps[i-1][0]:'';
       let pos=0;
-      const words=Array.from(zh,c=>{
+      const words=Array.from(fiveDisplay(x,zh),c=>{
+        if(c==='\u2005')return c;
         if(c===previous[pos]){pos++;return esc(c)}
         return '<em>'+esc(c)+'</em>';
       }).join('');

@@ -31,7 +31,7 @@ button, select, input, textarea { font-size: 15px; }
 #fiveSteps{padding:0;margin:0;text-align:left;list-style:none}
 #fiveSteps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:15px;word-break:keep-all}
 #fiveSteps span{border-radius:50%;background:#e9ebfb;color:var(--brand);font-size:13px;line-height:24px;text-align:center}
-#fiveSteps b{font-size:clamp(18px,5.6vw,24px);display:block;text-wrap:balance;word-break:normal;line-height:1.4}
+#fiveSteps b{font-size:clamp(18px,5.6vw,24px);display:block;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}
 #fiveSteps em{color:#4b44bd;font-style:normal}
 #fiveSteps p{text-wrap:balance;font-family:Arial,sans-serif;line-height:1.35;font-size:16px;color:#525975;margin:2px 0 3px;word-break:normal}
 #fiveSteps li:last-child{background:#f2f3ff;border-radius:10px}

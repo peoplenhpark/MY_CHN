@@ -273,18 +273,27 @@ const {segment}=vm.runInNewContext(fs.readFileSync('clip.js','utf8')+'\noriginal
 assert.equal(segment('https://youtube.com.example/watch?v=JrbyqOrZF6s'),null);
 assert.equal(segment('https://youtu.be/JrbyqOrZF6s?t=1m2s&end=65').b,65);
 assert.equal(segment('https://youtube.com/shorts/w1XPW1dKas0#t=3').a,3);
-const course=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\nfiveLessons');
+const {fiveLessons:course,fiveGroups,fiveDisplay}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveGroups,fiveDisplay})');
 assert.equal(course.length,30);
+assert.equal(fiveGroups.length,course.length);
+assert.equal(fiveDisplay(course[0],course[0].zh),'我\u2005有一件事情\u2005要\u2005跟你\u2005说');
+assert.equal(fiveDisplay(course[0],course[0].steps[2][0]),'要\u2005跟你\u2005说');
+assert.equal(fiveDisplay(course[11],'送了很多东西'),'送了\u2005很多\u2005东西');
 assert.equal(new Set(course.map(r=>r.zh)).size,30);
 for(const [i,r] of course.entries()){
   assert.equal(r.id,i+1);
   assert.equal(course[i-i%5].topic,r.topic);
   assert(r.steps.length>=1);
   assert.equal(r.zh,r.steps.at(-1)[0]);
+  assert.equal(fiveDisplay(r,r.zh),fiveGroups[i].replaceAll(' ','\u2005'));
+  assert(fiveDisplay(r,r.zh).includes('\u2005'));
   assert.equal(r.ko,r.steps.at(-1)[1]);
   assert.equal(r.py,r.steps.at(-1)[2]);
   let previous='';
   for(const [zh,ko,py] of r.steps){
+    const shown=fiveDisplay(r,zh);
+    assert.equal(shown.replaceAll('\u2005',''),zh);
+    assert(shown.split('\u2005').every(Boolean));
     assert(zh.length>previous.length && ko && py);
     assert.equal(py.split(' ').length,zh.replaceAll('事儿','事').length);
     let pos=0;
