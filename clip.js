@@ -54,7 +54,9 @@ const originalAudio=(()=>{
     return pending;
   }
   function time(v){
-    return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')+(v%1?'.'+Math.round((v%1)*10):'');
+    const cs=Math.round(v*100);
+    return Math.floor(cs/6000)+':'+String(Math.floor(cs/100)%60).padStart(2,'0')+
+      (cs%100?'.'+String(cs%100).padStart(2,'0').replace(/0$/,''):'');
   }
   let wantedRate=1, preferredCount=3;
   function mount(host,source,phrase,back,onStart,fixedCount=0){
@@ -64,7 +66,8 @@ const originalAudio=(()=>{
     if(!clip)return;
     const storage='mychn.clip.'+clip.id+'.'+clip.a+'.'+clip.b+'.'+reviewKey(phrase);
     let {a,b}=clip;
-    let yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0;
+    const step=fixedCount?0.05:0.5;
+    let gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0;
     try{
       const r=JSON.parse(localStorage.getItem(storage));
       if(Number.isFinite(r?.a)&&Number.isFinite(r.b)&&r.a>=0&&r.b-r.a>=0.5&&r.b<=604800)({a,b}=r);
@@ -77,7 +80,7 @@ const originalAudio=(()=>{
       </div>
       <div class="clipStatus" role="status">원본 연결 중…</div>
       <details class="clipAdjust"><summary></summary>
-        ${['시작','끝'].map((label,i)=>'<div class="clipLine"><span>'+label+'</span><button data-bound="'+i+'" data-delta="-0.5" aria-label="'+label+' 0.5초 앞당기기">−</button><b></b><button data-bound="'+i+'" data-delta="0.5" aria-label="'+label+' 0.5초 늦추기">＋</button><button data-bound="'+i+'" aria-label="현재 위치를 '+label+'으로 지정">현재</button></div>').join('')}
+        ${['시작','끝'].map((label,i)=>'<div class="clipLine"><span>'+label+'</span><button data-bound="'+i+'" data-delta="-'+step+'" aria-label="'+label+' '+step+'초 앞당기기">−</button><b></b><button data-bound="'+i+'" data-delta="'+step+'" aria-label="'+label+' '+step+'초 늦추기">＋</button><button data-bound="'+i+'" aria-label="현재 위치를 '+label+'으로 지정">현재</button></div>').join('')}
         <button class="bare clipReset">기본 구간 복원</button>
       </details>
       <div class="clipLinks"><button class="bare clipBack">기기 음성</button><a target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>`;
@@ -96,14 +99,18 @@ const originalAudio=(()=>{
       el('.clipLinks a').textContent='쓰이는 중국어만 알고싶다 · YouTube ↗';
     }
     el('.clipBack').onclick=back;
+    function cancelGap(){
+      clearTimeout(gap);gap=null;
+    }
     function pause(){
+      cancelGap();
       running=false;armed=false;
       clearInterval(timer);
       play.textContent=playLabel;
       if(ready)yt.pauseVideo();
     }
     function fail(){
-      clearTimeout(deadline);clearInterval(timer);
+      cancelGap();clearTimeout(deadline);clearInterval(timer);
       ready=running=false;
       play.disabled=rate.disabled=true;
       say(fixedCount?'원본 영상에 연결하지 못했어요. 인터넷 연결을 확인하거나 YouTube에서 열어 주세요.':'앱에서 재생할 수 없어요. 기기 음성이나 YouTube를 이용하세요.');
@@ -121,14 +128,21 @@ const originalAudio=(()=>{
       if(!running||!armed)return;
       armed=false;
       if(repeats&&round>=repeats){pause();say(round+'회 완료');return}
-      round++;
-      seek();
+      if(!fixedCount){round++;seek();return}
+      // Leave a short silence between full sentences. Ignore the pause event
+      // and the previous timestamp until playback has returned to the start.
+      gap=setTimeout(()=>{
+        gap=null;
+        if(dead||!running)return;
+        round++;seek();
+      },320);
+      yt.pauseVideo();
     }
     function tick(){
-      if(!running||dead)return;
+      if(!running||dead||gap)return;
       const now=yt.getCurrentTime();
       if(!Number.isFinite(now))return;
-      if(now>=a-0.25 && now<b&&(!fixedCount||yt.getPlayerState()===1))armed=true;
+      if(now>=a-0.25&&now<b&&(!fixedCount||(now<=a+0.45&&yt.getPlayerState()===1)))armed=true;
       if(armed&&now>=b){next();return}
       if(Date.now()>seekUntil&&(now<a-0.5||now>=b)&&yt.getPlayerState()===1){
         seekUntil=Date.now()+1800;yt.seekTo(a,true);
@@ -137,8 +151,13 @@ const originalAudio=(()=>{
     function seek(){
       seekUntil=Date.now()+1800;
       armed=false;
-      yt.seekTo(a,true);
-      yt.playVideo();
+      if(fixedCount&&round===1){
+        // On a fresh iframe seekTo may be ignored until the video has loaded.
+        yt.loadVideoById({videoId:clip.id,startSeconds:a,endSeconds:b});
+      }else{
+        yt.seekTo(a,true);
+        yt.playVideo();
+      }
       info();
     }
     function start(manual){
@@ -147,7 +166,7 @@ const originalAudio=(()=>{
       onStart();
       running=true;round=1;armed=false;
       clearInterval(timer);
-      timer=setInterval(tick,fixedCount?40:70);
+      timer=setInterval(tick,fixedCount?16:70);
       play.textContent='정지';
       if(manual||fixedCount)seek();else{info();tick()}
     }
@@ -173,7 +192,7 @@ const originalAudio=(()=>{
         const end=btn.dataset.bound==='1';
         if(!btn.dataset.delta&&!ready){say('영상 연결 후 현재 위치를 지정하세요.');return}
         const pos=btn.dataset.delta?(end?b:a)+Number(btn.dataset.delta):yt.getCurrentTime();
-        const v=Math.round(pos*10)/10;
+        const v=fixedCount?Math.round(pos*100)/100:Math.round(pos*10)/10;
         left=end?a:v;
         right=end?v:b;
         const duration=ready&&yt.getDuration();
@@ -205,10 +224,11 @@ const originalAudio=(()=>{
             if(dead||!ready)return;
             if(data===1){
               syncRates();
+              if(running&&fixedCount)tick();
               if(!running&&!el('.clipAdjust').open)start(false);
               else if(!running)stop();
             }
-            if(data===2&&running&&yt.getPlayerState()===2&&(!fixedCount||armed||Date.now()>seekUntil)){pause();say('')}
+            if(data===2&&running&&!gap&&yt.getPlayerState()===2&&(!fixedCount||armed||Date.now()>seekUntil)){pause();say('')}
             if(data===0&&running)next();
           },
           onPlaybackRateChange({data}){
@@ -222,7 +242,7 @@ const originalAudio=(()=>{
     return {
       pause(){if(ready){pause();say('')}},
       destroy(){
-        dead=true;clearTimeout(deadline);clearInterval(timer);
+        dead=true;cancelGap();clearTimeout(deadline);clearInterval(timer);
         yt?.destroy?.();host.replaceChildren();
       }
     };
