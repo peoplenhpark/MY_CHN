@@ -1,24 +1,25 @@
 'use strict';
 const speaking=(()=>{
   const root=$('speaking');
-  let row=fiveLessons[0],group='all',video=null;
-  const names={all:'전체 문장',widget:'위젯 문장',stars:'즐겨찾기',due:'오늘 복습'};
+  let row=fiveLessons[0],group='all',video=null,historyOnly=false;
+  const names={all:'10자 이상',widget:'위젯 문장',stars:'즐겨찾기',due:'오늘 복습'};
   function pools(){
     const {sets,stars}=widgetArchive.read();
-    // Only the 30 speaking lessons occupy widget slots 55–84.
-    const lessons=ids=>[...new Set(ids)].filter(n=>n>=55).map(n=>fiveLessons[n-55]).filter(Boolean);
+    // Speaking lesson IDs start at widget slot 55.
+    const lessons=ids=>[...new Set(ids)].filter(n=>n>=55).map(n=>fiveLessons[n-55]).filter(x=>fiveCourse.includes(x));
     return {
-      all:fiveLessons,
+      all:fiveCourse,
+      archive:historyOnly?[row]:[],
       widget:lessons(sets.flatMap(s=>s.split('-').slice(1).map(Number))),
       stars:lessons(stars),
-      due:reviewHub.scheduled(fiveLessons,'말하기')
+      due:reviewHub.scheduled(fiveCourse,'말하기')
     };
   }
   function snapshot(){
     const records=fiveLessons.filter(x=>x.count).map(x=>({
       id:x.id,count:x.count,review:x.review,...historyOf(x)
     }));
-    return {id:row.id,group,records};
+    return {id:group==='archive'?fiveCourse[0].id:row.id,group:group==='archive'?'all':group,records};
   }
   function restore(saved){
     if(!Array.isArray(saved?.records))return;
@@ -29,7 +30,7 @@ const speaking=(()=>{
       }
     }
   }
-  function open(x){row=x;group='all'}
+  function open(x){row=x;historyOnly=!fiveCourse.includes(x);group=historyOnly?'archive':'all'}
   function leave(){
     video?.destroy();
     video=null;
@@ -51,10 +52,11 @@ const speaking=(()=>{
     leave();
     const sets=pools();
     if(!sets[group]?.length)group='all';
+    historyOnly=false;
     const list=sets[group];
     if(!list.includes(row))row=list[0];
     const index=list.indexOf(row),total=row.steps.length;
-    const options=Object.entries(names).map(([key,title])=>
+    const options=(group==='archive'?'<option value="archive" selected disabled>과거 기록</option>':'')+Object.entries(names).map(([key,title])=>
       '<option value="'+key+'" '+(key===group?'selected':sets[key].length?'':'disabled')+'>'+title+' ('+sets[key].length+')</option>').join('');
     root.innerHTML=`
       <div class="listenNav">
@@ -64,7 +66,7 @@ const speaking=(()=>{
         <button id="speakNext" aria-label="다음 문장" ${list.length===1?'disabled':''}>›</button>
       </div>
       <section class="listenPanel fivePanel">
-        <div class="fiveTitle"><span>${Math.floor((row.id-1)/5)+1}묶음 · ${esc(row.topic)}</span>
+        <div class="fiveTitle"><span>${fiveCourse.includes(row)?(Math.floor(fiveCourse.indexOf(row)/5)+1)+'묶음':'과거 기록'} · ${esc(row.topic)}</span>
           <button id="fiveJump" class="bare">▶ 원어민 5회 듣기</button></div>
         <h1>${esc(row.ko)}</h1>
         <p id="speakCue"></p>
@@ -81,6 +83,7 @@ const speaking=(()=>{
         <button id="speakRetry">다시 연습</button><button id="speakPass" class="main">익혔어요</button>
       </div>
       <div class="speakFoot"><span role="status"></span><button id="speakLog" class="bare">위젯 기록 ›</button></div>`;
+    if(group==='archive')root.querySelector('.speakGrade').remove();
     root.querySelector('[role=status]').textContent=message||(row.count?'이 문장 연습 '+row.count+'회':'');
     let revealed=0;
     const hint=$('speakHint'),toggle=$('fiveHide'),host=$('speakClip');
@@ -137,6 +140,7 @@ const speaking=(()=>{
       if(!next)group='all';
       move(next||row,ok?(next?'말하기 기록을 저장했어요.':'오늘 말하기 복습을 마쳤어요.'):'내일 다시 연습해요.');
     }
+    if(group==='archive')return;
     $('speakRetry').onclick=()=>grade(false);
     $('speakPass').onclick=()=>grade(true);
   }
@@ -152,6 +156,9 @@ const speaking=(()=>{
     row=fiveLessons.find(x=>x.id===saved.id)||row;
     if(Object.hasOwn(names,saved.group))group=saved.group;
   }
+  // Resume a build 22 position in the new course without reassigning its records.
+  // Direct links to archived sentences are handled independently by open().
+  if(group==='all'&&!fiveCourse.includes(row))row=fiveCourse[row.id-1]||fiveCourse[0];
   document.addEventListener('visibilitychange',()=>{if(document.hidden)video?.pause()});
   return {show,open,leave,snapshot,restore};
 })();

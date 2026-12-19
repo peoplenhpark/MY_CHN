@@ -67,7 +67,7 @@ const originalAudio=(()=>{
     const storage='mychn.clip.'+clip.id+'.'+clip.a+'.'+clip.b+'.'+reviewKey(phrase);
     let {a,b}=clip;
     const step=fixedCount?0.05:0.5;
-    let pendingPlay=false,gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0;
+    let pendingPlay=false,gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0,retried=false;
     try{
       const r=JSON.parse(localStorage.getItem(storage));
       if(Number.isFinite(r?.a)&&Number.isFinite(r.b)&&r.a>=0&&r.b-r.a>=0.5&&r.b<=604800)({a,b}=r);
@@ -110,7 +110,14 @@ const originalAudio=(()=>{
       play.textContent=playLabel;
       if(ready)yt.pauseVideo();
     }
-    function fail(){
+    function fail(code){
+      if(dead)return;
+      if(fixedCount&&ready&&running&&code===5&&!retried){
+        retried=true; cancelGap(); armed=false; load(); return;
+      }
+      if(fixedCount&&ready){
+        pause();say('재생 오류'+(typeof code==='number'?' '+code:'')+' · 다시 시도하거나 YouTube에서 열어 주세요.');return;
+      }
       cancelGap();clearTimeout(deadline);clearInterval(timer);
       ready=running=false;
       play.disabled=rate.disabled=true;
@@ -143,29 +150,36 @@ const originalAudio=(()=>{
       if(!running||dead||gap)return;
       const now=yt.getCurrentTime();
       if(!Number.isFinite(now))return;
-      if(now>=a-0.25&&now<b&&(!fixedCount||(now<=a+0.45&&yt.getPlayerState()===1)))armed=true;
+      if(!armed&&now>=a-0.25&&now<b&&(!fixedCount||(now<=a+0.45&&yt.getPlayerState()===1))){armed=true;if(fixedCount)info()}
       if(armed&&now>=b){next();return}
-      if(Date.now()>seekUntil&&(now<a-0.5||now>=b)&&yt.getPlayerState()===1){
+      if(fixedCount&&!armed&&Date.now()>seekUntil&&yt.getPlayerState()===1&&now>a+0.45){
+        fail(5);return;
+      }
+      if(!fixedCount&&Date.now()>seekUntil&&(now<a-0.5||now>=b)&&yt.getPlayerState()===1){
         seekUntil=Date.now()+1800;yt.seekTo(a,true);
       }
+    }
+    function load(){
+      seekUntil=Date.now()+1800;
+      say('원본 시작 대기 중…');
+      yt.loadVideoById({videoId:clip.id,startSeconds:a,endSeconds:b});
     }
     function seek(){
       seekUntil=Date.now()+1800;
       armed=false;
       if(fixedCount&&round===1){
-        // On a fresh iframe seekTo may be ignored until the video has loaded.
-        yt.loadVideoById({videoId:clip.id,startSeconds:a,endSeconds:b});
+        load();
       }else{
         yt.seekTo(a,true);
         yt.playVideo();
       }
-      info();
+      if(!fixedCount)info();
     }
     function start(manual){
       const duration=yt.getDuration();
-      if(duration&&a>=duration){pause();say('시작 시간을 영상 길이 안으로 조정하세요.');return}
+      if(!fixedCount&&duration&&a>=duration){pause();say('시작 시간을 영상 길이 안으로 조정하세요.');return}
       onStart();
-      running=true;round=1;armed=false;
+      running=true;retried=false;round=1;armed=false;
       clearInterval(timer);
       timer=setInterval(tick,fixedCount?16:70);
       play.textContent='정지';
@@ -226,18 +240,21 @@ const originalAudio=(()=>{
             if(dead||!ready)return;
             if(data===1){
               syncRates();
-              if(running&&fixedCount)tick();
+              if(running&&fixedCount){tick();return}
               if(!running&&!el('.clipAdjust').open)start(false);
               else if(!running)stop();
             }
             if(data===2&&running&&!gap&&yt.getPlayerState()===2&&(!fixedCount||armed||Date.now()>seekUntil)){pause();say('')}
-            if(data===0&&running)next();
+            if(data===0&&running&&!gap){
+              if(!fixedCount||armed&&yt.getCurrentTime()>=b-0.12)next();
+              else if(Date.now()>seekUntil)fail(5);
+            }
           },
           onPlaybackRateChange({data}){
             if(!dead&&ready&&data>0){rate.value=String(data);wantedRate=data}
           },
           onAutoplayBlocked(){if(!dead){pause();say('영상 안의 재생 버튼을 눌러 주세요.')}},
-          onError(){if(!dead)fail()}
+          onError({data}={}){fail(data)}
         }
       });
     }).catch(fail);

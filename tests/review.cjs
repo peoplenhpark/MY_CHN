@@ -273,16 +273,22 @@ const {segment}=vm.runInNewContext(fs.readFileSync('clip.js','utf8')+'\noriginal
 assert.equal(segment('https://youtube.com.example/watch?v=JrbyqOrZF6s'),null);
 assert.equal(segment('https://youtu.be/JrbyqOrZF6s?t=1m2s&end=65').b,65);
 assert.equal(segment('https://youtube.com/shorts/w1XPW1dKas0#t=3').a,3);
-const {fiveLessons:course,fiveGroups,fiveDisplay}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveGroups,fiveDisplay})');
-assert.equal(course.length,30);
+const {fiveLessons:course,fiveCourse,fiveGroups,fiveDisplay}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveCourse,fiveGroups,fiveDisplay})');
+assert.equal(course.length,115);
+assert.equal(fiveCourse.length,100);
+assert.equal(new Set(fiveCourse).size,100);
+for(const [i,r] of fiveCourse.entries()){
+  assert(r.zh.replace(/[^\p{Script=Han}]/gu,'').length>=10,r.zh);
+  assert.equal(r.topic,fiveCourse[i-i%5].topic);
+}
 assert.equal(fiveGroups.length,course.length);
 assert.equal(fiveDisplay(course[0],course[0].zh),'我\u2005有一件事情\u2005要\u2005跟你\u2005说');
 assert.equal(fiveDisplay(course[0],course[0].steps[2][0]),'要\u2005跟你\u2005说');
 assert.equal(fiveDisplay(course[11],'送了很多东西'),'送了\u2005很多\u2005东西');
-assert.equal(new Set(course.map(r=>r.zh)).size,30);
+assert.equal(new Set(course.map(r=>r.zh)).size,115);
 for(const [i,r] of course.entries()){
   assert.equal(r.id,i+1);
-  assert.equal(course[i-i%5].topic,r.topic);
+
   assert(r.steps.length>=1);
   assert.equal(r.zh,r.steps.at(-1)[0]);
   assert.equal(fiveDisplay(r,r.zh),fiveGroups[i].replaceAll(' ','\u2005'));
@@ -295,7 +301,7 @@ for(const [i,r] of course.entries()){
     assert.equal(shown.replaceAll('\u2005',''),zh);
     assert(shown.split('\u2005').every(Boolean));
     assert(zh.length>previous.length && ko && py);
-    assert.equal(py.split(' ').length,zh.replaceAll('事儿','事').length);
+    assert.equal(py.split(' ').length,zh.replace(/[，。！？]/g,'').replace(/([事会哪点面口块这阶见])儿/g,'$1').length);
     let pos=0;
     for(const c of zh)if(c===previous[pos])pos++;
     assert.equal(pos,previous.length);
@@ -308,7 +314,7 @@ for(const [i,r] of course.entries()){
 new vm.Script(fs.readFileSync('speaking.js','utf8'));
 assert(!listeningScript.includes('renderFive'));
 assert(html.includes('data-tab="speaking"')&&sw.includes("'./speaking.js'"));
-console.log('OK: 30 stable widget IDs, cumulative phrases, pinyin, video ranges and separate tabs');
+console.log('OK: 100 active lessons, 15 archived, stable IDs, cumulative phrases, pinyin, video ranges and separate tabs');
 for(const [i,x] of builtIn.entries()){
   const id=i<25?'JrbyqOrZF6s':'qIeQ3sYsBhk';
   const clip=segment('https://youtu.be/'+id+'?t='+x.t+'s');

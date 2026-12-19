@@ -6,9 +6,14 @@ const widgetArchive=(()=>{
   const route=n=>n>=55?'speak/'+(n-54):n<25?'listen/daily/'+(n+1):'listen/syntax/'+(n-24);
   const date=day=>new Date(day*86400000).toISOString().slice(0,10);
   function valid(row){
-    if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d?)){5}$/.test(row))return false;
+    if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d{0,2})){5}$/.test(row))return false;
     const [,a,b,c,d,e]=row.split('-').map(Number);
-    if(a>=55)return a<=80&&(a-55)%5===0&&b===a+1&&c===a+2&&d===a+3&&e===a+4;
+    if(a>=55){
+      // Build 22 links and history still refer to the original six sets.
+      if(a<=80&&(a-55)%5===0&&b===a+1&&c===a+2&&d===a+3&&e===a+4)return true;
+      const offset=fiveCourse.indexOf(lesson(a));
+      return offset>=0&&offset%5===0&&[a,b,c,d,e].every((id,i)=>lesson(id)===fiveCourse[offset+i]);
+    }
     return a<b&&b<c&&c<25&&Math.floor(a/5)===Math.floor(c/5)&&
       d>=25&&d<55&&e>=25&&e<55&&d!==e&&lesson(d)?.kind===lesson(e)?.kind;
   }
@@ -52,7 +57,7 @@ const widgetArchive=(()=>{
     const r=lesson(n);
     return '<article><span class="cn" lang="zh-CN">'+esc(r.zh)+'</span>'+
       '<div class="pinyin">'+esc(r.py)+'</div>'+esc(r.ko)+
-      '<div class="spread"><a href="#'+route(n)+'">'+(n>=55?'말하기 복습':'다시 듣기')+' ›</a>'+
+      '<div class="spread"><a href="#'+route(n)+'">'+(n<55?'다시 듣기':fiveCourse.includes(r)?'말하기 복습':'과거 기록 보기')+' ›</a>'+
       '<button class="widgetStar" data-star="'+n+'" aria-pressed="'+star+'">'+
       (star?'★':'☆')+' 즐겨찾기</button></div></article>';
   }
