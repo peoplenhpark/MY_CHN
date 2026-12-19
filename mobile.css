@@ -24,12 +24,10 @@ button, select, input, textarea { font-size: 15px; }
   --phone-gutter: calc(12px * var(--gutter-scale));
   --practice-gutter: calc(16px * var(--gutter-scale));
 }
-/* Five cumulative phrases, with only the new words picked out. */
+/* Cumulative phrases, with only the new words picked out. */
 .fivePanel .fiveTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;color:var(--brand);font-weight:700}
 #fiveJump{font-size:14px;padding:0 2px;white-space:nowrap}
 .fivePanel h1{margin:8px auto 0;text-wrap:balance;word-break:keep-all;font-size:20px}
-.fiveTools{display:flex;align-items:center;justify-content:space-between;color:var(--quiet);font-size:13px;gap:4px}
-.fiveTools button{font-size:14px;padding:4px;white-space:nowrap}
 #fiveSteps{padding:0;margin:0;text-align:left;list-style:none}
 #fiveSteps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:15px;word-break:keep-all}
 #fiveSteps span{border-radius:50%;background:#e9ebfb;color:var(--brand);font-size:13px;line-height:24px;text-align:center}
@@ -38,9 +36,9 @@ button, select, input, textarea { font-size: 15px; }
 #fiveSteps p{text-wrap:balance;font-family:Arial,sans-serif;line-height:1.35;font-size:16px;color:#525975;margin:2px 0 3px;word-break:normal}
 #fiveSteps li:last-child{background:#f2f3ff;border-radius:10px}
 #fiveSteps li:last-child span{background:var(--brand);color:white}
-.fiveHidden #fiveSteps b,.fiveHidden #fiveSteps p,.fiveHidden .fiveTip{display:none}
+#fiveSteps li[hidden]{display:none}
 .fiveTip{text-align:left;font-size:14px;line-height:1.55;color:var(--quiet);margin:12px 4px;word-break:keep-all}
-.fivePanel #clipHost{margin-top:14px}
+.fivePanel #speakClip{margin-top:14px}
 .fivePanel .clipBar{grid-template-columns:1fr auto}
 .fivePanel .clipBar .clipPlay{font-size:16px}
 .fivePanel .clipLinks{justify-content:center}
@@ -425,9 +423,26 @@ details[open] > summary::after { transform:rotate(225deg); margin-bottom:0; }
 #drOld > details > summary { color:var(--brand); }
 
 /* Listening */
-nav#pages {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(54px,1.1fr);gap:0;}
+nav#pages {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.32fr) repeat(2,minmax(0,1fr)) minmax(0,1.32fr);gap:0;}
 #pages button {white-space:nowrap;min-height:44px;}
-#listening {max-width:560px;margin:0 auto;}
+@media(max-width:375px){#pages button{font-size:clamp(12px,3.8vw,14px);padding-inline:0;letter-spacing:-.035em}}
+#speaking :is(button,select){min-height:44px}
+#speaking .listenNav>span{min-width:54px;text-align:center}
+#speaking .listenPanel{padding:14px}
+#speaking .fiveTitle{line-height:1.35;word-break:keep-all;text-align:left}
+#speaking h1{scroll-margin-top:64px;font-size:22px;margin:22px auto 10px;line-height:1.45}
+#speakCue{margin:0 0 20px;font-size:14px;color:var(--quiet)}
+#speakTrack{display:flex;gap:5px;margin-bottom:10px}
+#speakTrack i{flex:1;height:4px;background:#e2e5f6;border-radius:5px}
+#speakTrack .filled{background:var(--brand)}
+.speakTools,.speakGrade,.speakFoot{display:flex;gap:10px;align-items:center}
+.speakGrade{margin-top:14px}
+.speakTools{margin-top:12px}
+.speakGrade button,.speakTools button{flex:1;min-width:0;padding:10px 4px;font-weight:600}
+#speaking .speakGrade button{min-height:48px}
+.speakFoot{justify-content:space-between;color:var(--quiet);font-size:14px}
+.speakFoot button{white-space:nowrap;padding-inline:2px;color:var(--brand)}
+#speaking,#listening {max-width:560px;margin:0 auto;}
 #listening button,#listening select {min-height:44px;}
 .listenNav,.listenLinks,.listenActions,.listenChunks {display:flex;align-items:center;justify-content:center;gap:8px;}
 .listenNav {gap:3px;margin-bottom:12px;}
@@ -467,7 +482,7 @@ nav#pages {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(
  .listenNav select{padding-inline:6px;}
 }
 
-/* One review entry, separate from the six learning tabs. */
+/* One review entry, separate from the learning tabs. */
 #reviewOpen {
   display:inline-flex; align-items:center; gap:6px; white-space:nowrap; min-height:44px;
   margin-left:auto; background:#fff; color:var(--ink); border:1px solid var(--edge);
@@ -592,7 +607,7 @@ button.spoken:active,button.spoken.sounding {color:var(--brand);background:var(-
 }
 #voiceOpen:hover {color:var(--brand);background:var(--tint);}
 #voiceOpen[hidden],#voiceTools[hidden],#voiceGapRow[hidden],
-#voiceTools:has(#voiceStop[hidden]),body:has(#listening.hasVideo:not([hidden])) #voiceOpen {display:none;}
+#voiceTools:has(#voiceStop[hidden]),body:has(#listening.hasVideo:not([hidden]),#speaking:not([hidden])) #voiceOpen {display:none;}
 #voiceDialog {width:min(380px,calc(100% - 2 * var(--phone-gutter)));max-height:90dvh;overflow:auto;padding:20px;color:var(--ink);}
 #voiceDialog::backdrop {background:rgba(23,27,54,.38);}
 body:has(#voiceDialog[open]) {overflow:hidden;}

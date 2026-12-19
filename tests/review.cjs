@@ -279,7 +279,10 @@ assert.equal(new Set(course.map(r=>r.zh)).size,30);
 for(const [i,r] of course.entries()){
   assert.equal(r.id,i+1);
   assert.equal(course[i-i%5].topic,r.topic);
-  assert.equal(r.steps.length,5);
+  assert(r.steps.length>=1);
+  assert.equal(r.zh,r.steps.at(-1)[0]);
+  assert.equal(r.ko,r.steps.at(-1)[1]);
+  assert.equal(r.py,r.steps.at(-1)[2]);
   let previous='';
   for(const [zh,ko,py] of r.steps){
     assert(zh.length>previous.length && ko && py);
@@ -293,7 +296,10 @@ for(const [i,r] of course.entries()){
   const clip=segment('https://www.youtube.com/watch?v='+r.yt+'&start='+a+'&end='+b);
   assert(clip.id===r.yt&&a>=0&&clip.a===a&&clip.b===b&&b-a>=0.5);
 }
-console.log('OK: 30 stable widget IDs, 150 cumulative phrases, pinyin and video ranges');
+new vm.Script(fs.readFileSync('speaking.js','utf8'));
+assert(!listeningScript.includes('renderFive'));
+assert(html.includes('data-tab="speaking"')&&sw.includes("'./speaking.js'"));
+console.log('OK: 30 stable widget IDs, cumulative phrases, pinyin, video ranges and separate tabs');
 for(const [i,x] of builtIn.entries()){
   const id=i<25?'JrbyqOrZF6s':'qIeQ3sYsBhk';
   const clip=segment('https://youtu.be/'+id+'?t='+x.t+'s');

@@ -3,7 +3,7 @@
 const widgetArchive=(()=>{
   const key='mychn.widget.v1';
   const lesson=n=>n>=55?fiveLessons[n-55]:n<25?dayRows.find(r=>r.id===n+1):sentences.find(r=>r.id===n-24);
-  const route=n=>n>=55?'five/'+(n-54):n<25?'daily/'+(n+1):'syntax/'+(n-24);
+  const route=n=>n>=55?'speak/'+(n-54):n<25?'listen/daily/'+(n+1):'listen/syntax/'+(n-24);
   const date=day=>new Date(day*86400000).toISOString().slice(0,10);
   function valid(row){
     if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d?)){5}$/.test(row))return false;
@@ -52,7 +52,7 @@ const widgetArchive=(()=>{
     const r=lesson(n);
     return '<article><span class="cn" lang="zh-CN">'+esc(r.zh)+'</span>'+
       '<div class="pinyin">'+esc(r.py)+'</div>'+esc(r.ko)+
-      '<div class="spread"><a href="#listen/'+route(n)+'">다시 듣기 ›</a>'+
+      '<div class="spread"><a href="#'+route(n)+'">'+(n>=55?'말하기 복습':'다시 듣기')+' ›</a>'+
       '<button class="widgetStar" data-star="'+n+'" aria-pressed="'+star+'">'+
       (star?'★':'☆')+' 즐겨찾기</button></div></article>';
   }
@@ -77,7 +77,7 @@ const widgetArchive=(()=>{
     }
     txt('widgetCount',sets.length+'묶음 · '+ids.size+'문장');
     txt('widgetStatus',message||(sets.length?'3일마다 고른 다섯 문장입니다. 전체 문장 수는 중복을 제외합니다.':
-      '위젯에서 MY CHN을 열거나 ‘MY CHN 듣기’에서 ‘기록 보내기’를 누르면 다섯 문장이 날짜별로 쌓여요.'));
+      '위젯에서 MY CHN을 열거나 위젯 앱에서 ‘기록 보내기’를 누르면 다섯 문장이 날짜별로 쌓여요.'));
     $('widgetFilter').hidden=!sets.length;
     $('widgetMore').hidden=groups.length<=limit;
     $('widgetRows').innerHTML=groups.slice(0,limit).map(({s,period,current,rows},i)=>{

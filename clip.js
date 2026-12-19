@@ -67,7 +67,7 @@ const originalAudio=(()=>{
     const storage='mychn.clip.'+clip.id+'.'+clip.a+'.'+clip.b+'.'+reviewKey(phrase);
     let {a,b}=clip;
     const step=fixedCount?0.05:0.5;
-    let gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0;
+    let pendingPlay=false,gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0;
     try{
       const r=JSON.parse(localStorage.getItem(storage));
       if(Number.isFinite(r?.a)&&Number.isFinite(r.b)&&r.a>=0&&r.b-r.a>=0.5&&r.b<=604800)({a,b}=r);
@@ -104,6 +104,7 @@ const originalAudio=(()=>{
     }
     function pause(){
       cancelGap();
+      pendingPlay=false;
       running=false;armed=false;
       clearInterval(timer);
       play.textContent=playLabel;
@@ -219,6 +220,7 @@ const originalAudio=(()=>{
             clearTimeout(deadline);
             ready=true;play.disabled=false;
             syncRates();say('');
+            if(pendingPlay&&!document.hidden){pendingPlay=false;start(true)}
           },
           onStateChange({data}){
             if(dead||!ready)return;
@@ -240,7 +242,12 @@ const originalAudio=(()=>{
       });
     }).catch(fail);
     return {
-      pause(){if(ready){pause();say('')}},
+      play(){
+        if(dead||running)return;
+        if(ready)start(true);
+        else pendingPlay=true;
+      },
+      pause(){pendingPlay=false;if(ready){pause();say('')}},
       destroy(){
         dead=true;cancelGap();clearTimeout(deadline);clearInterval(timer);
         yt?.destroy?.();host.replaceChildren();

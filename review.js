@@ -55,8 +55,8 @@ function mergeReviewDays(log,extra,today){
 
 reviewHub=(()=>{
   const dialog=$('reviewDialog'),body=$('reviewBody'),head=$('reviewTitle');
-  const courses=()=>({'발음':drills,'어순':sentences,'일상':dayRows,'중드':drRows,'내 문장':data});
-  const scope=['발음','어순','듣기','일상','중드','내 문장'];
+  const courses=()=>({'발음':drills,'어순':sentences,'말하기':fiveLessons,'일상':dayRows,'중드':drRows,'내 문장':data});
+  const scope=['발음','어순','듣기','말하기','일상','중드','내 문장'];
   const areaOf=t=>t.skill==='듣기'?'듣기':t.area;
   let batch=[],active=null,filter=null,handled=0,failed=0,sessionDay='',timer;
   let log={};
@@ -100,7 +100,7 @@ reviewHub=(()=>{
     stats.done[id]=ok?1:2;
   }
   function nextDayListening(x,today){
-    if(x.heard||drills.includes(x)||x.first!==today)return;
+    if(x.heard||drills.includes(x)||fiveLessons.includes(x)||x.first!==today)return;
     x.heard={...historyOf({}),first:today,revisit:shiftDay(today,1),count:0,at:Date.now()};
   }
   function ordinary(x,skill,ok){
@@ -286,7 +286,7 @@ reviewHub=(()=>{
     else if(b.id==='reviewHome')dashboard();
   });
   $('reviewOpen').onclick=()=>{
-    listening.leave();
+    listening.leave();speaking.leave();
     if(!$('practice').hidden)return;
     dashboard();
     dialog.showModal();
