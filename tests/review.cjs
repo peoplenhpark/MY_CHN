@@ -290,9 +290,16 @@ for(const [i,r] of fiveCourse.entries()){
     });
     return controls.get(id);
   };
+  const values=new Map(),storageKey='mychn.widget.v1';
+  const localStorage={getItem:key=>values.get(key)||null,setItem:(key,v)=>values.set(key,v)};
+  let today=20780;
+  const widgetArchive=vm.runInNewContext(fs.readFileSync('widget-history.js','utf8')+'\nwidgetArchive',{
+    $,fiveCourse,fiveLessons:course,dayRows:[],sentences:[],localStorage,window:{addEventListener(){}},
+    localDay:()=>new Date(today*86400000).toISOString().slice(0,10)
+  });
   const library=vm.runInNewContext(fs.readFileSync('library.js','utf8')+'\nlibraryViews',{
-    $,fiveCourse,fiveDisplay,esc:String,txt:(id,value)=>{$(id).textContent=value},
-    Option:function(label,value){this.label=label;this.value=value}
+    $,fiveCourse,fiveDisplay,widgetArchive,esc:String,txt:(id,value)=>{$(id).textContent=value},
+    Option:function(label,value){this.text=label;this.value=value}
   });
   const links=()=>[...$('courseRows').innerHTML.matchAll(/href="#speak\/(\d+)"/g)].map(m=>Number(m[1]));
   library.showCourse();
@@ -318,6 +325,54 @@ for(const [i,r] of fiveCourse.entries()){
     assert(links().includes(1));
   }
   assert.equal($('courseGroup').options.length,21);
+  $('courseClear').onclick();
+  const pack=(set,day)=>[day,...fiveCourse.slice((set-1)*5,set*5).map(x=>x.id+54)].join('-');
+  const old=today+'-55-56-57-58-59';
+  const current=()=>widgetArchive.currentCourse();
+  assert.equal(current(),null);
+  widgetArchive.receive(old);
+  assert.equal(current(),null);
+  assert.equal(widgetArchive.setSchedule(0,1),false);
+  assert.equal(widgetArchive.setSchedule(21,3),false);
+  assert.equal(widgetArchive.setSchedule(1,4),false);
+  const before=values.get(storageKey);
+  assert(widgetArchive.setSchedule(20,2));
+  assert.equal(values.get(storageKey),before);
+  assert.equal(current().source,'manual');
+  today+=2;
+  assert.equal(current().set,1);
+  assert.equal(current().day,1);
+  assert.equal(current().source,'estimate');
+  widgetArchive.receive([pack(16,today+1),pack(7,today),pack(6,today-3)].join('.'));
+  assert.equal(current().set,7);
+  assert.equal(current().source,'widget');
+  widgetArchive.receive(pack(8,today));
+  assert.equal(current(),null);
+  values.clear();
+  widgetArchive.receive(old.replace(/^\d+/,today)+'.'+pack(1,today));
+  assert.equal(current().set,1);
+  const start=today;
+  for(let i=0;i<60;i++){
+    today=start+i;
+    const set=Math.floor(i/3)+1,day=1+i%3;
+    if(day===1)widgetArchive.receive(pack(set,today));
+    library.showCourse();
+    assert.equal(current().set,set);
+    assert.equal(current().day,day);
+    assert.equal(current().source,'widget');
+    assert.equal(links().length,100);
+    assert.equal(new Set(links()).size,100);
+    assert.deepEqual(links().slice(0,5),Array.from(fiveCourse.slice((set-1)*5,set*5),r=>r.id));
+    assert($('courseRows').innerHTML.includes('현재 위젯'));
+  }
+  today++;
+  assert.equal(current().source,'estimate');
+  assert.equal(current().set,1);
+  library.showCourse();
+  assert($('courseRows').innerHTML.includes('위젯 예상'));
+  assert(!$('courseRows').innerHTML.includes('현재 위젯'));
+  assert.equal(widgetArchive.read().sets.length,21);
+  console.log('OK: widget groups, 60 days, no duplicates, legacy, missing, conflict, date rollover and manual match');
   console.log('OK: active speaking library, all practice IDs, numbered search, 20 sets and text filters');
 }
 assert.equal(fiveGroups.length,course.length);

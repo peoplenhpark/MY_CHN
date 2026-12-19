@@ -725,3 +725,29 @@ body.practicing #related {display:none;}
   #courseRows h3 {font-size:14px;gap:5px;padding:9px 7px;}
   #courseRows h3 span,#courseRows h3 small {font-size:12px;}
 }
+
+/* Keep the widget's five sentences together, with a text label as well as color. */
+#courseSync {color:var(--quiet);font-size:14px;}
+#courseSync summary {color:var(--brand);padding:10px 0;}
+#courseSync p {margin:4px 0 10px;line-height:1.6;}
+#courseSync .courseFilters {grid-template-columns:minmax(0,1fr) 105px;}
+#courseSync select {font-size:14px;padding-inline:6px;}
+#courseSyncSave {width:100%;min-height:44px;}
+#courseSyncError {color:#a13028;}
+#courseIntro:has(+ #courseSync:not([hidden])) {margin-bottom:0;}
+.courseNow {margin:10px 0 18px;border:1px solid #9ccfc3;border-radius:14px;background:#f4fbf8;overflow:hidden;}
+#courseRows .courseNow h3 {border-radius:0;margin:0;padding:12px 12px 4px;background:#e1f4ed;gap:4px;}
+#courseRows .courseNow h3 span {color:#125e50;font-size:16px;}
+#courseRows .courseNow h3 small {font-size:13px;color:#255f53;}
+.courseNow p {font-size:14px;margin:0;padding:0 12px 10px;background:#e1f4ed;color:#24594e;}
+.courseNow .courseLine {padding-inline:10px;grid-template-columns:25px minmax(0,1fr) 12px;}
+.courseNow .courseLine+.courseLine {border-color:#d4e8e1;}
+.courseNow .courseLine:is(:hover,:focus) {background:#e6f6ef;}
+.courseNow .courseLine:focus-visible {outline-offset:-2px;}
+.courseNow .courseNo,.courseNow .courseArrow {color:#126758;}
+@media(max-width:359px){
+  #courseRows .courseNow h3 {padding-inline:9px;}
+  #courseRows .courseNow h3 span {font-size:15px;}
+  #courseRows .courseNow h3 small {font-size:12px;}
+  .courseNow .courseLine {padding-inline:6px;gap:4px;}
+}

@@ -5,14 +5,66 @@ const widgetArchive=(()=>{
   const lesson=n=>n>=55?fiveLessons[n-55]:n<25?dayRows.find(r=>r.id===n+1):sentences.find(r=>r.id===n-24);
   const route=n=>n>=55?'speak/'+(n-54):n<25?'listen/daily/'+(n+1):'listen/syntax/'+(n-24);
   const date=day=>new Date(day*86400000).toISOString().slice(0,10);
+  // Android LocalDate.toEpochDay counts local calendar days, independent of DST.
+  const todayIndex=()=>Date.parse(localDay()+'T00:00:00Z')/86400000;
+  const scheduleKey='mychn.widget.schedule.v1';
+  function activeSet(ids){
+    const offset=fiveCourse.indexOf(lesson(ids[0]));
+    if(offset<0||offset%5||ids.length!==5||!ids.every((n,i)=>lesson(n)===fiveCourse[offset+i]))return 0;
+    return offset/5+1;
+  }
+  // A browser-only launch carries no archive. A manually matched date stays out of history.
+  function setSchedule(set,day){
+    if(!Number.isInteger(set)||set<1||set>fiveCourse.length/5||![1,2,3].includes(day))return false;
+    const ids=fiveCourse.slice((set-1)*5,set*5).map(r=>r.id+54);
+    try{
+      const matched=todayIndex();
+      localStorage.setItem(scheduleKey,JSON.stringify({matched,row:[matched-day+1,...ids].join('-')}));
+      return true;
+    }catch{return false}
+  }
+  function currentCourse(){
+    const today=todayIndex();
+    const {sets}=read();
+    // Build 22 and 23 may have the same start date after an upgrade.
+    // Only an exact, ordered match of all five active IDs is a course anchor.
+    let first,confirmed;
+    for(const s of sets){
+      const [start,...ids]=s.split('-').map(Number);
+      if(start>today)continue;
+      if(first===undefined)first=start;
+      if(start!==first)break;
+      const set=activeSet(ids);
+      if(!set)continue;
+      if(confirmed&&confirmed!==set){confirmed=0;break}
+      confirmed=set;
+    }
+    let source='widget';
+    if(!confirmed||today-first>=3){
+      let manual;
+      try{manual=JSON.parse(localStorage.getItem(scheduleKey))}catch{}
+      if(valid(manual?.row)&&Number.isInteger(manual.matched)&&manual.matched<=today&&
+         (first===undefined||manual.matched>=first)){
+        const [start,...ids]=manual.row.split('-').map(Number);
+        const set=activeSet(ids);
+        if(set&&start<=manual.matched&&manual.matched-start<3){
+          first=start;confirmed=set;source='manual';
+        }
+      }
+    }
+    if(!confirmed)return null;
+    const periods=Math.floor((today-first)/3);
+    const set=(confirmed-1+periods)%(fiveCourse.length/5)+1;
+    const start=first+periods*3;
+    return {set,day:today-start+1,from:date(start),to:date(start+2),source:periods?'estimate':source};
+  }
   function valid(row){
     if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d{0,2})){5}$/.test(row))return false;
     const [,a,b,c,d,e]=row.split('-').map(Number);
     if(a>=55){
       // Build 22 links and history still refer to the original six sets.
       if(a<=80&&(a-55)%5===0&&b===a+1&&c===a+2&&d===a+3&&e===a+4)return true;
-      const offset=fiveCourse.indexOf(lesson(a));
-      return offset>=0&&offset%5===0&&[a,b,c,d,e].every((id,i)=>lesson(id)===fiveCourse[offset+i]);
+      return !!activeSet([a,b,c,d,e]);
     }
     return a<b&&b<c&&c<25&&Math.floor(a/5)===Math.floor(c/5)&&
       d>=25&&d<55&&e>=25&&e<55&&d!==e&&lesson(d)?.kind===lesson(e)?.kind;
@@ -112,7 +164,9 @@ const widgetArchive=(()=>{
     }
   };
   window.addEventListener('storage',e=>{
-    if(e.key===key&&!$('widgetLog').hidden)show('',true);
+    if(e.key!==key&&e.key!==scheduleKey&&e.key!==null)return;
+    if(e.key!==scheduleKey&&!$('widgetLog').hidden)show('',true);
+    if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
   });
-  return {read,merge,receive,show};
+  return {read,merge,receive,show,currentCourse,setSchedule};
 })();

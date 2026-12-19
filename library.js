@@ -50,27 +50,70 @@ const libraryViews=(()=>{
   function matchesCourse(row,q){
     return /^\d+$/.test(q)?row.number===Number(q):row.key.includes(q);
   }
+  const sync=$('courseSync'),syncSet=$('courseSyncSet'),syncDay=$('courseSyncDay');
+  syncSet.onchange=syncDay.onchange=()=>{
+    $('courseSyncSave').disabled=!(syncSet.value&&syncDay.value);
+  };
+  $('courseSyncSave').onclick=()=>{
+    if(!widgetArchive.setSchedule(Number(syncSet.value),Number(syncDay.value))){
+      txt('courseSyncError','기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.');
+      $('courseSyncError').hidden=false;
+      return;
+    }
+    $('courseSyncError').hidden=true;
+    sync.open=false;
+    search.value=bundle.value='';
+    showCourse();
+  };
+  function courseLine({item,number}){
+    const length=item.zh.match(/\p{Script=Han}/gu).length;
+    return '<a class="courseLine" href="#speak/'+item.id+'">'+
+      '<span class="courseNo">'+number+'</span><span class="courseText">'+
+      '<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
+      '<span>'+esc(item.ko)+'</span><small>한자 '+length+'자 · '+item.steps.length+'단계</small></span>'+
+      '<span aria-hidden="true" class="courseArrow">›</span></a>';
+  }
   function showCourse(){
     const all=entries(),term=simple(search.value),set=Number(bundle.value);
+    const now=widgetArchive.currentCourse();
+    const label=now?.source==='estimate'?'위젯 예상':'현재 위젯';
     if(bundle.options.length===1){
-      for(const r of all)if((r.number-1)%5===0)
-        bundle.add(new Option(r.set+'묶음 · '+r.item.topic,r.set));
+      for(const r of all)if((r.number-1)%5===0){
+        const title=r.set+'묶음 · '+r.item.topic;
+        bundle.add(new Option(title,r.set));
+        syncSet.add(new Option(title,r.set));
+      }
     }
+    for(let i=1;i<bundle.options.length;i++){
+      bundle.options[i].text=(i===now?.set?label+' · ':'')+syncSet.options[i].text;
+    }
+    sync.hidden=now?.source==='widget';
+    if(sync.hidden)sync.open=false;
+    txt('courseSyncTitle',now?'위젯 묶음 다시 맞추기':'위젯 5문장 맞추기');
     const matches=all.filter(r=>(!set||r.set===set)&&matchesCourse(r,term));
     txt('courseCount',matches.length+' / '+all.length);
     $('courseClear').disabled=!(search.value||set);
+    // Move matching rows to the top without changing the course, grades or link IDs.
+    const pinned=matches.filter(r=>r.set===now?.set);
+    let html='';
+    if(pinned.length){
+      const mmdd=date=>date.slice(5).replace('-','.');
+      html='<section class="courseNow" aria-labelledby="courseNowHeading">'+
+        '<h3 id="courseNowHeading"><span>'+label+'</span><small>'+mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차</small></h3>'+
+        '<p>'+now.set+'묶음 · '+esc(pinned[0].item.topic)+' · '+pinned.length+'문장</p>'+
+        pinned.map(courseLine).join('')+'</section>';
+    }
     let last=0;
-    $('courseRows').innerHTML=matches.map(({item,number,set})=>{
-      const heading=set===last?'':'<h3><span>'+set+'묶음</span>'+esc(item.topic)+
-        '<small>'+(set*3-2)+'~'+set*3+'일차</small></h3>';
-      last=set;
-      const length=item.zh.match(/\p{Script=Han}/gu).length;
-      return heading+'<a class="courseLine" href="#speak/'+item.id+'">'+
-        '<span class="courseNo">'+number+'</span><span class="courseText">'+
-        '<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
-        '<span>'+esc(item.ko)+'</span><small>한자 '+length+'자 · '+item.steps.length+'단계</small></span>'+
-        '<span aria-hidden="true" class="courseArrow">›</span></a>';
-    }).join('')||'<p class="empty">맞는 문장이 없어요. 검색어나 묶음을 바꿔 보세요.</p>';
+    for(const r of matches){
+      if(r.set===now?.set)continue;
+      if(r.set!==last){
+        last=r.set;
+        html+='<h3><span>'+last+'묶음</span>'+esc(r.item.topic)+
+          '<small>'+(last*3-2)+'~'+last*3+'일차</small></h3>';
+      }
+      html+=courseLine(r);
+    }
+    $('courseRows').innerHTML=html||'<p class="empty">맞는 문장이 없어요. 검색어나 묶음을 바꿔 보세요.</p>';
   }
   function openCourse(q,id){
     if(q!==undefined){search.value=q;bundle.value=''}
