@@ -184,9 +184,6 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 }
 
 @media (max-width: 359px) {
-  header .logo { display: none; }
-  header b { font-size: 18px; }
-  header > button { padding-inline: 8px; font-size: 12px; }
   #pages button { font-size: 13px; }
   .box { padding: 16px 13px; }
   .sounds { grid-template-columns: 1fr; }
@@ -211,7 +208,7 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 }
 
 #pages button { flex: 1; }
-#shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+#shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
 #shelf button { min-height:44px; padding-inline:3px; font-size:14px; white-space:nowrap; }
 #shelf [data-view="widgetLog"] { grid-column:1/-1; }
 #widgetStatus { margin:8px 0 0; line-height:1.65; }
@@ -232,9 +229,8 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 #widgetMore { width:100%; justify-content:center; }
 #widgetMore[hidden],#widgetFilter[hidden] { display:none; }
 @media(max-width: 570px) {
-  #shelf { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  #shelf { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
-#shelf button[aria-pressed=true] { color: #4036c9; background: #e8e7ff; border-color: #b4afff; }
 summary { cursor: pointer; padding: 12px 0; min-height: 44px; font-weight: 600; }
 details.box.hint { padding-block: 4px; }
 .hint summary, .actions summary { color: #4843d9; }
@@ -257,78 +253,90 @@ details.box.hint { padding-block: 4px; }
 
 /* Shared visual language for lessons and the library. */
 :root {
-  --ink: #20243c;
-  --quiet: #626982;
-  --brand: #4846c5;
-  --tint: #eeefff;
-  --edge: #e5e7f0;
-  --paper: #fafbfe;
+  --ink: #192942;
+  --quiet: #586780;
+  --brand: #414eb7;
+  --tint: #edf0ff;
+  --edge: #dfe5f0;
+  --paper: #f6f8fc;
+  --primary: linear-gradient(112deg,#4657c3,#4144a7);
+  --lift: 0 3px 12px rgba(34,53,98,.045);
 }
 body { background: var(--paper); color: var(--ink); }
 main { max-width: 940px; }
-header { padding-block: max(14px,env(safe-area-inset-top)) 10px; }
-header .logo { display: grid; border-radius: 10px; background: var(--brand); width: 34px; height: 34px; }
-.logo svg { width: 29px; }
-.logo path { stroke: white; }
-header b { font-size: 20px; letter-spacing: -.045em; }
-#appVersion { font-size: 12px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
-@media(max-width: 359px) {
-  header .logo { width: 28px; height: 28px; }
-  header b { font-size: 17px; }
-  header > div:first-child { gap: 6px; }
-  header #installApp { padding-inline: 1px; font-size: 13px; }
-}
-header small, small, .muted, footer { color: var(--quiet); }
-#installApp { background: transparent; color: var(--quiet); border: 0; font-size: 14px; padding-right: 4px; }
-#installApp::before { content: '↓'; margin-right: 6px; }
+header { padding-block: max(14px,env(safe-area-inset-top)) 8px; gap: 8px; }
+header > .row { flex-wrap:nowrap; gap:9px; }
+header .logo { display:grid; border-radius:11px; background:var(--primary); width:36px; height:36px; }
+.logo svg { width:29px; }
+.logo path { stroke:white; }
+header b { font: 800 20px/1.2 system-ui,sans-serif; letter-spacing:-.045em; white-space:nowrap; }
+#appVersion { font:600 12px/1.25 system-ui,sans-serif; color:var(--quiet); letter-spacing:.015em; white-space:nowrap; }
+header small, small, .muted, footer { color:var(--quiet); }
+#installApp { background:transparent; color:var(--quiet); border:0; font-size:14px; padding-inline:6px; white-space:nowrap; }
+#installApp::before { content:'↓'; margin-right:5px; }
 nav#pages {
-  background: var(--paper); border-bottom: 1px solid var(--edge);
-  box-shadow: none; padding: 0; gap: 0; margin-bottom: 20px;
+  background:var(--paper); border-bottom:1px solid var(--edge);
+  box-shadow:none; padding:0; gap:0; margin-bottom:18px;
 }
 #pages button, #pages button[aria-current=true] {
-  background: transparent; border: 0; border-radius: 0; padding: 12px 2px;
-  font-size: 16px; color: var(--quiet); box-shadow: none;
+  background:transparent; border:0; border-radius:0; padding:12px 2px;
+  font-size:16px; color:var(--quiet); box-shadow:none; position:relative;
 }
-#pages button[aria-current=true] { color: var(--brand); box-shadow: inset 0 -3px var(--brand); }
-#pages button:hover { background: var(--tint); }
+#pages button[aria-current=true] { color:var(--brand); font-weight:750; }
+#pages button[aria-current=true]::after {
+  content:""; position:absolute; inset:auto 12% -1px; height:3px;
+  background:var(--brand); border-radius:4px;
+}
+@media (hover:hover) { #pages button:hover { color:var(--brand); } }
 .lessonhead {
-  background: linear-gradient(105deg,#eef0ff,#f3f4ff);
-  color: var(--ink); padding: 25px 28px; border-radius: 18px;
-  position: relative; isolation: isolate; overflow: hidden;
+  background:#e8effc;
+  color:var(--ink); padding:25px 28px; border-radius:20px;
+  position:relative; isolation:isolate; overflow:hidden;
 }
 .lessonhead::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 180'><circle cx='303' cy='65' r='32' fill='%23ff9879'/><path fill='%23d9dcf6' d='M0 165Q50 158 94 120T153 95Q175 76 198 91L226 111Q246 101 266 72Q280 57 295 78L320 95Q340 93 358 73T393 63L440 28V180H0'/><path fill='%23b7bee9' d='M0 180Q69 166 104 142Q132 126 164 133Q197 113 211 95Q222 81 238 100Q283 135 327 103L363 90Q396 79 440 61V180Z'/><path fill='%238794d3' d='M70 180Q144 142 195 148T295 137Q316 126 345 122Q370 104 400 100L440 85V180Z'/><path fill='%23525fa6' d='M160 180Q214 154 263 161T342 144Q366 133 384 132L440 111V180Z'/><g fill='%23434e90' transform='translate(382 53)'><path d='M0 -14L2 -1Q9 9 19 7Q16 11 10 12V20H-10V12Q-16 11 -19 7Q-9 9 -2 -1Z'/><path id='e' d='M-10 17Q-17 23 -24 21Q-21 25 -12 26V36H12V26Q21 25 24 21Q17 23 10 17Z'/><use href='%23e' transform='translate(0 16) scale(1.14 1)'/><use href='%23e' transform='translate(0 32) scale(1.32 1)'/><path d='M-15 65H15V78L28 83L-28 91L-15 81Z'/></g><path stroke='%2359649d' stroke-width='1.8' fill='none' stroke-linecap='round' d='M187 48q7 -1 11 4q2 -6 9 -8m10 -10q5 0 8 3q2 -5 7 -6m-5 27q4 -1 7 2q2 -4 6 -5'/></svg>") right bottom / auto 100% no-repeat;
-  mask-image: linear-gradient(to right, transparent 48%, black 80%);
+  content:""; position:absolute; right:0; bottom:0; z-index:-1; pointer-events:none;
+  width:min(100%,570px); height:100%;
+  background:url("./huangshan.webp") right 18% / cover no-repeat;
+  --mist:linear-gradient(100deg,transparent,#0005 22%,#000f 68%);
+  -webkit-mask-image:var(--mist);
+  mask-image:var(--mist);
 }
-.lessonhead .tag { color: var(--brand); letter-spacing: .02em; margin-bottom: 7px; font-size: 13px; }
-.lessonhead .spread { display: contents; }
-.lessonhead h1 { font-size: clamp(22px,3vw,28px); line-height: 1.4; }
-.lessonhead p { color: #555c79; margin: 6px 0 0; font-size: 16px; }
-.lessonhead a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand); font-weight: 600; font-size: 14px; margin-bottom: -12px; }
+.lessonhead .tag { color:var(--brand); letter-spacing:.02em; margin-bottom:7px; font-size:13px; }
+.lessonhead .spread { display:contents; }
+.lessonhead h1 { font-size:clamp(22px,3vw,28px); line-height:1.4; text-wrap:balance; }
+.lessonhead p { color:#495a78; margin:6px 0 0; font-size:16px; }
+.lessonhead a { display:inline-flex; align-items:center; min-height:44px; color:#3443a1; font-weight:650; font-size:14px; margin-bottom:-12px; }
 #videoCategory, #siteCategory { width:100%; min-width:0; min-height:44px; margin:12px 0 0; padding:10px 12px; background:var(--paper); color:var(--brand); font-weight:600; }
 #videoList .chip, #resources .chip { display:inline-block; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
-.box, .siteItem, .sounds article { border: 1px solid var(--edge); box-shadow: none; border-radius: 16px; }
-.box { margin-top: 16px; }
-h2 { letter-spacing: -.04em; }
-.chip { color: var(--brand); background: var(--tint); border-radius: 8px; padding: 3px 8px; vertical-align: middle; }
-button, select, input, textarea { border-color: var(--edge); border-radius: 11px; }
-button.main { background: var(--brand); }
-button.soft, button.on, #shelf button[aria-pressed=true] { background: var(--tint); color: var(--brand); border-color: transparent; }
-button.main:hover:not(:disabled) { background: #3835a7; }
-a, .sounds .pin { color: var(--brand); }
-.hint summary, .actions summary { color: #505970; font-size: 14px; }
-summary { list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content:''; display: inline-block; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 4px 3px 10px; }
-details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
-.actions { margin-block: 16px 6px; }
-.actions button.main::before { content: ''; display: inline-block; border: 6px solid transparent; border-left: 9px solid currentColor; margin-right: 4px; }
-#sounds details.box.hint { background: transparent; border: 0; margin: 4px 0; padding: 0 3px; }
-#soundSwitch { display:flex; gap:6px; margin-bottom:12px; }
-#soundSwitch button { flex:1; min-height:44px; color:var(--quiet); }
-#soundSwitch button[aria-pressed=true] { color:var(--brand); background:var(--tint); border-color:transparent; }
-#sounds #soundPractice { margin: 0; background: transparent; border: 0; padding: 0; }
+.box, .siteItem, .sounds article { border:1px solid #e6eaf3; box-shadow:var(--lift); border-radius:18px; }
+.box { margin-top:16px; }
+h2 { letter-spacing:-.04em; }
+.chip { color:var(--brand); background:var(--tint); border-radius:7px; padding:3px 8px; vertical-align:middle; font-variant-numeric:tabular-nums; }
+button, select, input, textarea { border-color:var(--edge); border-radius:12px; }
+button.main { background:var(--primary); }
+button.main:enabled { box-shadow:0 3px 8px #3949ab20; }
+button.soft, button.on, #shelf button[aria-pressed=true] { background:var(--tint); color:var(--brand); border-color:transparent; }
+button.main:hover:not(:disabled) { background:#363f9d; }
+a, .sounds .pin { color:var(--brand); }
+.hint summary, .actions summary { color:var(--quiet); font-size:14px; }
+summary { list-style:none; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:''; display:inline-block; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 4px 3px 10px; }
+details[open] > summary::after { transform:rotate(225deg); margin-bottom:0; }
+.actions { margin-block:16px 6px; }
+.actions button.main::before { content:''; display:inline-block; border:6px solid transparent; border-left:9px solid currentColor; margin-right:4px; }
+#sounds details.box.hint { background:transparent; border:0; box-shadow:none; margin:4px 0; padding:0 3px; }
+#soundSwitch, #shelf { padding:4px; border-radius:15px; background:#e9edf6; gap:4px; }
+#soundSwitch { display:flex; margin-bottom:12px; }
+#soundSwitch button, #shelf button { flex:1; min-height:44px; background:transparent; border:0; color:#53627b; }
+#soundSwitch button[aria-pressed=true], #shelf button[aria-pressed=true] {
+  background:white; box-shadow:0 2px 5px #24365c14; color:var(--brand);
+}
+#shelf [data-view=widgetLog]:not([aria-pressed=true]) { background:#f6f8ff; color:var(--brand); }
+#sceneNav button.on { border-color:#8999e0; }
+#sceneNav small { font-weight:500; }
+#sceneNav .on small { color:var(--brand); }
+#sounds #soundPractice { margin: 0; background: transparent; border: 0; padding: 0; box-shadow:none; }
 #sounds .actions { margin: 14px 0 18px; }
 .sounds { gap: 14px; }
 .sounds article { background: white; padding: 16px 18px; }
@@ -338,7 +346,8 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
 .sounds article p { color: var(--quiet); margin: 1px 0 12px; }
 .sounds article a { color: var(--quiet); }
 .sounds article button { min-height: 44px; padding-inline: 14px; border-radius: 24px; }
-.sounds article button::before { content: ''; display: inline-block; border: 5px solid transparent; border-left: 8px solid currentColor; margin-right: 2px; }
+.sounds article [data-play]::before { content: ''; display: inline-block; border: 5px solid transparent; border-left: 8px solid currentColor; margin-right: 2px; }
+.sounds article .spoken { padding-inline:0; border-radius:8px; }
 .sounds article small:empty, .actions + p:empty { display: none; }
 .line { padding-block: 20px; }
 .line .cn { margin: 4px 0; }
@@ -348,7 +357,6 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
   #pages button { font-size: 15px; }
   #pages button:hover { background: transparent; }
   .lessonhead { padding: 17px 16px; }
-  .lessonhead::before { background-size: auto 58%; mask-image: linear-gradient(to right,transparent 50%,black 85%); }
   .lessonhead h1 { font-size: 21px; }
   .lessonhead p { font-size: 15px; max-width: 72%; }
   .lessonhead .tag { font-size: 12px; }
@@ -363,10 +371,17 @@ details[open] > summary::after { transform: rotate(225deg); margin-bottom: 0; }
   .sounds article a { padding-inline: 1px; }
   .sounds article p { margin-block: 3px 10px; }
 }
+/* Keep contrast behind the title while leaving the Huangshan pines visible. */
+@media(max-width:560px) {
+  .lessonhead::before { --mist:radial-gradient(ellipse 88% 76% at 8% 35%,#0003 47%,#0004 65%,#000c 87%,#000e 100%); }
+  .lessonhead h1 { text-shadow:0 1px 5px white,0 0 10px white; }
+}
+@media(max-width:370px) {
+  .lessonhead::before { --mist:radial-gradient(ellipse 95% 68% at 10% 34%,#0002 40%,#0003 68%,#000b 91%,#000e 100%); }
+}
 @media(max-width:359px) {
   .sounds article > .row:first-child { display: flex; gap: 10px; }
   .lessonhead h1 { font-size: 19px; }
-  .lessonhead::before { background-size: auto 54%; }
   #pages button { font-size: 14px; }
 }
 
@@ -394,14 +409,14 @@ nav#pages {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(
 .listenNav button {font-size:25px;line-height:1;padding:0;width:44px;background:transparent;border:0;color:var(--brand);}
 .listenNav span {font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;}
 #listenDue {width:100%;margin-bottom:12px;}
-.listenPanel {border-radius:20px;background:white;border:1px solid var(--edge);padding:20px;text-align:center;}
+.listenPanel {border-radius:20px;background:linear-gradient(#f0f3ff,white 40%);border:1px solid var(--edge);padding:20px;text-align:center;box-shadow:var(--lift);}
 .listenTrack {display:flex;gap:6px;margin-bottom:10px;}
 .listenTrack i {flex:1;height:4px;border-radius:8px;background:var(--edge);}
 .listenTrack .filled {background:var(--brand);}
 .listenPanel h1 {font-size:23px;margin:16px 0 5px;}
 .listenTip,#listenMessage {color:var(--quiet);font-size:16px;}
 .listenLinks {color:var(--quiet);font-size:14px;}
-.listenPlay {display:grid;place-items:center;width:80px;height:80px;margin:26px auto 4px;background:var(--brand);color:white;border:0;border-radius:50%;box-shadow:0 0 0 8px var(--tint);}
+.listenPlay {display:grid;place-items:center;width:80px;height:80px;margin:26px auto 4px;background:var(--primary);color:white;border:0;border-radius:50%;box-shadow:0 0 0 8px var(--tint),0 8px 20px #3949ab22;}
 .listenPlay:hover:not(:disabled) {background:#3432aa;}
 .listenPlay.active {background:#14766d;}
 .listenLinks {gap:16px;min-height:44px;}
@@ -427,14 +442,44 @@ nav#pages {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(
 }
 
 /* One review entry, separate from the six learning tabs. */
-#reviewOpen {border:0;background:var(--tint);color:var(--brand);min-height:44px;font-size:14px;padding:8px 12px;margin-left:auto;white-space:nowrap;}
-#reviewCount {margin-left:5px;font-variant-numeric:tabular-nums;}
-body.practicing #reviewOpen,body.practicing #installApp {display:none;}
-@media(max-width:419px){
-  header #appVersion {display:none;}
-  header #reviewOpen {font-size:13px;padding-inline:8px;}
+#reviewOpen {
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap; min-height:44px;
+  margin-left:auto; background:#fff; color:var(--ink); border:1px solid var(--edge);
+  font-size:14px; padding:6px 11px; border-radius:22px;
 }
-@media(max-width:359px){header .logo {display:none;}header {gap:4px;}}
+#reviewCount {
+  min-width:22px; padding:0 5px; border-radius:12px; font-size:13px; line-height:22px;
+  font-variant-numeric:tabular-nums; color:var(--brand); background:var(--tint);
+}
+body.practicing #reviewOpen,body.practicing #installApp { display:none; }
+/* Keep the version with the name even when the install action is present. */
+@media(max-width:700px), (max-height:500px) {
+  header { gap:4px; }
+  header > .row { display:grid; grid-template-columns:auto auto; gap:1px 8px; }
+  header .logo { grid-row:1/3; }
+  header b { font-size:18px; }
+  header small { display:none; }
+  #appVersion { grid-column:2; }
+  header #installApp { padding-inline:4px; font-size:13px; }
+}
+@media(max-width:419px) {
+  header #reviewOpen { font-size:13px; padding-inline:8px; }
+  #installApp::before { content:none; }
+}
+@media(max-width:369px) {
+  header { gap:2px; }
+  header .logo { width:30px; height:30px; border-radius:9px; }
+  header .logo svg { width:24px; }
+  header > .row { column-gap:5px; }
+  header b { font-size:16px; }
+  header #installApp { padding-inline:1px; font-size:12px; }
+  header #reviewOpen { padding-inline:6px; gap:3px; }
+}
+@media(max-width:339px) {
+  header:has(#installApp:not([hidden])) .logo { display:none; }
+  header:has(#installApp:not([hidden])) > .row { grid-template-columns:auto; }
+  header:has(#installApp:not([hidden])) #appVersion { grid-column:1; }
+}
 body:has(#reviewDialog[open]) {overflow:hidden;}
 #reviewDialog {width:min(480px,calc(100% - 20px * var(--gutter-scale)));padding:0;max-height:92dvh;overscroll-behavior:contain;color:var(--ink);}
 #reviewDialog::backdrop {background:rgba(23,27,54,.38);}
@@ -551,10 +596,6 @@ body.practicing header {display:none;}
   #exit {padding-inline:7px;}
 }
 @media(max-width:389px) {
-  header .logo {display:none;}
-  header {gap:4px;}
-  #installApp::before {content:none;}
-  header #installApp {padding-inline:3px;font-size:12px;}
   #voiceDialog {padding:16px;}
   #voiceDialog label {font-size:14px;}
 }
