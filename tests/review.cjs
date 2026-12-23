@@ -225,12 +225,12 @@ console.log('OK: batches 5–11, Shorts, channel aliases, custom notes and remov
   ];
   const data=[{zh:'你好',topic:'중드 편'}];
   const originals=[['https://www.youtube.com/watch?v=abc','제목',sites[2],'drama']];
-  const {libraryRows:rows,pronunciationEntry,pronunciationSections}=vm.runInNewContext(
+  const {libraryRows:rows,videoEntry,videoCourses,courseSections}=vm.runInNewContext(
     html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
     html.slice(html.indexOf('const commonCategories='),html.indexOf('function categoryRows('))+
     html.slice(html.indexOf('function videoLesson('),html.indexOf('function videoCards('))+
     html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
-    lib.slice(0,lib.indexOf('const libraryViews='))+'\n({libraryRows,pronunciationEntry,pronunciationSections})',
+    lib.slice(0,lib.indexOf('const libraryViews='))+'\n({libraryRows,videoEntry,videoCourses,courseSections})',
     {URL,videos,sites,data,originals});
   assert.equal(rows().length,7);
   assert.equal(rows().filter(r=>r.kind==='culture').length,1);
@@ -264,11 +264,12 @@ console.log('OK: batches 5–11, Shorts, channel aliases, custom notes and remov
     ['Muy9uDA5x5c','pOpZbYr3R0c','q1PFyYTdzyU','z7b5Yvd3hqU']
   ];
   const ordered=lessons.flat().map(id=>({url:'https://youtu.be/'+id+'?si=test',category:'발음 편'}));
-  assert.deepEqual(ordered.map(v=>pronunciationEntry(v).number),ordered.map((_,i)=>String(i+1).padStart(2,'0')));
-  assert.deepEqual(ordered.map(v=>pronunciationEntry(v).step),lessons.flatMap((group,i)=>group.map(()=>i+1)));
-  assert.equal(pronunciationEntry(personal),undefined);
-  assert.equal(pronunciationEntry({...part1,category:'일상 편'}),undefined);
-  const sections=items=>pronunciationSections(items,v=>v,group=>group.map(v=>pronunciationEntry(v)?.number||'extra').join(','));
+  assert.deepEqual(ordered.map(v=>videoEntry(v).number),ordered.map((_,i)=>String(i+1).padStart(2,'0')));
+  assert.deepEqual(ordered.map(v=>videoEntry(v).step),lessons.flatMap((group,i)=>group.map(()=>i+1)));
+  assert.equal(videoEntry(personal),undefined);
+  assert.equal(videoEntry({...part1,category:'일상 편'}),undefined);
+  const sections=(items,category='발음 편')=>courseSections(videoCourses.get(category),items,v=>v,
+    group=>group.map(v=>videoEntry(v)?.number||'extra').join(','));
   const full=sections(ordered);
   assert.equal((full.match(/학습 포인트/g)||[]).length,5);
   assert.match(full,/20,21,22,23/);
@@ -279,6 +280,34 @@ console.log('OK: batches 5–11, Shorts, channel aliases, custom notes and remov
   assert.equal(filtered.split('extra').length,2);
   assert.equal(sections([]),'');
   console.log('OK: five pronunciation stages, 23 source numbers, filtered groups and unnumbered extras');
+
+  // A second numbered course must never shift or interleave pronunciation videos.
+  const syntaxIds=['vQNdc8SQVsg','wGvqE-kcW1I','qIeQ3sYsBhk','z3bLgcHSXe0','uf9C7msSGGY','32AXt6zCig4'];
+  const syntax=syntaxIds.map(id=>({url:'https://www.youtube.com/watch?v='+id,category:'어순 편'}));
+  originals.push([syntax[2].url,'给 · 跟 · 对',sites[2],'syntax']);
+  const extra={url:'https://example.org/syntax',category:'어순'};
+  videos.push(syntax[2],extra,syntax[0],syntax[4],syntax[5],syntax[1],syntax[3]);
+  const saved=videos.slice();
+  const display=rows('어순 편');
+  assert.deepEqual(Array.from(display,r=>r.item),[syntax[0],extra,...syntax.slice(1)]);
+  assert.deepEqual(Array.from(display,r=>videoEntry(r.item)?.number),['01',undefined,'02','03','04','05','06']);
+  assert.deepEqual(syntax.map(v=>videoEntry(v).step),[1,1,2,3,4,5]);
+  assert.equal(display.find(r=>r.tab==='syntax').item,syntax[2]);
+  assert.deepEqual(Array.from(rows().filter(r=>r.category==='어순 편'),r=>r.item),Array.from(display,r=>r.item));
+  assert.deepEqual(Array.from(rows('발음 편'),r=>r.item),[part2,personal]);
+  assert(rows().filter(r=>r.kind==='videos').every(r=>r.item===videos[r.i]));
+  assert.deepEqual(videos,saved);
+  const syntaxHTML=sections(Array.from(display,r=>r.item),'어순 편');
+  assert.equal((syntaxHTML.match(/학습 포인트/g)||[]).length,5);
+  assert.match(syntaxHTML,/01,02<\/section>/);
+  assert.match(syntaxHTML,/그 밖의 어순 자료/);
+  const onlyLast=sections([syntax[5]],'어순 편');
+  assert.match(onlyLast,/data-step="5"/);
+  assert.match(onlyLast,/06<\/section>/);
+  assert.equal((onlyLast.match(/학습 포인트/g)||[]).length,1);
+  assert.equal(videoEntry({...syntax[0],category:'발음 편'}),undefined);
+  assert.equal(videoEntry({...syntax[2],url:'https://youtu.be/qIeQ3sYsBhk?si=old'}).number,'03');
+  console.log('OK: word order stages, stable IDs, independent numbering and the 30-sentence lesson link');
 }
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);

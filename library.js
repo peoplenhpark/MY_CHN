@@ -13,7 +13,7 @@ function libraryRows(category=''){
     });
     group.sort((a,b)=>order.indexOf(a[2])-order.indexOf(b[2]));
   }
-  orderPronunciation(clips);
+  for(const course of videoCourses.values())orderCourseVideos(clips,course);
   pinFeaturedSites(channels);
   for(const [item,i,name] of clips){
     const lesson=videoLesson(item);
@@ -142,7 +142,7 @@ const libraryViews=(()=>{
     }
     const mine=kind==='home',title=mine?item.zh:item.name;
     const note=mine?[item.py,item.ko,item.cue].filter(Boolean).join(' · '):item.note;
-    const entry=kind==='videos'&&pronunciationEntry(item);
+    const entry=kind==='videos'&&videoEntry(item);
     const label=kind==='sites'?'사이트':mine?'내 문장':'영상';
     const topic=related||(entry&&byStage)?'':'<span class="resourceTopic">'+esc(category)+'</span>';
     const badge=entry&&byStage?'<span class="pronNo" data-type="videos">'+entry.number+'</span>':
@@ -157,9 +157,9 @@ const libraryViews=(()=>{
       heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+'</div>'+
       (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+'</li>';
   }
-  function resourceList(items,related,byStage){
-    const renderList=group=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,byStage)).join('')+'</ol>':'';
-    return byStage?pronunciationSections(items,r=>r.kind==='videos'?r.item:null,renderList):renderList(items);
+  function resourceList(items,related,course){
+    const renderList=group=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,!!course)).join('')+'</ol>':'';
+    return course?courseSections(course,items,r=>r.kind==='videos'?r.item:null,renderList):renderList(items);
   }
   function courseTerm(){
     const q=simple(query.value);
@@ -182,7 +182,7 @@ const libraryViews=(()=>{
     txt('allCount',filtered?matched.length+' / '+rows.length:rows.length+'건');
     $('allEmpty').hidden=!!matched.length;
     $('clearLibrary').disabled=!(kind.value||category.value||status.value||query.value);
-    $('allRows').innerHTML=resourceList(matched,false,category.value==='발음 편');
+    $('allRows').innerHTML=resourceList(matched,false,videoCourses.get(category.value));
   }
   function choicesFor(select,title,options){
     const before=select.value;
@@ -209,9 +209,9 @@ const libraryViews=(()=>{
     $('related').hidden=!matches.length;
     $('related').classList.toggle('listenWidth',tab==='listening');
     txt('relatedCount',matches.length+'건');
-    const sounds=tab==='sounds';
-    $('pronunciationJump').hidden=!sounds||!matches.some(r=>r.kind==='videos'&&pronunciationEntry(r.item));
-    $('relatedRows').innerHTML=resourceList(matches,true,sounds);
+    const course=videoCourses.get(subject);
+    if(course)$(tab).querySelector('.videoJump').hidden=!matches.some(r=>r.kind==='videos'&&videoEntry(r.item));
+    $('relatedRows').innerHTML=resourceList(matches,true,course);
   }
   $('relatedOpen').onclick=()=>{
     const subject=subjects[current];
