@@ -454,6 +454,8 @@ nav#pages {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1
 .speakFoot button{white-space:nowrap;padding-inline:2px;color:var(--brand)}
 #speaking,#listening {max-width:560px;margin:0 auto;}
 #listening button,#listening select {min-height:44px;}
+.listenCourseNav {padding-inline:3px;margin-bottom:6px;}
+#reviewDialog .listenCourseNav,.listenCourseNav:has(.videoJump[hidden]) {display:none;}
 .listenNav,.listenLinks,.listenActions,.listenChunks {display:flex;align-items:center;justify-content:center;gap:8px;}
 .listenNav {gap:3px;margin-bottom:12px;}
 .listenNav select {margin:0 auto 0 0;max-width:52%;font-size:16px;min-width:0;}

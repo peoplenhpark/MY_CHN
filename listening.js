@@ -287,7 +287,7 @@ const listening = (() => {
       return;
     }
     leave();
-    root.innerHTML=markup;
+    $('listenPractice').innerHTML=markup;
     if(original&&embed){
       root.classList.add('hasVideo');
       videoRow=row;
