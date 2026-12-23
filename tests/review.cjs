@@ -286,7 +286,7 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   ];
   const ordered=lessons.flat().map(id=>({url:'https://youtu.be/'+id+'?si=test',category:'발음 편'}));
   assert.deepEqual(ordered.map(v=>videoEntry(v).number),ordered.map((_,i)=>String(i+1).padStart(2,'0')));
-  assert.deepEqual(ordered.map(v=>videoEntry(v).step),lessons.flatMap((group,i)=>group.map(()=>i+1)));
+  assert.deepEqual(ordered.flatMap(v=>videoEntry(v).steps),lessons.flatMap((group,i)=>group.map(()=>i+1)));
   assert.equal(videoEntry(personal),undefined);
   assert.equal(videoEntry({...part1,category:'일상 편'}),undefined);
   const sections=(items,category='발음 편')=>courseSections(videoCourses.get(category),items,v=>v,
@@ -312,7 +312,7 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   const display=rows('어순 편');
   assert.deepEqual(Array.from(display,r=>r.item),[syntax[0],extra,...syntax.slice(1)]);
   assert.deepEqual(Array.from(display,r=>videoEntry(r.item)?.number),['01',undefined,'02','03','04','05','06']);
-  assert.deepEqual(syntax.map(v=>videoEntry(v).step),[1,1,2,3,4,5]);
+  assert.deepEqual(syntax.flatMap(v=>videoEntry(v).steps),[1,1,2,3,4,5]);
   assert.equal(display.find(r=>r.tab==='syntax').item,syntax[2]);
   assert.deepEqual(Array.from(rows().filter(r=>r.category==='어순 편'),r=>r.item),Array.from(display,r=>r.item));
   assert.deepEqual(Array.from(rows('발음 편'),r=>r.item),[part2,personal]);
@@ -336,7 +336,7 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   const listening=Array.from(rows('듣기').filter(r=>r.kind==='videos'&&videoEntry(r.item)),r=>r.item);
   assert.deepEqual(listening.map(clipId),listeningIds);
   assert.deepEqual(listening.map(v=>videoEntry(v).number),['01','02','03','04','05','06','07','08','09']);
-  assert.deepEqual(listening.map(v=>videoEntry(v).step),[1,1,1,2,3,3,4,4,5]);
+  assert.deepEqual(listening.flatMap(v=>videoEntry(v).steps),[1,1,1,2,3,3,4,4,5]);
   assert.equal((sections(listening,'듣기').match(/학습 포인트/g)||[]).length,5);
   assert.match(sections(listening.slice(1,3),'듣기'),/02,03<\/section>/);
   assert.deepEqual(Array.from(rows('듣기').filter(r=>r.kind==='sites'),r=>r.item),[sites[1],sites[0],batch12Sites[0]]);
@@ -352,7 +352,7 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   const dailyRows=rows('일상 편');
   assert.deepEqual(Array.from(dailyRows,r=>r.item),daily);
   assert.deepEqual(daily.map(v=>videoEntry(v).number),['01','02','03','04','05','06','07','08']);
-  assert.deepEqual(daily.map(v=>videoEntry(v).step),[1,1,2,3,3,4,4,5]);
+  assert.deepEqual(daily.flatMap(v=>videoEntry(v).steps),[1,1,2,3,3,4,4,5]);
   assert.deepEqual(Array.from(dailyRows.filter(r=>r.tab==='daily'),r=>r.item),[daily[3]]);
   assert.equal((sections(daily,'일상 편').match(/학습 포인트/g)||[]).length,5);
   assert.match(sections(daily.slice(3,5),'일상 편'),/data-step="3".*04,05<\/section>/);
@@ -360,6 +360,44 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   assert.deepEqual(videos,stored);
   assert.equal(videoEntry({...daily[0],category:'발음 편'}),undefined);
   console.log('OK: daily stages, filtered numbers, source order and the 25-sentence lesson link');
+
+  const dramaIds=['GtnAyYCk80k','vp6LmZm4bdc','zG1RFYs4om0'];
+  const drama=dramaIds.map(id=>({url:'https://youtu.be/'+id+'?t=12&si=old',category:'중드 편'}));
+  originals.push(['https://www.youtube.com/shorts/GtnAyYCk80k','하루 세 문장',sites[2],'drama']);
+  videos.push(drama[2],drama[0],drama[1]);
+  const beforeDrama=structuredClone(videos);
+  const course=videoCourses.get('중드 편');
+  assert.equal(course.index.size,3);
+  const savedDrama=rows('중드 편').filter(r=>r.kind==='videos');
+  assert.deepEqual(Array.from(savedDrama,r=>r.item),drama);
+  assert.deepEqual(drama.map(v=>Array.from(videoEntry(v).steps)),[[1],[2,3],[4,5]]);
+  assert.equal(savedDrama.find(r=>r.tab==='drama').item,drama[0]);
+  const clips=[];
+  const staged=courseSections(course,savedDrama,r=>r.item,(group,segment)=>{
+    const {item,i}=group[0];
+    assert.equal(group.length,1);
+    assert.equal(item,videos[i]);
+    assert.equal(videoKey(segment.url),videoKey(item.url));
+    clips.push([videoEntry(item).number,new URL(segment.url).searchParams.get('t'),segment.detail.replace(/<[^>]*>/g,'')]);
+    return segment.detail;
+  });
+  assert.match(staged,/영상 3편 · 학습 구간 5개/);
+  assert.equal((staged.match(/학습 포인트/g)||[]).length,5);
+  assert.deepEqual(clips,[
+    ['01',null,'학습 구간 00:00~00:20'],
+    ['02',null,'학습 구간 전반 · 00:00~02:39'],
+    ['02','159s','학습 구간 후반 · 02:39~04:53'],
+    ['03',null,'학습 구간 전반 · 00:00~21:05'],
+    ['03','1265s','학습 구간 후반 · 21:05~35:39']
+  ]);
+  const filteredDrama=sections([drama[2]],'중드 편');
+  assert.deepEqual(Array.from(filteredDrama.matchAll(/data-step="(\d)"/g),m=>m[1]),['4','5']);
+  assert.equal((filteredDrama.match(/03<\/section>/g)||[]).length,2);
+  assert.deepEqual(structuredClone(videos),beforeDrama);
+  drama[1].category='개인';
+  assert.deepEqual(Array.from(rows('중드 편').filter(r=>r.kind==='videos'),r=>r.item),[drama[0],drama[2]]);
+  assert.equal(videoEntry(drama[2]).number,'03');
+  console.log('OK: three drama videos, five time ranges, stable edit indices and filtered segments');
 }
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);

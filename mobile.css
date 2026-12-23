@@ -700,6 +700,10 @@ body.practicing #related {display:none;}
 .pronStage .resourceMeta {grid-row:1/3;align-self:start;padding-top:1px;}
 .pronStage .resourceTitle {margin:0;}
 .pronStage .resourceNote {grid-column:2;}
+.segmentSummary {margin:6px 0 0;color:var(--quiet);font-weight:600;font-size:14px;}
+.videoRange {display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin:5px 0 2px;font-size:14px;line-height:1.55;font-weight:650;color:var(--brand);font-variant-numeric:tabular-nums;}
+.videoRange span {white-space:nowrap;}
+.videoRange span:first-child {background:var(--tint);border-radius:6px;padding:1px 6px;font-size:13px;}
 #videoList .siteItem p:has(.pronNo) {display:flex;gap:10px;align-items:baseline;}
 .pronStage .resourceTitle,#videoList .siteItem p:has(.pronNo) a {text-wrap:pretty;}
 #videoList .pronStage .siteItem {margin-top:10px;}

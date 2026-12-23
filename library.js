@@ -130,10 +130,10 @@ const libraryViews=(()=>{
   search.oninput=bundle.onchange=showCourse;
   $('courseClear').onclick=()=>{search.value=bundle.value='';showCourse()};
 
-  function anchor(url,label,cls){
-    return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'&nbsp;<span aria-hidden="true">↗</span></a>';
+  function anchor(url,label,cls,segment){
+    return '<a class="'+cls+'" href="'+esc(segment?.url||url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'&nbsp;<span aria-hidden="true">↗</span>'+(segment?.detail||'')+'</a>';
   }
-  function renderRow(row,related,byStage){
+  function renderRow(row,related,byStage,segment){
     const {item,i,kind,category,tab,sound,extra}=row;
     if(kind==='speaking'){
       return '<li class="resourceRow"><div class="resourceInfo"><span class="resourceType">말하기</span>'+
@@ -151,14 +151,14 @@ const libraryViews=(()=>{
       subjects[tab].replace(' 편','')+(sound?' '+sound:'')+' 연습 ›</button>':'';
     const manage=related?'':'<button class="resourceEdit" data-kind="'+kind+'" data-row="'+i+'" aria-label="'+esc(title)+' 관리">관리</button>';
     const other=extra&&!related?anchor(extra,tab?'원본 듣기':'추천 영상','resourceExtra'):'';
-    const heading=mine?'<strong lang="zh-CN" class="resourceTitle">'+esc(title)+'</strong>':anchor(item.url,title,'resourceTitle');
+    const heading=mine?'<strong lang="zh-CN" class="resourceTitle">'+esc(title)+'</strong>':anchor(item.url,title,'resourceTitle',segment);
     return '<li class="resourceRow">'+
       '<div class="resourceInfo"><div class="resourceMeta">'+badge+topic+'</div>'+
       heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+'</div>'+
       (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+'</li>';
   }
   function resourceList(items,related,course){
-    const renderList=group=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,!!course)).join('')+'</ol>':'';
+    const renderList=(group,segment)=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,!!course,segment)).join('')+'</ol>':'';
     return course?courseSections(course,items,r=>r.kind==='videos'?r.item:null,renderList):renderList(items);
   }
   function courseTerm(){
