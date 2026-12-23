@@ -13,6 +13,7 @@ function libraryRows(category=''){
     });
     group.sort((a,b)=>order.indexOf(a[2])-order.indexOf(b[2]));
   }
+  orderPronunciation(clips);
   pinFeaturedSites(channels);
   for(const [item,i,name] of clips){
     const lesson=videoLesson(item);

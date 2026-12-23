@@ -634,7 +634,10 @@ function channelKey(url){
       'UCKlkq5f_g8lufQfXnFYcG3Q':'@realchinese2534',
       'UCwk1mPtTL0VpxHh1uXrYOLw':'@langdyssja',
       'UC8T0Jmj27LQMdpSeAuTcnSg':'@chaitea_chinese',
-      'UCDP-hyB52kR_arwiD6y475g':'@yunchinesestories'
+      'UCDP-hyB52kR_arwiD6y475g':'@yunchinesestories',
+      'UC_x80P9ENXiFDnkNRMmufKw':'@hongmeizhixing',
+      'UCpCptm9uaD4s93YMAk5jiiw':'@mimi_chinese',
+      'UCq1rXvnh1fPw6YCNbb4GcrQ':'@hongmei.studio'
     };
     return Object.prototype.hasOwnProperty.call(handles,id)?handles[id]:'channel:'+id;
   }
@@ -702,12 +705,26 @@ const shelfDefaults=[
   {batch:10,url:'https://www.youtube.com/watch?v=BKvvynV7aLo',name:'쉬운 원어민 중국어 듣기 1시간',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
   {batch:10,url:'https://www.youtube.com/watch?v=1TjOd82LNF8',name:'중국 일상 브이로그로 듣기 3회 반복',category:'듣기',note:'쓰이는 중국어만 알고싶다'},
   {batch:10,url:'https://www.youtube.com/watch?v=lhfMDNycmsk',name:'원어민이 자주 쓰는 중국어 부사 50개',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
-  {batch:10,url:'https://www.youtube.com/watch?v=IZBXug4J9eo',name:'5개월 만에 중국어를 배운 방법 · HSK 3~4급',category:'공부 방법론',note:'Yun Chinese Stories'}
+  {batch:10,url:'https://www.youtube.com/watch?v=IZBXug4J9eo',name:'5개월 만에 중국어를 배운 방법 · HSK 3~4급',category:'공부 방법론',note:'Yun Chinese Stories'},
+  {batch:11,url:'https://www.youtube.com/watch?v=t28V2A7o3w0',name:'중국어 성조 집중 훈련 · 2탄',category:'발음 편',note:'홍미지행 중국어 발음랩'},
+  {batch:11,url:'https://www.youtube.com/watch?v=63BnHOuyf9Y',name:'헷갈리는 성조 구별하기',category:'발음 편',note:'홍미지행 중국어 발음랩 · 3:10 3성과 2성 · 4:39 4성과 1성'},
+  {batch:11,url:'https://www.youtube.com/shorts/-yE1hsHicck',name:'2성 올리기 · ‘응? 그래?’의 억양으로 연습하기',category:'발음 편',note:'홍매쌤TV 원어민중국어 · 성조 쇼츠 2분 51초'},
+  {batch:11,url:'https://www.youtube.com/shorts/CBSIGD81hQk',name:'3성의 기본 음높이와 실제 회화에서의 발음',category:'발음 편',note:'미미 중국어 · 성조 쇼츠 37초'},
+  {batch:11,url:'https://www.youtube.com/shorts/at6QzYcf_JA',name:'3성 발음 교정 · 水杯',category:'발음 편',note:'홍미지행 중국어 발음랩 · 성조 쇼츠 54초'},
+  {batch:11,url:'https://www.youtube.com/shorts/Y68vdLIwehc',name:'한국인이 자주 틀리는 3성 조합',category:'발음 편',note:'홍미지행 중국어 발음랩 · 성조 쇼츠 46초'},
+  {batch:11,url:'https://www.youtube.com/watch?v=JTCOPG15vq4',name:'3성 변조 · 2성과 어떻게 다를까?',category:'발음 편',note:'홍미지행 중국어 발음랩 · 성조 교정'},
+  {batch:11,url:'https://www.youtube.com/watch?v=C7ltEALDKQE',name:'3성이 이어질 때 자연스럽게 발음하기',category:'발음 편',note:'홍미지행 중국어 발음랩 · 연속 성조 훈련'},
+  {batch:11,url:'https://www.youtube.com/shorts/O4hyP6AwpUw',name:'연속 3성 따라 말하기',category:'발음 편',note:'홍미지행 중국어 발음랩 · 성조 쇼츠 20초'},
+  {batch:11,url:'https://www.youtube.com/watch?v=Muy9uDA5x5c',name:'초급 낭독으로 발음 교정하기',category:'발음 편',note:'홍미지행 중국어 발음랩'},
+  {batch:11,url:'https://www.youtube.com/watch?v=pOpZbYr3R0c',name:'숫자로 성조를 익히고 에세이 따라 읽기',category:'발음 편',note:'홍미지행 중국어 발음랩 · 2:40 천천히 · 3:57 보통 속도'},
+  {batch:11,url:'https://www.youtube.com/watch?v=q1PFyYTdzyU',name:'루쉰 명언으로 발음 다듬기',category:'발음 편',note:'홍미지행 중국어 발음랩'},
+  {batch:11,url:'https://www.youtube.com/watch?v=tFziROEnm7Y',name:'‘요즘 어때요?’ 원어민 표현 5가지',category:'일상 편',note:'홍미지행 중국어 발음랩 · 회화 발음 교정 1편'}
 ];
 const shelfSites=[
   {batch:7,name:'一席YiXi',url:'https://www.youtube.com/@yixi2028/videos',category:'듣기',note:'다양한 주제의 중국어 강연 듣기'},
   {batch:8,name:'차이티중국어',url:'https://www.youtube.com/@chaitea_chinese/videos',category:'공부 방법론',note:'중국어 학습 순서와 단계별 추천 도서'},
-  {batch:10,name:'Yun Chinese Stories',url:'https://www.youtube.com/@YunChineseStories/videos',category:'듣기',note:'중국어 이야기와 학습 경험을 담은 팟캐스트'}
+  {batch:10,name:'Yun Chinese Stories',url:'https://www.youtube.com/@YunChineseStories/videos',category:'듣기',note:'중국어 이야기와 학습 경험을 담은 팟캐스트'},
+  {batch:11,name:'홍매쌤TV 원어민중국어',url:'https://www.youtube.com/@hongmei.studio',category:'발음 편',note:'원어민의 성조와 발음 교정 · 2성 연습'}
 ];
 const recommendationBatch=Math.max(...[...shelfDefaults,...shelfSites].map(item=>item.batch));
 function pendingDefaults(defaults,batch){
@@ -750,11 +767,35 @@ function categoryOrder(){
   const extra=[...names].filter(name=>!commonCategories.includes(name)).sort((a,b)=>a.localeCompare(b,'ko'));
   return commonCategories.concat(extra);
 }
+const pronunciationRank=new Map([
+  // 성조 1·2탄, 성조 비교, 2성·3성과 연속 발음
+  'LUGoqHr9d_A','t28V2A7o3w0','63BnHOuyf9Y','-yE1hsHicck','CBSIGD81hQk',
+  'at6QzYcf_JA','Y68vdLIwehc','JTCOPG15vq4','C7ltEALDKQE','O4hyP6AwpUw',
+  // 성모·모음과 단어 교정
+  's0d6MN9FTk4','w1XPW1dKas0','cczBW_qhSuE','q0vNa7IAPbY','OI1lA9kJ--Y',
+  'CSVslFfPNJk','2VdpHmBw780','2UJa5GDRqa8','PCfWhIfU32Q',
+  // 낭독과 문장 발음
+  'Muy9uDA5x5c','pOpZbYr3R0c','q1PFyYTdzyU','z7b5Yvd3hqU'
+].map((id,i)=>['yt:'+id,i]));
+function orderPronunciation(rows){
+  // Reorder only the matching display rows. Personal slots and saved indices stay intact.
+  const slots=[],ranked=[];
+  rows.forEach((row,i)=>{
+    if(categoryName(row[0].category)!=='발음 편')return;
+    const rank=pronunciationRank.get(videoKey(row[0].url));
+    if(rank===undefined)return;
+    slots.push(i);
+    ranked.push({rank,row});
+  });
+  ranked.sort((a,b)=>a.rank-b.rank);
+  slots.forEach((slot,i)=>{rows[slot]=ranked[i].row});
+}
 function categoryRows(picker,items,countId,selected){
   const order=categoryOrder();
   const groups=new Map(order.map(name=>[name,[]]));
   // Keep original indices so editing a sorted card targets the saved item.
   items.forEach((item,i)=>groups.get(categoryName(item.category)).push([item,i]));
+  if(picker===videoCategory)orderPronunciation(groups.get('발음 편'));
   // Culture videos share the video collection and use their own shelf.
   const culture=groups.get('문화')||[];
   if(picker===videoCategory||!culture.length)groups.delete('문화');
