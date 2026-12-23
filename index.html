@@ -29,15 +29,18 @@
 <div id="listening" hidden></div>
 <div id="speaking" hidden></div>
 <div id="sounds" hidden>
-<div id="soundSwitch" role="group" aria-label="발음 선택">
-  <button data-initial="r" aria-pressed="true">성모 r</button>
-  <button data-initial="l" aria-pressed="false">성모 l</button>
+<div class="soundTools">
+  <div id="soundSwitch" role="group" aria-label="발음 선택">
+    <button data-initial="r" aria-pressed="true">성모 r</button>
+    <button data-initial="l" aria-pressed="false">성모 l</button>
+  </div>
+  <button id="pronunciationJump" class="bare" aria-controls="related" hidden>영상 5단계 ↓</button>
 </div>
 <div data-lesson="성모 r" id="soundR">
-<section class="lessonhead"><div class="tag">발음 편　/　01　권설음</div><div class="spread"><h1>성모 r, ‘으’ 없이 시작하기</h1></div><p>진짜중국어 · 1분 36초</p><a href="https://www.youtube.com/shorts/s0d6MN9FTk4" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><details class="box hint"><summary>발음 잡는 순서</summary><div class="steps"><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=34s" target="_blank" rel="noopener noreferrer">00:34 ↗</a><b>혀 위치 잡기</b><p>혀를 억지로 말지 말고 살짝 뒤로 당겨 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=46s" target="_blank" rel="noopener noreferrer">00:46 ↗</a><b>‘으’ 붙여 보기</b><p>짧게 ‘으’ 소리를 내며 혀의 위치를 느낀 뒤 rè로 이어 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=73s" target="_blank" rel="noopener noreferrer">01:13 ↗</a><b>준비 소리 빼기</b><p>같은 혀 위치에서 소리 없이 준비하고 r로 바로 시작하세요.</p></div></div></details></div>
+<section class="lessonhead"><div class="tag"><span class="soundRef"></span>권설음</div><div class="spread"><h1>성모 r, ‘으’ 없이 시작하기</h1></div><p>진짜중국어 · 1분 36초</p><a href="https://www.youtube.com/shorts/s0d6MN9FTk4" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a></section><details class="box hint"><summary>발음 잡는 순서</summary><div class="steps"><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=34s" target="_blank" rel="noopener noreferrer">00:34 ↗</a><b>혀 위치 잡기</b><p>혀를 억지로 말지 말고 살짝 뒤로 당겨 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=46s" target="_blank" rel="noopener noreferrer">00:46 ↗</a><b>‘으’ 붙여 보기</b><p>짧게 ‘으’ 소리를 내며 혀의 위치를 느낀 뒤 rè로 이어 보세요.</p></div><div><a href="https://www.youtube.com/watch?v=s0d6MN9FTk4&amp;t=73s" target="_blank" rel="noopener noreferrer">01:13 ↗</a><b>준비 소리 빼기</b><p>같은 혀 위치에서 소리 없이 준비하고 r로 바로 시작하세요.</p></div></div></details></div>
 <div data-lesson="성모 l" id="soundL" hidden>
   <section class="lessonhead">
-    <div class="tag">발음 편　/　02　두 번째 음절</div>
+    <div class="tag"><span class="soundRef"></span>두 번째 음절</div>
     <h1>성모 l, 혀끝으로 이어 말하기</h1>
     <p>진짜중국어 · 漂亮과 交流</p>
     <a href="https://www.youtube.com/shorts/w1XPW1dKas0" target="_blank" rel="noopener noreferrer">원본 듣기 ↗</a>
@@ -123,7 +126,7 @@
     <select id="allCategory" aria-label="전체 목록 분류"></select>
     <select id="allLink" aria-label="학습 탭 연결 여부"></select>
   </div>
-  <ol class="resourceList" id="allRows"></ol>
+  <div id="allRows"></div>
   <p class="empty" id="allEmpty" hidden>조건에 맞는 자료가 없어요. 검색어나 필터를 바꿔 보세요.</p>
 </section>
 <section id="videos" class="box" hidden>
@@ -144,10 +147,10 @@
 <section id="backup" class="box" hidden><h2>자료와 기록 백업</h2><p>문장·자료·학습 기록과 위젯 기록·즐겨찾기를 저장하고 불러올 때 기존 자료와 합칩니다. 기기 음성 설정과 영상 구간 조정값은 이 기기에만 남습니다.</p><div class="row spaced"><button class="bare" id="export">백업 저장</button><button class="bare" id="load">백업 불러오기</button><input id="file" type="file" hidden accept=".json,application/json"></div></section></div>
 <section id="related" class="box" hidden aria-labelledby="relatedHeading">
   <div class="spread">
-    <h2 id="relatedHeading">관련 자료 <span class="chip" id="relatedCount"></span></h2>
+    <h2 id="relatedHeading" tabindex="-1">관련 자료 <span class="chip" id="relatedCount"></span></h2>
     <button class="bare" id="relatedOpen">자료함에서 보기 ›</button>
   </div>
-  <ol class="resourceList" id="relatedRows"></ol>
+  <div id="relatedRows"></div>
 </section>
 <div id="dueBox" hidden><button class="soft" id="dueAll"></button><button id="dueFocus"></button></div>
 <section class="box" id="practice" hidden><div class="spread"><b id="position"></b><button id="exit" class="bare">연습 종료 ×</button></div><div class="meter"><div id="bar"></div></div><div id="panel"></div></section><footer><div><button class="bare" id="copyApp" style="min-height:44px">앱 링크 복사</button><span role="status" id="linkState"></span></div><input aria-label="앱 주소" id="appURL" value="https://peoplenhpark.github.io/MY_CHN/" readonly hidden style="width:100%;max-width:400px">문장과 연습 기록은 이 브라우저에 저장됩니다. 기기를 바꾸기 전에 백업하세요.</footer></main>
@@ -767,25 +770,62 @@ function categoryOrder(){
   const extra=[...names].filter(name=>!commonCategories.includes(name)).sort((a,b)=>a.localeCompare(b,'ko'));
   return commonCategories.concat(extra);
 }
-const pronunciationRank=new Map([
-  // 성조 1·2탄, 성조 비교, 2성·3성과 연속 발음
-  'LUGoqHr9d_A','t28V2A7o3w0','63BnHOuyf9Y','-yE1hsHicck','CBSIGD81hQk',
-  'at6QzYcf_JA','Y68vdLIwehc','JTCOPG15vq4','C7ltEALDKQE','O4hyP6AwpUw',
-  // 성모·모음과 단어 교정
-  's0d6MN9FTk4','w1XPW1dKas0','cczBW_qhSuE','q0vNa7IAPbY','OI1lA9kJ--Y',
-  'CSVslFfPNJk','2VdpHmBw780','2UJa5GDRqa8','PCfWhIfU32Q',
-  // 낭독과 문장 발음
-  'Muy9uDA5x5c','pOpZbYr3R0c','q1PFyYTdzyU','z7b5Yvd3hqU'
-].map((id,i)=>['yt:'+id,i]));
+// Derive the display order and numbers from one course, independent of saved rows.
+const pronunciationStages=[
+  {title:'성조의 기본 원리와 교정',
+   point:'1~4성의 높낮이를 비교하고, 2성과 3성, 1성과 4성을 구별해 보세요.',
+   ids:['LUGoqHr9d_A','t28V2A7o3w0','63BnHOuyf9Y']},
+  {title:'2성·3성 집중 교정과 연속 발음',
+   point:'2성과 3성을 따로 연습하세요. 3성이 다른 성조와 만나거나 연속될 때 소리가 어떻게 바뀌는지 듣고 따라 하세요.',
+   ids:['-yE1hsHicck','CBSIGD81hQk','at6QzYcf_JA','Y68vdLIwehc','JTCOPG15vq4','C7ltEALDKQE','O4hyP6AwpUw']},
+  {title:'성모와 운모의 정확한 발음',
+   point:'성모 r과 l의 혀 위치를 비교하고, 단모음·이중모음의 입 모양과 후비음의 울림을 확인하세요.',
+   ids:['s0d6MN9FTk4','w1XPW1dKas0','cczBW_qhSuE','q0vNa7IAPbY','OI1lA9kJ--Y']},
+  {title:'단어 단위 발음 교정',
+   point:'먼저 단어를 읽고 원어민 발음과 비교하세요. 자주 틀리는 성모·운모·성조를 짚어 다시 말해 보세요.',
+   ids:['CSVslFfPNJk','2VdpHmBw780','2UJa5GDRqa8','PCfWhIfU32Q']},
+  {title:'문장과 낭독 실전 훈련',
+   point:'짧은 문장부터 산문까지 천천히 따라 읽고, 원래 속도로 읽으며 강약과 리듬을 맞춰 보세요.',
+   ids:['Muy9uDA5x5c','pOpZbYr3R0c','q1PFyYTdzyU','z7b5Yvd3hqU']}
+];
+const pronunciationIndex=new Map();
+pronunciationStages.forEach((stage,i)=>{
+  for(const id of stage.ids){
+    const number=String(pronunciationIndex.size+1).padStart(2,'0');
+    pronunciationIndex.set('yt:'+id,{step:i+1,number});
+  }
+});
+function pronunciationEntry(video){
+  if(video&&categoryName(video.category)==='발음 편')return pronunciationIndex.get(videoKey(video.url));
+}
+function pronunciationSections(rows,getVideo,renderList){
+  const groups=pronunciationStages.map(()=>[]),other=[];
+  for(const row of rows){
+    const entry=pronunciationEntry(getVideo(row));
+    (entry?groups[entry.step-1]:other).push(row);
+  }
+  if(other.length===rows.length)return renderList(rows);
+  let html='';
+  pronunciationStages.forEach(({title,point},i)=>{
+    if(!groups[i].length)return;
+    html+='<section class="pronStage" data-step="'+(i+1)+'">'+
+      '<div class="pronIntro"><h3><span>'+(i+1)+'단계</span>'+title+'</h3>'+
+      '<p><b>학습 포인트</b> '+point+'</p></div>'+renderList(groups[i])+'</section>';
+  });
+  if(other.length){
+    const label=other.every(r=>r.kind==='sites')?'추천 사이트':'그 밖의 발음 자료';
+    html+='<h3 class="pronMore">'+label+'</h3>'+renderList(other);
+  }
+  return html;
+}
 function orderPronunciation(rows){
   // Reorder only the matching display rows. Personal slots and saved indices stay intact.
   const slots=[],ranked=[];
   rows.forEach((row,i)=>{
-    if(categoryName(row[0].category)!=='발음 편')return;
-    const rank=pronunciationRank.get(videoKey(row[0].url));
-    if(rank===undefined)return;
+    const entry=pronunciationEntry(row[0]);
+    if(!entry)return;
     slots.push(i);
-    ranked.push({rank,row});
+    ranked.push({rank:Number(entry.number),row});
   });
   ranked.sort((a,b)=>a.rank-b.rank);
   slots.forEach((slot,i)=>{rows[slot]=ranked[i].row});
@@ -813,7 +853,9 @@ function categoryRows(picker,items,countId,selected){
 }
 function renderVideos(selected=videoCategory.value){
   const {active,rows,culture}=categoryRows(videoCategory,videos,'videoCount',selected);
-  $('videoList').innerHTML=videoCards(rows,active);
+  $('videoList').innerHTML=active==='발음 편'&&rows.length
+    ?pronunciationSections(rows,([v])=>v,group=>videoCards(group,true))
+    :videoCards(rows,active);
   txt('cultureCount',culture.length);
   $('cultureList').innerHTML=videoCards(culture,true);
 }
@@ -824,7 +866,9 @@ function videoLesson(v){
 function videoCards(rows,hideCategory){
   return rows.map(([v,i])=>{
     const lesson=videoLesson(v);
-    return '<article class="siteItem">'+(hideCategory?'':'<span class="chip">'+esc(categoryName(v.category))+'</span>')+'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'"><strong>'+esc(v.name)+' ↗</strong></a></p><small>'+esc(v.note)+'</small><div class="row">'+
+    const entry=pronunciationEntry(v);
+    const number=entry?'<span class="pronNo">'+entry.number+'</span>':'';
+    return '<article class="siteItem">'+(hideCategory?'':'<span class="chip">'+esc(categoryName(v.category))+'</span>')+'<p>'+number+'<a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'"><strong>'+esc(v.name)+'&nbsp;↗</strong></a></p><small>'+esc(v.note)+'</small><div class="row">'+
       (lesson?'<button class="soft" data-lesson-tab="'+lesson[3]+'" data-sound="'+(lesson[4]||'')+'">연습 보기</button>':'')+
       '<div class="grow"></div><button data-video="'+i+'">관리</button></div></article>';
   }).join('')||'<p class="guide">연습할 영상 링크를 추가하세요.</p>';
@@ -990,6 +1034,16 @@ choices('rr',[1,2,3,5,7,10],'회');$('rr').value=$('repeat').value;$('rl').value
 $('sounds').onclick=e=>{let k=e.target.dataset.play;if(k==null)return;stop();txt('rstatus','');audio(drills[k].zh,()=>{})};
 $('speakAll').onclick=()=>practiceSection(activeDrills(),'rl','rr');
 $('soundSwitch').onclick=e=>{if(e.target.dataset.initial){selectSound(e.target.dataset.initial);renderReview()}};
+for(const tag of document.querySelectorAll('#sounds .soundRef')){
+  const entry=pronunciationIndex.get(videoKey(tag.closest('.lessonhead').querySelector('a').href));
+  tag.textContent=entry?entry.step+'단계 · 영상 '+entry.number+'　/　':'발음 편　/　';
+}
+$('pronunciationJump').onclick=()=>{
+  $('relatedHeading').focus({preventScroll:true});
+  const nav=$('lessonNav');
+  const offset=getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0;
+  window.scrollBy(0,$('related').getBoundingClientRect().top-offset-12);
+};
 selectSound('r');
 function endSession(){
   plans.clear();

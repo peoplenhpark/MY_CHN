@@ -131,9 +131,9 @@ const libraryViews=(()=>{
   $('courseClear').onclick=()=>{search.value=bundle.value='';showCourse()};
 
   function anchor(url,label,cls){
-    return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' <span aria-hidden="true">↗</span></a>';
+    return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'&nbsp;<span aria-hidden="true">↗</span></a>';
   }
-  function renderRow(row,related){
+  function renderRow(row,related,byStage){
     const {item,i,kind,category,tab,sound,extra}=row;
     if(kind==='speaking'){
       return '<li class="resourceRow"><div class="resourceInfo"><span class="resourceType">말하기</span>'+
@@ -142,17 +142,24 @@ const libraryViews=(()=>{
     }
     const mine=kind==='home',title=mine?item.zh:item.name;
     const note=mine?[item.py,item.ko,item.cue].filter(Boolean).join(' · '):item.note;
+    const entry=kind==='videos'&&pronunciationEntry(item);
     const label=kind==='sites'?'사이트':mine?'내 문장':'영상';
-    const topic=related?'':'<span class="resourceTopic">'+esc(category)+'</span>';
+    const topic=related||(entry&&byStage)?'':'<span class="resourceTopic">'+esc(category)+'</span>';
+    const badge=entry&&byStage?'<span class="pronNo" data-type="videos">'+entry.number+'</span>':
+      '<span class="resourceType" data-type="'+kind+'">'+label+(entry?' '+entry.number:'')+'</span>';
     const open=tab&&!related?'<button class="resourceLesson" data-go="'+tab+'" data-sound="'+(sound||'')+'">'+
       subjects[tab].replace(' 편','')+(sound?' '+sound:'')+' 연습 ›</button>':'';
     const manage=related?'':'<button class="resourceEdit" data-kind="'+kind+'" data-row="'+i+'" aria-label="'+esc(title)+' 관리">관리</button>';
     const other=extra&&!related?anchor(extra,tab?'원본 듣기':'추천 영상','resourceExtra'):'';
     const heading=mine?'<strong lang="zh-CN" class="resourceTitle">'+esc(title)+'</strong>':anchor(item.url,title,'resourceTitle');
     return '<li class="resourceRow">'+
-      '<div class="resourceInfo"><div class="resourceMeta"><span class="resourceType" data-type="'+kind+'">'+label+'</span>'+topic+'</div>'+
+      '<div class="resourceInfo"><div class="resourceMeta">'+badge+topic+'</div>'+
       heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+'</div>'+
       (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+'</li>';
+  }
+  function resourceList(items,related,byStage){
+    const renderList=group=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,byStage)).join('')+'</ol>':'';
+    return byStage?pronunciationSections(items,r=>r.kind==='videos'?r.item:null,renderList):renderList(items);
   }
   function courseTerm(){
     const q=simple(query.value);
@@ -175,7 +182,7 @@ const libraryViews=(()=>{
     txt('allCount',filtered?matched.length+' / '+rows.length:rows.length+'건');
     $('allEmpty').hidden=!!matched.length;
     $('clearLibrary').disabled=!(kind.value||category.value||status.value||query.value);
-    $('allRows').innerHTML=matched.map(r=>renderRow(r,false)).join('');
+    $('allRows').innerHTML=resourceList(matched,false,category.value==='발음 편');
   }
   function choicesFor(select,title,options){
     const before=select.value;
@@ -202,7 +209,9 @@ const libraryViews=(()=>{
     $('related').hidden=!matches.length;
     $('related').classList.toggle('listenWidth',tab==='listening');
     txt('relatedCount',matches.length+'건');
-    $('relatedRows').innerHTML=matches.map(r=>renderRow(r,true)).join('');
+    const sounds=tab==='sounds';
+    $('pronunciationJump').hidden=!sounds||!matches.some(r=>r.kind==='videos'&&pronunciationEntry(r.item));
+    $('relatedRows').innerHTML=resourceList(matches,true,sounds);
   }
   $('relatedOpen').onclick=()=>{
     const subject=subjects[current];

@@ -225,12 +225,12 @@ console.log('OK: batches 5–11, Shorts, channel aliases, custom notes and remov
   ];
   const data=[{zh:'你好',topic:'중드 편'}];
   const originals=[['https://www.youtube.com/watch?v=abc','제목',sites[2],'drama']];
-  const rows=vm.runInNewContext(
+  const {libraryRows:rows,pronunciationEntry,pronunciationSections}=vm.runInNewContext(
     html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
     html.slice(html.indexOf('const commonCategories='),html.indexOf('function categoryRows('))+
     html.slice(html.indexOf('function videoLesson('),html.indexOf('function videoCards('))+
     html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
-    lib.slice(0,lib.indexOf('const libraryViews='))+'\nlibraryRows',
+    lib.slice(0,lib.indexOf('const libraryViews='))+'\n({libraryRows,pronunciationEntry,pronunciationSections})',
     {URL,videos,sites,data,originals});
   assert.equal(rows().length,7);
   assert.equal(rows().filter(r=>r.kind==='culture').length,1);
@@ -254,6 +254,31 @@ console.log('OK: batches 5–11, Shorts, channel aliases, custom notes and remov
   videos[4]={...part1,category:'개인'};
   assert.deepEqual(Array.from(rows('발음 편'),r=>r.item),[part2,personal]);
   console.log('OK: library, pronunciation order, category changes, pinning, lesson links, culture and personal rows');
+
+  // Numbers belong to the source videos even when a search or deletion hides a row.
+  const lessons=[
+    ['LUGoqHr9d_A','t28V2A7o3w0','63BnHOuyf9Y'],
+    ['-yE1hsHicck','CBSIGD81hQk','at6QzYcf_JA','Y68vdLIwehc','JTCOPG15vq4','C7ltEALDKQE','O4hyP6AwpUw'],
+    ['s0d6MN9FTk4','w1XPW1dKas0','cczBW_qhSuE','q0vNa7IAPbY','OI1lA9kJ--Y'],
+    ['CSVslFfPNJk','2VdpHmBw780','2UJa5GDRqa8','PCfWhIfU32Q'],
+    ['Muy9uDA5x5c','pOpZbYr3R0c','q1PFyYTdzyU','z7b5Yvd3hqU']
+  ];
+  const ordered=lessons.flat().map(id=>({url:'https://youtu.be/'+id+'?si=test',category:'발음 편'}));
+  assert.deepEqual(ordered.map(v=>pronunciationEntry(v).number),ordered.map((_,i)=>String(i+1).padStart(2,'0')));
+  assert.deepEqual(ordered.map(v=>pronunciationEntry(v).step),lessons.flatMap((group,i)=>group.map(()=>i+1)));
+  assert.equal(pronunciationEntry(personal),undefined);
+  assert.equal(pronunciationEntry({...part1,category:'일상 편'}),undefined);
+  const sections=items=>pronunciationSections(items,v=>v,group=>group.map(v=>pronunciationEntry(v)?.number||'extra').join(','));
+  const full=sections(ordered);
+  assert.equal((full.match(/학습 포인트/g)||[]).length,5);
+  assert.match(full,/20,21,22,23/);
+  const filtered=sections([ordered[7],personal,ordered[10]]);
+  assert.deepEqual(Array.from(filtered.matchAll(/data-step="(\d)"/g),m=>m[1]),['2','3']);
+  assert.match(filtered,/08<\/section>/);
+  assert.match(filtered,/11<\/section>/);
+  assert.equal(filtered.split('extra').length,2);
+  assert.equal(sections([]),'');
+  console.log('OK: five pronunciation stages, 23 source numbers, filtered groups and unnumbered extras');
 }
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);
