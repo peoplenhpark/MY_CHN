@@ -350,17 +350,17 @@ details[open] > summary::after { transform:rotate(225deg); margin-bottom:0; }
 .soundTools {display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 #soundSwitch {display:flex;flex:1;min-width:0;}
 button.videoJump {min-height:44px;padding:7px 3px;color:var(--brand);white-space:nowrap;}
-.syntaxLinks {display:flex;align-items:center;gap:18px;margin-bottom:-12px;}
-.syntaxLinks a {margin-bottom:0;}
-.syntaxLinks .videoJump {font-size:14px;color:#3443a1;text-shadow:0 0 5px white,0 1px 3px white;}
+.lessonLinks {display:flex;align-items:center;gap:18px;margin-bottom:-12px;}
+.lessonLinks a {margin-bottom:0;}
+.lessonLinks .videoJump {font-size:14px;color:#3443a1;text-shadow:0 0 5px white,0 1px 3px white;}
 @media(max-width:700px) {
-  .syntaxLinks .videoJump {font-size:13px;}
+  .lessonLinks .videoJump {font-size:13px;}
 }
 @media(max-width:389px) {
   #soundSwitch button {padding-inline:4px;}
   button.videoJump {font-size:13px;}
-  .syntaxLinks {gap:12px;}
-  .syntaxLinks .videoJump {text-shadow:0 0 2px white,0 0 4px white,0 0 6px white;}
+  .lessonLinks {gap:12px;}
+  .lessonLinks .videoJump {text-shadow:0 0 2px white,0 0 4px white,0 0 6px white;}
 }
 #soundSwitch button, #shelf button { flex:1; min-height:44px; background:transparent; border:0; color:#53627b; }
 #soundSwitch button[aria-pressed=true], #shelf button[aria-pressed=true] {

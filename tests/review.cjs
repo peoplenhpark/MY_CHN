@@ -342,6 +342,24 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   assert.deepEqual(Array.from(rows('듣기').filter(r=>r.kind==='sites'),r=>r.item),[sites[1],sites[0],batch12Sites[0]]);
   assert.equal(videoEntry({...earClip,category:'어순 편'}),undefined);
   console.log('OK: listening stages, stable numbers, separate video IDs and unnumbered sites');
+
+  const dailyIds=['tFziROEnm7Y','IiKZF6s8GzU','9ixi7fOsyTA','JrbyqOrZF6s','0b7IPUJqp0E','ILU_5_FEVms','-fumK9gm7kk','n37Ebggrz6E'];
+  const daily=dailyIds.map(id=>({url:'https://youtu.be/'+id+'?si=test',category:'일상 편'}));
+  const dayVideo=html.match(/dayVideo='([^']+)'/)[1];
+  originals.push([dayVideo,'다섯 장면으로 배우는 일상 표현',sites[2],'daily']);
+  videos.push(...daily.slice().reverse());
+  const stored=videos.slice();
+  const dailyRows=rows('일상 편');
+  assert.deepEqual(Array.from(dailyRows,r=>r.item),daily);
+  assert.deepEqual(daily.map(v=>videoEntry(v).number),['01','02','03','04','05','06','07','08']);
+  assert.deepEqual(daily.map(v=>videoEntry(v).step),[1,1,2,3,3,4,4,5]);
+  assert.deepEqual(Array.from(dailyRows.filter(r=>r.tab==='daily'),r=>r.item),[daily[3]]);
+  assert.equal((sections(daily,'일상 편').match(/학습 포인트/g)||[]).length,5);
+  assert.match(sections(daily.slice(3,5),'일상 편'),/data-step="3".*04,05<\/section>/);
+  assert.deepEqual(Array.from(rows().filter(r=>r.category==='일상 편'),r=>r.item),daily);
+  assert.deepEqual(videos,stored);
+  assert.equal(videoEntry({...daily[0],category:'발음 편'}),undefined);
+  console.log('OK: daily stages, filtered numbers, source order and the 25-sentence lesson link');
 }
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);
