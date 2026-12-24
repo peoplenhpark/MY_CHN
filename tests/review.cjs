@@ -702,6 +702,44 @@ for(const [i,r] of fiveCourse.entries()){
   widgetArchive.receive(pack(5,today),fiveCourse[24]);
   assert.equal(current().lessons[4],fiveCourse[24]);
   assert.equal(current().source,'tap');
+  // Build 27 can replace a set on day 1. Keep both assignments and all existing grades.
+  values.clear();
+  widgetArchive.rememberTap(null);
+  const prior=pack(6,today),firstDay=pack(1,today),earlier=pack(5,today-3);
+  const archived={sets:[prior,earlier],stars:[155]};
+  const historyBefore=JSON.stringify(course);
+  assert(widgetArchive.setSchedule(6,1));
+  widgetArchive.merge(archived);
+  assert.equal(current().set,6);
+  const packet=[firstDay,prior,earlier].join('.');
+  widgetArchive.receive(packet,fiveCourse[0]);
+  assert.equal(current().set,1);
+  assert.equal(current().day,1);
+  assert.equal(current().source,'widget');
+  assert.equal(current().lessons[0].id,66);
+  assert.deepEqual([...widgetArchive.read().sets],[firstDay,prior,earlier]);
+  assert.deepEqual([...widgetArchive.read().stars],[155]);
+  const restartBackup=JSON.parse(values.get(storageKey));
+  widgetArchive.receive(packet);
+  assert.equal(values.get(storageKey),JSON.stringify(restartBackup));
+  today+=3;
+  assert.equal(current().set,2);
+  today-=3;
+  values.clear();
+  widgetArchive.merge(archived);
+  widgetArchive.merge(restartBackup);
+  assert.equal(current().set,1);
+  for(let i=1;i<=3;i++){
+    today++;
+    assert.equal(current().set,i===3?2:1);
+    assert.equal(current().day,i%3+1);
+  }
+  widgetArchive.receive(pack(2,today));
+  assert.equal(current().source,'widget');
+  assert.equal(current().set,2);
+  assert.equal(JSON.stringify(course),historyBefore);
+  assert.deepEqual([...widgetArchive.read().stars],[155]);
+  console.log('OK: day-one widget restart, saved archive, stars, restored schedule, day four and unchanged grades');
   console.log('OK: exact tapped sentence across 100 widget links, no synthetic history, expiry and sync');
   console.log('OK: widget groups, 60 days, no duplicates, legacy, missing, conflict, date rollover and manual match');
   console.log('OK: active speaking library, all practice IDs, numbered search, 20 sets and text filters');

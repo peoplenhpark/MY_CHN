@@ -36,9 +36,9 @@ const widgetArchive=(()=>{
       else sessionStorage.removeItem(tapKey);
     }catch{}
   }
-  function currentCourse({sets}=read()){
+  function currentCourse(archive=read()){
     const today=todayIndex();
-    const schedule=scheduledCourse(sets,today);
+    const schedule=scheduledCourse(archive,today);
     if(tapped?.day!==today)return schedule;
     const index=fiveCourse.findIndex(r=>r.id===tapped.id);
     if(index<0)return schedule;
@@ -46,7 +46,7 @@ const widgetArchive=(()=>{
     if(schedule?.set===offset/5+1&&schedule.source!=='estimate')return schedule;
     return {set:offset/5+1,lessons:fiveCourse.slice(offset,offset+5),source:'tap'};
   }
-  function scheduledCourse(sets,today){
+  function scheduledCourse({sets,restart},today){
     // Build 22 and 23 may have the same start date after an upgrade.
     // Only an exact, ordered match of all five active IDs is a course anchor.
     let first,confirmed;
@@ -57,6 +57,8 @@ const widgetArchive=(()=>{
       if(start!==first)break;
       const set=activeSet(ids);
       if(!set)continue;
+      // The widget sends its restarted first set before the earlier set from the same day.
+      if(s===restart){confirmed=set;break}
       if(confirmed&&confirmed!==set){confirmed=0;break}
       confirmed=set;
     }
@@ -65,7 +67,8 @@ const widgetArchive=(()=>{
       let manual;
       try{manual=JSON.parse(localStorage.getItem(scheduleKey))}catch{}
       if(valid(manual?.row)&&Number.isInteger(manual.matched)&&manual.matched<=today&&
-         (first===undefined||manual.matched>=first)){
+         // An earlier manual choice on restart day must not take over on day four.
+         (first===undefined||manual.matched>first||(!confirmed&&manual.matched===first))){
         const [start,...ids]=manual.row.split('-').map(Number);
         const set=activeSet(ids);
         if(set&&start<=manual.matched&&manual.matched-start<3){
@@ -92,15 +95,22 @@ const widgetArchive=(()=>{
       d>=25&&d<55&&e>=25&&e<55&&d!==e&&lesson(d)?.kind===lesson(e)?.kind;
   }
   const clean=values=>Array.isArray(values)?[...new Set(values.filter(valid))]:[];
-  function normalize(sets,stars){
+  function normalize(sets,stars,restart){
     const rows=clean(sets).sort((a,b)=>parseInt(b,10)-parseInt(a,10));
     const seen=new Set(rows.flatMap(s=>s.split('-').slice(1).map(Number)));
-    return {sets:rows,stars:[...new Set(Array.isArray(stars)?stars.filter(n=>seen.has(n)):[])]};
+    const data={sets:rows,stars:[...new Set(Array.isArray(stars)?stars.filter(n=>seen.has(n)):[])]};
+    if(rows.includes(restart)&&activeSet(restart.split('-').slice(1).map(Number))===1){
+      data.restart=restart;
+      // Keep the restart ahead of any other assignment on that date, including after restore.
+      const i=rows.indexOf(restart),first=rows.findIndex(s=>parseInt(s,10)===parseInt(restart,10));
+      if(i>first)rows.splice(first,0,rows.splice(i,1)[0]);
+    }
+    return data;
   }
   function read(){
     try{
       const data=JSON.parse(localStorage.getItem(key)||'{}');
-      return normalize(data.sets,data.stars);
+      return normalize(data.sets,data.stars,data.restart);
     }catch{
       $('storage').hidden=false;
       return {sets:[],stars:[]};
@@ -114,15 +124,22 @@ const widgetArchive=(()=>{
     if(!Array.isArray(incoming?.sets))return 0;
     const old=read();
     const stars=Array.isArray(incoming.stars)?incoming.stars:[];
-    const next=normalize(old.sets.concat(incoming.sets),old.stars.concat(stars));
-    if(next.sets.length===old.sets.length&&next.stars.length===old.stars.length)return 0;
+    const marker=incoming.restart&&normalize(incoming.sets,[],incoming.restart).restart;
+    const restart=marker&&(!old.restart||parseInt(marker,10)>parseInt(old.restart,10))?marker:old.restart;
+    const next=normalize(old.sets.concat(incoming.sets),old.stars.concat(stars),restart);
+    if(next.sets.length===old.sets.length&&next.stars.length===old.stars.length&&next.restart===old.restart)return 0;
     return saveLog(next)?next.sets.length-old.sets.length:-1;
   }
   function receive(payload,tappedLesson){
     const sets=payload.split('.');
     if(sets.length>60||!sets.every(valid))return '위젯 기록 형식을 확인해 주세요.';
-    const added=merge({sets});
-    const incoming=scheduledCourse(normalize(sets,[]).sets,todayIndex());
+    // Only a single newest-first transmission can confirm a same-day restart.
+    // Separate imports with conflicting schedules remain ambiguous.
+    const [head,prior]=sets;
+    const restart=prior&&head!==prior&&parseInt(head,10)===parseInt(prior,10)?head:undefined;
+    const batch=normalize(sets,[],restart);
+    const added=merge(batch);
+    const incoming=scheduledCourse(batch,todayIndex());
     if(incoming?.source==='widget'){
       // A current widget link is sufficient even if an old backup conflicts, or storage is full.
       rememberTap(incoming.lessons.includes(tappedLesson)?tappedLesson:null);
@@ -141,7 +158,9 @@ const widgetArchive=(()=>{
       (star?'★':'☆')+' 즐겨찾기</button></div></article>';
   }
   function show(message='',keepOpen=false){
-    const {sets,stars}=read(),today=localDay(),ids=new Set();
+    const archive=read(),{sets,stars}=archive,today=localDay(),ids=new Set();
+    const now=scheduledCourse(archive,todayIndex());
+    const currentRow=now?.source==='widget'?[todayIndex()-now.day+1,...now.lessons.map(r=>r.id+54)].join('-'):null;
     const expanded=new Set([...$('widgetRows').querySelectorAll('details[open]')].map(el=>el.dataset.set));
     const q=$('widgetSearch').value.trim().toLowerCase();
     const groups=[];
@@ -156,7 +175,7 @@ const widgetArchive=(()=>{
         return matchDate||[r.zh,r.py,r.ko].some(v=>v.toLowerCase().includes(q));
       });
       if(!rows.length)continue;
-      const current=date(day)<=today&&today<=date(day+2);
+      const current=currentRow?s===currentRow:date(day)<=today&&today<=date(day+2);
       groups.push({s,period,current,rows});
     }
     txt('widgetCount',sets.length+'묶음 · '+ids.size+'문장');
@@ -192,7 +211,7 @@ const widgetArchive=(()=>{
   };
   window.addEventListener('storage',e=>{
     if(e.key!==key&&e.key!==scheduleKey&&e.key!==null)return;
-    if(e.key===scheduleKey||e.key===null||scheduledCourse(read().sets,todayIndex())?.source==='widget')rememberTap(null);
+    if(e.key===scheduleKey||e.key===null||scheduledCourse(read(),todayIndex())?.source==='widget')rememberTap(null);
     if(e.key!==scheduleKey&&!$('widgetLog').hidden)show('',true);
     if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
     if(!$('speaking').hidden)speaking.refreshWidget();
