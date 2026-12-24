@@ -1,6 +1,8 @@
 # MY CHN · 중국어 말하기
 
-[웹 앱 열기](https://peoplenhpark.github.io/MY_CHN/)
+[웹 앱 열기](https://peoplenhpark.github.io/MY_CHN/) · [말하기 100문장 60일 일정](https://peoplenhpark.github.io/MY_CHN/#library/speaking/schedule)
+
+자료함 → 말하기 100에서 **60일 전체 일정**을 펼치면 시작 번호부터 다섯 문장씩 20묶음의 날짜를 볼 수 있습니다. 날짜가 없는 웹주소로 연결된 경우 **날짜 맞추기**에서 이번 묶음의 첫 번호와 일차를 지정하세요. 위젯의 기록으로 확인된 시작일을 기준으로 계산하며, 첫 기록보다 앞선 학습은 추정하지 않습니다. 복습일과 평가는 바뀌지 않습니다.
 
 [갤럭시 말하기 위젯 다운로드 · Ver 0.7 빌드 29](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-29.apk) · [버전별 변경 이력](CHANGELOG.md)
 

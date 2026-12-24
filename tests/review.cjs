@@ -673,7 +673,10 @@ for(const [i,r] of fiveCourse.entries()){
     assert.equal(current().source,'widget');
     assert.equal(links().length,100);
     assert.equal(new Set(links()).size,100);
-    assert.deepEqual(links().slice(0,5),Array.from(fiveCourse.slice((set-1)*5,set*5),r=>r.id));
+    assert.deepEqual(links(),Array.from(fiveCourse,r=>r.id));
+    const active=widgetArchive.coursePlan().groups.find(g=>g.current);
+    assert.equal(active.order,set);
+    assert.deepEqual(links().slice((set-1)*5,set*5),Array.from(active.lessons,r=>r.id));
     assert($('courseRows').innerHTML.includes('현재 위젯'));
     assert($('courseRows').innerHTML.includes('href="#speak/widget"'));
   }
@@ -806,6 +809,63 @@ for(const [i,r] of fiveCourse.entries()){
     assert.equal(current().lessons[4],last);
   }
   assert.equal(widgetArchive.read().sets.length,0);
+  // The 60-day calendar follows the first choice rather than sliding by five on every refresh.
+  const dayOf=s=>Date.parse(s+'T00:00:00Z')/86400000;
+  const iso=d=>new Date(d*86400000).toISOString().slice(0,10);
+  for(const origin of [1,19,23,98,100]){
+    values.clear();widgetArchive.rememberTap(null);
+    const startDay=dayOf('2026-12-24');
+    const expected=Array.from({length:100},(_,i)=>fiveCourse[(origin-1+i)%100].id);
+    for(let elapsed=0;elapsed<=62;elapsed++){
+      today=startDay+elapsed;
+      if(!(elapsed%3)&&elapsed!==6&&elapsed!==12){
+        const head=rolling((origin-1+elapsed/3*5)%100+1,today);
+        widgetArchive.receive(head);
+      }
+      const savedBefore=JSON.stringify([...values]);
+      const plan=widgetArchive.coursePlan();
+      assert.equal(plan.firstNumber,origin);
+      assert.equal(plan.from,iso(startDay+Math.floor(elapsed/60)*60));
+      assert.equal(plan.to,iso(startDay+Math.floor(elapsed/60)*60+59));
+      assert.equal(plan.day,elapsed%60+1);
+      assert.equal(plan.groups.length,20);
+      const active=plan.groups.filter(g=>g.current);
+      assert.equal(active.length,1);
+      assert.equal(active[0].order,Math.floor(elapsed%60/3)+1);
+      assert.equal(active[0].number,current().number);
+      for(const [index,g] of plan.groups.entries()){
+        assert.equal(g.from,iso(dayOf(plan.from)+index*3));
+        assert.equal(g.to,iso(dayOf(g.from)+2));
+        assert.deepEqual(Array.from(g.lessons,x=>x.id),expected.slice(index*5,index*5+5));
+      }
+      library.showCourse();
+      assert.deepEqual(links(),expected);
+      assert.equal($('courseAgenda').innerHTML.split('data-period=').length-1,20);
+      assert.equal(JSON.stringify([...values]),savedBefore);
+    }
+  }
+  values.clear();widgetArchive.rememberTap(null);
+  today=dayOf('2028-02-28');
+  assert(widgetArchive.setStart(23,1));
+  assert.equal(widgetArchive.coursePlan().groups[0].to,'2028-03-01');
+  today+=3;
+  assert.equal(widgetArchive.coursePlan().groups[1].from,'2028-03-02');
+  assert.equal(widgetArchive.coursePlan().day,4);
+  assert.equal(widgetArchive.read().sets.length,0);
+  widgetArchive.rememberTap(fiveCourse[98],98);
+  const untimed=widgetArchive.coursePlan();
+  assert.equal(untimed.firstNumber,98);
+  assert(untimed.groups.every(g=>!g.from&&!g.to));
+  widgetArchive.rememberTap(null);
+  widgetArchive.receive(rolling(28,today)+'.'+rolling(23,today-3));
+  assert.equal(widgetArchive.coursePlan().day,4);
+  widgetArchive.receive(rolling(63,today)+'.'+rolling(28,today)+'.'+rolling(23,today-3));
+  const changed=widgetArchive.coursePlan();
+  assert.equal(changed.firstNumber,63);
+  assert.equal(changed.day,1);
+  assert.equal(widgetArchive.read().sets.length,3);
+  assert.equal(JSON.stringify(course),historyBefore);
+  console.log('OK: dated 60-day course, skipped syncs, same-day changes, cross-year, leap day, rollover and read-only rendering');
   console.log('OK: non-aligned five-sentence windows, exact links, days 1-61, wraparound, backup and manual sync');
   console.log('OK: selecting any group, same-day switch and return, backup conflict, 100 to 01');
   console.log('OK: day-one widget restart, saved archive, stars, restored schedule, day four and unchanged grades');

@@ -98,7 +98,53 @@ const widgetArchive=(()=>{
     const periods=Math.floor((today-first)/3);
     const number=(confirmed-1+periods*5)%fiveCourse.length+1;
     const start=first+periods*3;
-    return {...block(number),day:today-start+1,from:date(start),to:date(start+2),source:periods?'estimate':source};
+    return {...block(number),day:today-start+1,from:date(start),to:date(start+2),anchor:first,origin:source,source:periods?'estimate':source};
+  }
+  // Reconstruct the selected sequence from dated assignments, without creating history.
+  // An older row is part of this run only if its day AND first ID fit the same cadence.
+  function coursePlan(archive=read()){
+    const today=todayIndex();
+    let now=currentCourse(archive);
+    if(now?.source==='tap'){
+      const known=scheduledCourse(archive,today);
+      if(known?.number===now.number)now=known;
+    }
+    const length=fiveCourse.length/5,days=length*3;
+    let firstNumber=now?.number||1,firstDay,day;
+    if(now?.day){
+      const currentDay=today-now.day+1;
+      let anchor=currentDay;
+      if(now.origin==='manual'){
+        anchor=now.anchor;
+      }else{
+        for(let i=0;i<archive.sets.length;i++){
+          const row=archive.sets[i];
+          const [start,...ids]=row.split('-').map(Number);
+          if(start>currentDay)continue;
+          const number=activeStart(ids),gap=currentDay-start;
+          if(!number){
+            // Older builds may have archived a retired set on the migration date.
+            if(archive.sets[i+1]?.startsWith(start+'-'))continue;
+            break;
+          }
+          if(gap%3||(number-1+gap/3*5)%fiveCourse.length+1!==now.number)break;
+          anchor=start;
+          // A re-selection on this date supersedes all earlier assignments.
+          if(row===archive.restart||archive.sets[i+1]?.startsWith(start+'-'))break;
+        }
+      }
+      day=(today-anchor)%days+1;
+      firstDay=today-day+1;
+      firstNumber=(now.number-1-Math.floor((day-1)/3)*5+fiveCourse.length)%fiveCourse.length+1;
+    }
+    const groups=Array.from({length},(_,i)=>{
+      const number=(firstNumber-1+i*5)%fiveCourse.length+1;
+      const start=i*3+1,finish=start+2;
+      return {...block(number),order:i+1,start,finish,
+        from:day?date(firstDay+start-1):'',to:day?date(firstDay+finish-1):'',
+        current:!!now&&(day?day>=start&&day<=finish:i===0)};
+    });
+    return {now,firstNumber,day,groups,from:groups[0].from,to:groups[length-1].to};
   }
   function valid(row){
     if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d{0,2})){5}$/.test(row))return false;
@@ -236,5 +282,5 @@ const widgetArchive=(()=>{
     if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
     if(!$('speaking').hidden)speaking.refreshWidget();
   });
-  return {read,merge,receive,show,currentCourse,setSchedule,setStart,rememberTap};
+  return {read,merge,receive,show,currentCourse,coursePlan,setSchedule,setStart,rememberTap};
 })();

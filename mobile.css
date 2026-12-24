@@ -802,7 +802,6 @@ body.practicing #related {display:none;}
 #speaking .fiveTitle button {flex:none;}
 .courseFilters {display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,34%);gap:8px;margin:7px 0 10px;}
 .courseFilters input,.courseFilters select {margin:0;width:100%;font-size:16px;padding:9px 10px;min-width:0;min-height:44px;}
-#courseIntro {font-size:14px;line-height:1.55;margin:0 0 16px;}
 #courseRows .courseSet {display:flex;align-items:center;gap:8px;margin:16px 0 0;padding:9px 12px;font-size:16px;border-radius:10px;background:#f1f4fb;}
 #courseRows .courseSet span {color:var(--brand);font-size:14px;}
 #courseRows .courseSet small {margin-left:auto;color:var(--quiet);font-weight:500;font-size:13px;}
@@ -836,7 +835,6 @@ body.practicing #related {display:none;}
 #courseSync select {font-size:14px;padding-inline:6px;}
 #courseSyncSave {width:100%;min-height:44px;}
 #courseSyncError {color:#a13028;}
-#courseIntro:has(+ #courseSync:not([hidden])) {margin-bottom:0;}
 .courseNow {margin:10px 0 18px;border:1px solid #9ccfc3;border-radius:14px;background:#f4fbf8;overflow:hidden;}
 #courseRows .courseNow .courseSet {border-radius:0;margin:0;padding:12px 12px 4px;background:#e1f4ed;gap:4px;}
 #courseRows .courseNow .courseSet span {color:#125e50;font-size:16px;}
@@ -861,4 +859,50 @@ body.practicing #related {display:none;}
   #courseRows .courseNow .courseSet span {font-size:15px;}
   #courseRows .courseNow .courseSet small {font-size:12px;}
   .courseNow .courseLine {padding-inline:6px;gap:4px;}
+}
+
+/* Dates describe widget rotation only. No completion state is inferred from time. */
+#coursePlan {margin:8px 0 12px;border:1px solid #d8dff2;border-radius:15px;overflow:hidden;background:#f6f8ff;scroll-margin-top:82px;}
+#coursePlanHead {padding:13px 14px 10px;}
+#matchDates {display:inline;color:var(--brand);padding:0 2px;min-height:44px;font-size:inherit;text-decoration:underline;}
+#courseRows .speakGuide summary span {border-radius:6px;background:var(--brand);color:white;padding:3px 6px;font-size:13px;}
+.planTitle,.planCurrent {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;}
+.planTitle strong {font-size:17px;color:var(--ink);}
+.planTitle span {color:#3c46a2;font-size:13px;font-weight:700;}
+.planDates,#coursePlan p {font-size:14px;line-height:1.55;color:var(--quiet);margin:5px 0 0;word-break:keep-all;}
+.planTrack {display:flex;gap:3px;margin:12px 0;}
+.planTrack i {height:5px;flex:1;border-radius:3px;background:#dde3f4;}
+.planTrack .past {background:#98a6d8;}
+.planTrack .today {background:#137365;}
+.planCurrent {margin-top:9px;}
+.planCurrent span,.planCurrent b {display:block;color:#116352;}
+.planCurrent span {font-size:13px;}
+.planCurrent b {font-size:18px;line-height:1.45;}
+.planCurrent button {font-size:14px;color:#135e51;background:#e1f4ed;min-height:44px;padding:6px 11px;border:1px solid #c0e1d8;}
+#courseCalendar {border-top:1px solid #d8dff2;background:white;}
+#courseCalendar summary {display:flex;align-items:center;justify-content:space-between;color:var(--brand);padding:10px 14px;font-size:15px;}
+#courseAgenda p {padding:0 14px 12px;margin-top:0;font-size:13px;}
+#courseAgenda button {display:grid;grid-template-columns:29px 1fr auto 10px;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;background:white;border:0;border-top:1px solid var(--edge);border-radius:0;box-shadow:none;color:var(--ink);font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;}
+#courseAgenda button:is(:hover,:focus-visible) {background:#f2f4ff;}
+#courseAgenda .planOrder {text-align:center;color:var(--brand);font-size:13px;border-radius:8px;padding:6px 0;background:#eff1fc;}
+#courseAgenda small,#courseAgenda em {display:block;font-size:13px;font-weight:500;}
+#courseAgenda .planDate {text-align:right;color:var(--quiet);font-size:14px;font-weight:500;}
+#courseAgenda button[aria-current] {background:#e5f6f1;color:#115d50;}
+#courseAgenda button[aria-current] .planOrder {background:#176f60;color:white;}
+#courseAgenda em {font-weight:700;color:#126758;font-style:normal;}
+#courseRows .courseSet {flex-wrap:wrap;row-gap:3px;}
+#courseRows .speakGuide summary {display:flex;gap:8px;align-items:center;line-height:1.5;font-size:15px;}
+#courseRows .speakGuide summary::after {margin-left:auto;flex:none;}
+#courseRows .speakGuide summary span {flex:none;}
+#courseRows details.speakGuide {padding-block:2px;}
+#courseRows details.speakGuide[open] {padding-bottom:10px;}
+@media(max-width:359px){
+  #coursePlanHead {padding:10px;}
+  #coursePlan .planDates,#coursePlan p {font-size:13px;}
+  #courseAgenda button {gap:5px;grid-template-columns:25px 1fr auto 8px;padding:9px 7px;font-size:14px;}
+  #courseAgenda .planDate {font-size:12px;}
+  .planCurrent b {font-size:16px;}
+  .planCurrent button {padding:5px 8px;font-size:13px;}
+  .planCurrent span {font-size:12px;}
+  #courseClear {font-size:13px;}
 }

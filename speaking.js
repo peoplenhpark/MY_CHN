@@ -119,7 +119,8 @@ const speaking=(()=>{
     if(!list.includes(row))row=list[0];
     const index=list.indexOf(row),total=row.steps.length;
     const number=fiveCourse.indexOf(row)+1;
-    const groupLabel=group==='currentFive'&&!now?.set?now.range:Math.ceil(number/5)+'묶음';
+    const planned=now&&number?widgetArchive.coursePlan().groups.find(g=>g.lessons.includes(row)):null;
+    const groupLabel=group==='currentFive'&&now?now.range:(planned?.order||Math.ceil(number/5))+'묶음';
     const position=number?String(number).padStart(2,'0')+'번 · '+groupLabel:'과거 기록';
     root.innerHTML=`
       <div class="listenNav">
@@ -146,7 +147,7 @@ const speaking=(()=>{
       <div class="speakGrade">
         <button id="speakRetry">다시 연습</button><button id="speakPass" class="main">익혔어요</button>
       </div>
-      <div class="speakFoot"><span role="status"></span><button id="speakList" class="bare">100문장 목록 ›</button><button id="speakLog" class="bare">위젯 기록 ›</button></div>`;
+      <div class="speakFoot"><span role="status"></span><button id="speakList" class="bare">100문장 목록 ›</button><button id="speakCalendar" class="bare">60일 일정 ›</button><button id="speakLog" class="bare">위젯 기록 ›</button></div>`;
     if(group==='archive')root.querySelector('.speakGrade').remove();
     root.querySelector('[role=status]').textContent=message||(row.count?'이 문장 연습 '+row.count+'회':'');
     let revealed=0;
@@ -192,6 +193,7 @@ const speaking=(()=>{
     $('speakNext').onclick=()=>move(list[(index+1)%list.length]);
     $('speakGroup').onchange=selectGroup;
     $('speakList').onclick=()=>libraryViews.openCourse(undefined,row.id);
+    $('speakCalendar').onclick=()=>libraryViews.openCalendar();
     $('speakLog').onclick=()=>{
       $('widgetSearch').value='';
       $('widgetStars').setAttribute('aria-pressed','false');

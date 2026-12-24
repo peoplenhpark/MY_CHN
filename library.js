@@ -75,74 +75,130 @@ const libraryViews=(()=>{
     }
     $('courseSyncError').hidden=true;
     sync.open=false;
+    calendar.open=true;
     selectedStage=0;
     search.value=bundle.value='';
     showCourse();
+    planCard.scrollIntoView({block:'start'});
   };
-  function courseLine({item,number}){
+  function courseLine({item,number,stage},showStage=false){
     const length=item.zh.match(/\p{Script=Han}/gu).length;
     return '<a class="courseLine" href="#speak/'+item.id+'">'+
       '<span class="courseNo">'+String(number).padStart(2,'0')+'</span><span class="courseText">'+
       '<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
-      '<span>'+esc(item.ko)+'</span><small>한자 '+length+'자 · 힌트 '+item.steps.length+'단계</small></span>'+
+      '<span>'+esc(item.ko)+'</span><small>'+(showStage?stage+'단계 · ':'')+'한자 '+length+'자 · 힌트 '+item.steps.length+'단계</small></span>'+
       '<span aria-hidden="true" class="courseArrow">›</span></a>';
   }
+  const planCard=$('coursePlan'),calendar=$('courseCalendar'),agenda=$('courseAgenda');
+  const shortDate=date=>date.slice(5).replace('-','.');
+  const period=g=>g.start+'~'+g.finish+'일차';
+  const dates=g=>g.from?shortDate(g.from)+'~'+shortDate(g.to):'';
+  const planLabel=now=>now?.source==='estimate'?'위젯 예상':now?.source==='manual'?'직접 맞춤':'현재 위젯';
+  let lastPlanKey='';
+  function showCalendar(plan){
+    const {groups,day,from,to,now,firstNumber}=plan;
+    const key=[from,to,day,firstNumber,now?.source].join('/');
+    if(key===lastPlanKey)return;
+    lastPlanKey=key;
+    const active=groups.find(g=>g.current);
+    const heading=now?'위젯 학습 일정':'60일 학습 순서';
+    const tag=day?day+'일차 / 60일':now?'위젯에서 연결':'기본 순서';
+    const span=day?from.replaceAll('-','.')+' ~ '+to.replaceAll('-','.'):'5문장씩 3일 · 총 20묶음';
+    const summary=active?'<div class="planCurrent"><div><span>'+planLabel(now)+
+      (day?' · '+active.order+'묶음 · '+now.day+'일차':'')+'</span><b>'+active.range+'</b></div>'+
+      '<button type="button" class="soft" data-period="'+active.order+'">이 묶음 보기</button></div>':'';
+    $('coursePlanHead').innerHTML='<div class="planTitle"><strong>'+heading+'</strong><span>'+tag+'</span></div>'+
+      '<div class="planDates">'+String(firstNumber).padStart(2,'0')+'번 시작 · '+span+'</div>'+
+      (day?'<div class="planTrack" aria-hidden="true">'+groups.map(g=>'<i class="'+(g.current?'today':g.finish<day?'past':'')+'"></i>').join('')+'</div>':'')+
+      summary+(!day?'<p>위젯 본문을 누르거나 <button type="button" class="bare" id="matchDates">날짜 맞추기</button>로 학습 기간을 확인하세요.</p>':'');
+    if(!day&&now?.number){
+      syncSet.value=String(now.number);
+      syncDay.value='';
+      $('courseSyncSave').disabled=true;
+    }
+    agenda.innerHTML='<p>묶음을 누르면 해당 다섯 문장으로 이동해요. 복습 일정은 그대로 유지돼요.</p>'+
+      groups.map(g=>'<button type="button" data-period="'+g.order+'"'+(g.current?' aria-current="true"':'')+'>'+
+        '<span class="planOrder">'+String(g.order).padStart(2,'0')+'</span>'+
+        '<span><b>'+g.range+'</b><small>'+period(g)+'</small></span>'+
+        '<span class="planDate">'+(g.current?'<em>'+(day?'오늘':'현재')+'</em>':'')+dates(g)+'</span>'+
+        '<span aria-hidden="true">›</span></button>').join('');
+  }
+  function openCalendar(){
+    openCourse('');
+    calendar.open=true;
+    planCard.scrollIntoView({block:'start'});
+    calendar.querySelector('summary').focus({preventScroll:true});
+  }
+  planCard.onclick=e=>{
+    if(e.target.closest('#matchDates')){
+      calendar.open=false;
+      sync.open=true;
+      sync.scrollIntoView({block:'center'});
+      syncSet.focus({preventScroll:true});
+      return;
+    }
+    const selected=e.target.closest('button[data-period]');
+    if(!selected)return;
+    selectedStage=0;
+    search.value='';
+    bundle.value=selected.dataset.period;
+    calendar.open=false;
+    showCourse();
+    bundle.focus({preventScroll:true});
+    bundle.scrollIntoView({block:'center'});
+  };
   function showCourse(){
-    const all=entries(),term=simple(search.value),set=Number(bundle.value);
-    const now=widgetArchive.currentCourse();
-    const label=now?.source==='estimate'?'위젯 예상':'현재 위젯';
+    const all=entries(),term=simple(search.value);
+    const plan=widgetArchive.coursePlan(),{groups,now}=plan;
     if(!stages.innerHTML){
       stages.innerHTML=['전체',...fiveStages.map((_,i)=>(i+1)+'단계')].map((name,i)=>
         '<button data-stage="'+i+'" aria-controls="courseRows">'+name+'</button>').join('');
     }
     for(const button of stages.children)button.setAttribute('aria-pressed',Number(button.dataset.stage)===selectedStage);
     if(bundle.options.length===1){
-      for(const r of all)if((r.number-1)%5===0){
-        const title=r.set+'묶음 · '+r.item.topic;
-        bundle.add(new Option(title,r.set));
-      }
+      for(const g of groups)bundle.add(new Option('',g.order));
       for(const r of all)syncSet.add(new Option(String(r.number).padStart(2,'0')+'번부터 · '+r.stage+'단계',r.number));
     }
-    for(let i=1;i<bundle.options.length;i++){
-      bundle.options[i].text=(i===now?.set?label+' · ':'')+i+'묶음 · '+all[(i-1)*5].item.topic;
+    showCalendar(plan);
+    if(bundle.dataset&&bundle.dataset.start!==String(plan.firstNumber)){
+      bundle.dataset.start=String(plan.firstNumber);
+      bundle.value='';
+    }
+    for(const g of groups){
+      bundle.options[g.order].text=(g.current?planLabel(now)+' · ':'')+g.order+'묶음 · '+(now?g.range:g.lessons[0].topic);
     }
     sync.hidden=now?.source==='widget';
     if(sync.hidden)sync.open=false;
     txt('courseSyncTitle',now?'위젯 묶음 다시 맞추기':'위젯 5문장 맞추기');
-    const matches=all.filter(r=>(!selectedStage||r.stage===selectedStage)&&(!set||r.set===set)&&matchesCourse(r,term));
-    txt('courseCount',matches.length+' / '+all.length);
+    const set=Number(bundle.value);
+    const shownStages=new Set();
+    let html='',count=0;
+    for(const g of groups){
+      if(set&&set!==g.order)continue;
+      const matches=g.lessons.map(item=>all[fiveCourse.indexOf(item)])
+        .filter(r=>(!selectedStage||r.stage===selectedStage)&&matchesCourse(r,term));
+      if(!matches.length)continue;
+      count+=matches.length;
+      for(const {stage} of matches){
+        if(shownStages.has(stage))continue;
+        shownStages.add(stage);
+        html+=speakingGuide(stage,!!now);
+      }
+      const lines=matches.map(r=>courseLine(r,!!now)).join('');
+      const timing=period(g)+(g.from?' · '+dates(g):'');
+      if(g.current){
+        const status=now.source==='tap'?'오늘 위젯에서 연결':dates(g)+' · '+now.day+'일차';
+        html+='<section class="courseNow" aria-labelledby="courseNowHeading">'+
+          '<h4 class="courseSet" id="courseNowHeading"><span>'+planLabel(now)+'</span><small>'+status+'</small></h4>'+
+          '<div class="courseNowTools"><span>'+g.order+'묶음 · '+g.range+' · '+period(g)+'</span>'+
+          '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+lines+'</section>';
+      }else{
+        html+='<h4 class="courseSet"><span>'+g.order+'묶음</span>'+(now?g.range:esc(matches[0].item.topic))+
+          '<small>'+timing+'</small></h4>'+lines;
+      }
+    }
+    txt('courseCount',count+' / '+all.length);
     $('courseClear').disabled=!(search.value||set||selectedStage);
-    // Move matching rows to the top without changing the course, grades or link IDs.
-    const pinned=now?now.lessons.map(item=>matches.find(r=>r.item===item)).filter(Boolean):[];
-    let html='',guidedStage=0;
-    if(pinned.length){
-      const mmdd=date=>date.slice(5).replace('-','.');
-      const timing=now.source==='tap'?'오늘 위젯에서 연결':mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차';
-      const stage=pinned[0].stage;
-      if(selectedStage||!matches.some(r=>r.stage===stage&&!pinned.includes(r))){
-        guidedStage=stage;
-        html+=speakingGuide(stage);
-      }
-      html+='<section class="courseNow" aria-labelledby="courseNowHeading">'+
-        '<h4 class="courseSet" id="courseNowHeading"><span>'+label+'</span><small>'+timing+'</small></h4>'+
-        '<div class="courseNowTools"><span>'+(now.set?stage+'단계 · '+now.set+'묶음 · '+esc(pinned[0].item.topic):'위젯 '+now.range)+'</span>'+
-        '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+
-        pinned.map(courseLine).join('')+'</section>';
-    }
-    let last=0,lastStage=0;
-    for(const r of matches){
-      if(pinned.includes(r))continue;
-      if(r.stage!==lastStage){
-        lastStage=r.stage;
-        if(lastStage!==guidedStage)html+=speakingGuide(lastStage);
-      }
-      if(r.set!==last){
-        last=r.set;
-        html+='<h4 class="courseSet"><span>'+last+'묶음</span>'+esc(r.item.topic)+
-          '<small>'+(last*3-2)+'~'+last*3+'일차</small></h4>';
-      }
-      html+=courseLine(r);
-    }
     $('courseRows').innerHTML=html||'<p class="empty">맞는 문장이 없어요. 검색어나 묶음을 바꿔 보세요.</p>';
   }
   function openCourse(q,id){
@@ -166,8 +222,7 @@ const libraryViews=(()=>{
   };
   search.oninput=showCourse;
   bundle.onchange=()=>{
-    if(bundle.value)selectedStage=Math.ceil(Number(bundle.value)/4);
-    else selectedStage=0;
+    selectedStage=0;
     showCourse();
   };
   $('courseClear').onclick=()=>{selectedStage=0;search.value=bundle.value='';showCourse()};
@@ -301,5 +356,5 @@ const libraryViews=(()=>{
     if(target)$(target[0]).focus({preventScroll:true});
   };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
-  return {showAll,showRelated,showCourse,openCourse};
+  return {showAll,showRelated,showCourse,openCourse,openCalendar};
 })();
