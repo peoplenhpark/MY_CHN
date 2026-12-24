@@ -133,7 +133,7 @@ const libraryViews=(()=>{
   };
   // Only a direct user action opens the package. Never forward a URL fragment
   // or a storage event to Android. The widget confirms via its calendar link.
-  function courseIntent(number,cursor){
+  function pairKey(){
     const linkKey='mychn.widget.pair.v1';
     let key=localStorage.getItem(linkKey);
     if(!/^[0-9a-f]{32}$/.test(key)){
@@ -141,11 +141,18 @@ const libraryViews=(()=>{
       key=Array.from(random,x=>x.toString(16).padStart(2,'0')).join('');
       localStorage.setItem(linkKey,key);
     }
+    return key;
+  }
+  function courseIntent(number,cursor,auto){
+    const key=pairKey();
     const fallback=encodeURIComponent('https://peoplenhpark.github.io/MY_CHN/'+(cursor?'#speak/widget':'#widget'));
-    const path=cursor?'move/'+cursor.group+'/'+cursor.first+'/'+number+'/'+cursor.at:'start/'+number+'/'+Date.now();
+    const path=auto?'auto/'+auto+'/'+Date.now():cursor?'move/'+cursor.group+'/'+cursor.first+'/'+number+'/'+cursor.at:'start/'+number+'/'+Date.now();
     return 'intent://speaking/'+path+
       '#Intent;scheme=mychn-course;package=io.github.peoplenhpark.mychn.lockpreview;S.courseKey='+key+
       ';S.browser_fallback_url='+fallback+';end';
+  }
+  function configureAuto(enable){
+    if(android())location.assign(courseIntent(null,null,enable?'on':'off'));
   }
   // This read-only request is made only from a foreground user gesture.
   // The widget supplies the number at launch, even if this tab has an old one.
@@ -462,5 +469,5 @@ const libraryViews=(()=>{
     if(target)$(target[0]).focus({preventScroll:true});
   };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
-  return {showAll,showRelated,showCourse,openCourse,openCalendar,moveWidget,resumeWidget};
+  return {showAll,showRelated,showCourse,openCourse,openCalendar,moveWidget,resumeWidget,configureAuto};
 })();

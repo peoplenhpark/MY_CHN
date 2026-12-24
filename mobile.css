@@ -230,7 +230,8 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 #shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
 #shelf button { min-height:44px; padding-inline:3px; font-size:14px; white-space:nowrap; }
 .widgetUpdate { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:12px; margin:12px 0; background:#f1f4fb; border-radius:14px; }
-.widgetUpdate a { display:flex; flex:1 0 auto; justify-content:center; align-items:center; gap:10px; min-height:44px; padding:6px 12px; background:var(--primary); border-radius:10px; color:white; text-decoration:none; font-size:15px; font-weight:650; }
+.widgetUpdate > a { display:flex; flex:1 0 auto; justify-content:center; align-items:center; gap:10px; min-height:44px; padding:6px 12px; background:var(--primary); border-radius:10px; color:white; text-decoration:none; font-size:15px; font-weight:650; }
+.widgetUpdate p a {color:var(--brand);font-weight:650;}
 .widgetUpdate a span { font-size:13px; }
 .widgetUpdate p { flex:4 1 260px; margin:0; color:var(--quiet); font-size:14px; line-height:1.55; word-break:keep-all; }
 #widgetStatus { margin:8px 0 0; line-height:1.65; }
@@ -882,7 +883,9 @@ body.practicing #related {display:none;}
 .planCurrent b {font-size:18px;line-height:1.45;}
 .planCurrent button {font-size:14px;color:#135e51;background:#e1f4ed;min-height:44px;padding:6px 11px;border:1px solid #c0e1d8;}
 #resumePanel {padding:2px 14px 13px;}
-#resumeWidget {width:100%;min-height:44px;}
+#resumeWidget,#widgetAuto {width:100%;min-height:44px;}
+#resumeWidget {margin-top:8px;}
+#autoOff {min-height:44px;}
 #coursePlan #resumePanel p {font-size:13px;margin-top:7px;}
 #courseStart {border-top:1px solid #d8dff2;background:white;}
 #courseStart summary {display:flex;align-items:center;justify-content:space-between;color:var(--brand);font-size:15px;min-height:46px;padding:10px 14px;}
