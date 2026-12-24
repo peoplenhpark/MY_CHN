@@ -151,14 +151,17 @@ const listening = (() => {
   let video=null,original=false,videoRow=null;
   // A widget link identifies one built-in lesson. Never load private rows or grade on open.
   function openLinkedSentence(){
-    // Web shortcuts may include the first course number, without the private archive.
-    const body=/^#speak\/widget\/([1-9]\d*)(?:\?start=([1-9]\d?|100))?$/.exec(location.hash);
+    // The widget sends a local day and selection timestamp in the fragment only.
+    // Accept them on the calendar and widget body, never on arbitrary lesson links.
+    const change=/^(#library\/speaking\/schedule\?|#speak\/widget\/[1-9]\d*\?|#listen\/five\/[1-9]\d*\?sets=[0-9.-]+&)start=([1-9]\d?|100)&day=([1-9]\d{0,4})&rev=([1-9]\d{12})$/.exec(location.hash);
+    const route=change?change[1].slice(0,-1):location.hash;
+    const body=/^#speak\/widget\/([1-9]\d*)(?:\?start=([1-9]\d?|100))?$/.exec(route);
     // Only the explicit native-audio button requests playback, never a regular lesson link.
     const play=/^#speak\/[1-9]\d*\/play(?:\?|$)/.test(location.hash);
     // Do not consume an unlock-time playback request while the player cannot start.
     // The URL stays pending until visible, or is superseded by a newer link.
     if(play&&document.hidden)return;
-    const hash=body?'#listen/five/'+body[1]:location.hash.replace(/^#speak\/([1-9]\d*)(?:\/play)?(?=\?|$)/,'#listen/five/$1');
+    const hash=body?'#listen/five/'+body[1]:route.replace(/^#speak\/([1-9]\d*)(?:\/play)?(?=\?|$)/,'#listen/five/$1');
     const schedule=hash==='#library/speaking/schedule';
     const catalog=schedule||hash==='#library/speaking',widgetFive=hash==='#speak/widget';
     const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(hash);
@@ -174,6 +177,7 @@ const listening = (() => {
       if(['voiceDialog','reviewDialog','installHelp'].includes(dialog.id))dialog.close();
       return;
     }
+    const accepted=!change||widgetArchive.syncStart(Number(change[2]),Number(change[3]),Number(change[4]),list?.[i]);
     if(!$('practice').hidden)home();
     if(catalog||widgetFive){
       if(widgetFive)speaking.practiceWidget();
@@ -183,7 +187,7 @@ const listening = (() => {
       return;
     }
     const installedBody=location.hash.startsWith('#listen/five/')&&!!target[3];
-    const message=target[3]?widgetArchive.receive(target[3],installedBody?list[i]:undefined):'';
+    const message=target[3]&&accepted?widgetArchive.receive(target[3],installedBody?list[i]:undefined):'';
     if(!list){
       $('widgetSearch').value='';
       $('widgetStars').setAttribute('aria-pressed','false');
@@ -195,7 +199,7 @@ const listening = (() => {
     }
     if(isSpeaking){
       const item=list[i];
-      if(body&&fiveCourse.includes(item))widgetArchive.rememberTap(item,Number(body[2]));
+      if(body&&!change&&fiveCourse.includes(item))widgetArchive.rememberTap(item,Number(body[2]));
       speaking.open(item,!!body||installedBody);
       goTab('speaking');
       if(play)$('fiveJump').click();

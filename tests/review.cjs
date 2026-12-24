@@ -865,6 +865,59 @@ for(const [i,r] of fiveCourse.entries()){
   assert.equal(changed.day,1);
   assert.equal(widgetArchive.read().sets.length,3);
   assert.equal(JSON.stringify(course),historyBefore);
+  // A confirmed widget selection is independent of both grades and archive merging.
+  values.clear();widgetArchive.rememberTap(null);
+  const selectedDay=today=dayOf('2024-02-28'),revision=today*86400000+3600000;
+  assert(widgetArchive.setStart(1,2));
+  widgetArchive.merge({sets:[rolling(26,today),rolling(18,today-3)],stars:[155]});
+  widgetArchive.rememberTap(fiveCourse[27],28);
+  const beforeSelection=values.get(storageKey),oldManual=values.get('mychn.widget.schedule.v1');
+  assert(widgetArchive.syncStart(23,today,revision));
+  assert.deepEqual(displayNumbers(),[23,24,25,26,27]);
+  assert.equal(widgetArchive.coursePlan().day,1);
+  assert.equal(widgetArchive.coursePlan().groups[0].to,'2024-03-01');
+  for(const [index,n] of [98,100,1,23].entries()){
+    const latest=revision+index+1;
+    assert(widgetArchive.syncStart(n,today,latest));
+    assert(widgetArchive.syncStart(n,today,latest));
+    assert(!widgetArchive.syncStart(5,today,latest-1));
+    assert(!widgetArchive.syncStart(4,today,latest));
+    assert.equal(widgetArchive.coursePlan().firstNumber,n);
+    assert.equal(widgetArchive.coursePlan().day,1);
+  }
+  for(const [n,d,r] of [[0,today,revision+6],[101,today,revision+6],[3.5,today,revision+6],
+    [42,today+1,revision+86400000],[42,today,revision+2*86400000],[42,0,revision+9]]){
+    assert(!widgetArchive.syncStart(n,d,r));
+  }
+  assert(!widgetArchive.syncStart(55,today,revision+100,fiveCourse[0]));
+  assert.equal(values.get(storageKey),beforeSelection);
+  assert.equal(values.get('mychn.widget.schedule.v1'),oldManual);
+  for(let i=0;i<=60;i++){
+    today=selectedDay+i;
+    widgetArchive.rememberTap(fiveCourse[97],98);
+    const plan=widgetArchive.coursePlan();
+    assert.equal(plan.firstNumber,23);
+    assert.equal(plan.day,i%60+1);
+    assert.equal(plan.groups.filter(g=>g.current).length,1);
+    assert.equal(plan.now.number,(22+Math.floor(i/3)*5)%100+1);
+    assert.equal(plan.now.day,i%3+1);
+    assert.equal(plan.now.source,'widget');
+    assert.equal(plan.now.origin,'selection');
+    library.showCourse();
+    assert($('courseSync').hidden);
+    assert.equal(links()[0],fiveCourse[22].id);
+    assert.equal(new Set(links()).size,100);
+    assert.equal(values.get(storageKey),beforeSelection);
+  }
+  // A fresh selection of the expected next group is still day one.
+  today=selectedDay+3;
+  widgetArchive.receive(rolling(28,today)+'.'+rolling(23,selectedDay));
+  assert.equal(widgetArchive.coursePlan().day,4);
+  assert(widgetArchive.syncStart(28,today,revision+3*86400000));
+  assert.equal(widgetArchive.coursePlan().firstNumber,28);
+  assert.equal(widgetArchive.coursePlan().day,1);
+  assert.equal(JSON.stringify(course),historyBefore);
+  console.log('OK: widget auto-sync, stale link rejection, explicit restart, 60 days without taps, no archive or grade writes');
   console.log('OK: dated 60-day course, skipped syncs, same-day changes, cross-year, leap day, rollover and read-only rendering');
   console.log('OK: non-aligned five-sentence windows, exact links, days 1-61, wraparound, backup and manual sync');
   console.log('OK: selecting any group, same-day switch and return, backup conflict, 100 to 01');

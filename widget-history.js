@@ -24,7 +24,36 @@ const widgetArchive=(()=>{
     if(offset<0||ids.length!==5||!ids.every((n,i)=>lesson(n)===fiveCourse[(offset+i)%fiveCourse.length]))return 0;
     return offset+1;
   }
-  // A browser-only launch carries no archive. A manually matched date stays out of history.
+  // Only a confirmed start or a body link carrying that same selection sets this
+  // anchor. A new assignment, a backup or a tab's old tap cannot restart the clock.
+  const selectionKey='mychn.widget.selection.v1';
+  let unsaved=null;
+  function validSelection(s,today){
+    return Number.isInteger(s?.number)&&s.number>=1&&s.number<=fiveCourse.length&&
+      Number.isInteger(s.start)&&s.start>0&&s.start<=today&&Number.isSafeInteger(s.rev)&&
+      // The widget uses a local epoch day and a UTC timestamp (UTC−12 to UTC+14).
+      s.rev>=s.start*86400000-14*3600000&&s.rev<(s.start+1)*86400000+12*3600000;
+  }
+  function selection(today){
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(selectionKey))}catch{}
+    if(validSelection(unsaved,today)&&(!validSelection(saved,today)||unsaved.rev>saved.rev))return unsaved;
+    return validSelection(saved,today)?saved:null;
+  }
+  function syncStart(number,start,rev,item){
+    const today=todayIndex(),next={number,start,rev};
+    if(!validSelection(next,today)||rev>Date.now()+60000)return false;
+    if(item&&!advance(number,start,today,'selection').lessons.includes(item))return false;
+    const previous=selection(today);
+    if(previous&&rev<=previous.rev)return rev===previous.rev&&number===previous.number&&start===previous.start;
+    try{
+      localStorage.setItem(selectionKey,JSON.stringify(next));
+      unsaved=null;
+    }catch{unsaved=next;$('storage').hidden=false}
+    rememberTap(null);
+    return true;
+  }
+  // Older browser-only links may still need a manual date. Keep it out of history.
   function setSchedule(set,day){
     if(!Number.isInteger(set)||set<1||set>fiveCourse.length/5||![1,2,3].includes(day))return false;
     return setStart((set-1)*5+1,day);
@@ -39,7 +68,7 @@ const widgetArchive=(()=>{
       return true;
     }catch{return false}
   }
-  // Browser links may specify the first display number, never the history or start day.
+  // Legacy browser links may specify just the first display number.
   // Keep only a same-day selection for this tab. Never invent a three-day record.
   const tapKey='mychn.widget.tap.v1';
   let tapped=null;
@@ -54,7 +83,7 @@ const widgetArchive=(()=>{
   function currentCourse(archive=read()){
     const today=todayIndex();
     const schedule=scheduledCourse(archive,today);
-    if(tapped?.day!==today)return schedule;
+    if(schedule?.origin==='selection'||tapped?.day!==today)return schedule;
     const index=fiveCourse.findIndex(r=>r.id===tapped.id);
     if(index<0)return schedule;
     let number=tapped.number;
@@ -65,6 +94,8 @@ const widgetArchive=(()=>{
     return {...block(number),source:'tap'};
   }
   function scheduledCourse({sets,restart},today){
+    const selected=selection(today);
+    if(selected)return advance(selected.number,selected.start,today,'selection');
     // Build 22 and 23 may have the same start date after an upgrade.
     // Only an exact, ordered match of all five active IDs is a course anchor.
     let first,confirmed;
@@ -95,10 +126,14 @@ const widgetArchive=(()=>{
       }
     }
     if(!confirmed)return null;
+    return advance(confirmed,first,today,source);
+  }
+  function advance(confirmed,first,today,origin){
     const periods=Math.floor((today-first)/3);
     const number=(confirmed-1+periods*5)%fiveCourse.length+1;
     const start=first+periods*3;
-    return {...block(number),day:today-start+1,from:date(start),to:date(start+2),anchor:first,origin:source,source:periods?'estimate':source};
+    return {...block(number),day:today-start+1,from:date(start),to:date(start+2),anchor:first,origin,
+      source:origin==='selection'?'widget':periods?'estimate':origin};
   }
   // Reconstruct the selected sequence from dated assignments, without creating history.
   // An older row is part of this run only if its day AND first ID fit the same cadence.
@@ -114,7 +149,7 @@ const widgetArchive=(()=>{
     if(now?.day){
       const currentDay=today-now.day+1;
       let anchor=currentDay;
-      if(now.origin==='manual'){
+      if(now.origin==='manual'||now.origin==='selection'){
         anchor=now.anchor;
       }else{
         for(let i=0;i<archive.sets.length;i++){
@@ -276,11 +311,12 @@ const widgetArchive=(()=>{
     }
   };
   window.addEventListener('storage',e=>{
-    if(e.key!==key&&e.key!==scheduleKey&&e.key!==null)return;
+    if(e.key!==key&&e.key!==scheduleKey&&e.key!==selectionKey&&e.key!==null)return;
+    if(e.key===selectionKey||e.key===null)unsaved=null;
     if(e.key===scheduleKey||e.key===null||scheduledCourse(read(),todayIndex())?.source==='widget')rememberTap(null);
     if(e.key!==scheduleKey&&!$('widgetLog').hidden)show('',true);
     if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
     if(!$('speaking').hidden)speaking.refreshWidget();
   });
-  return {read,merge,receive,show,currentCourse,coursePlan,setSchedule,setStart,rememberTap};
+  return {read,merge,receive,show,currentCourse,coursePlan,setSchedule,setStart,syncStart,rememberTap};
 })();

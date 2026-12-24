@@ -104,7 +104,7 @@ const speaking=(()=>{
     if(!list.length){
       // Never fall back to an unrelated group if the device has no current widget record.
       root.innerHTML='<div class="listenNav">'+picker+'</div><section class="listenPanel">'+
-        '<p>위젯의 5문장을 확인하려면 위젯 본문을 눌러 MY CHN을 열거나 묶음과 일차를 맞춰 주세요.</p>'+
+        '<p>위젯에서 시작 번호를 고르고 ‘여기서 시작’을 누르면 5문장과 일정이 자동으로 연결돼요.</p>'+
         '<button id="speakSetup" class="soft">위젯 5문장 맞추기 ›</button></section>';
       $('speakGroup').onchange=selectGroup;
       $('speakSetup').onclick=()=>{

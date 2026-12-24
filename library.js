@@ -93,11 +93,11 @@ const libraryViews=(()=>{
   const shortDate=date=>date.slice(5).replace('-','.');
   const period=g=>g.start+'~'+g.finish+'일차';
   const dates=g=>g.from?shortDate(g.from)+'~'+shortDate(g.to):'';
-  const planLabel=now=>now?.source==='estimate'?'위젯 예상':now?.source==='manual'?'직접 맞춤':'현재 위젯';
+  const planLabel=now=>now?.origin==='selection'?'위젯 자동 연동':now?.source==='estimate'?'위젯 예상':now?.source==='manual'?'직접 맞춤':'현재 위젯';
   let lastPlanKey='';
   function showCalendar(plan){
     const {groups,day,from,to,now,firstNumber}=plan;
-    const key=[from,to,day,firstNumber,now?.source].join('/');
+    const key=[from,to,day,firstNumber,now?.source,now?.origin].join('/');
     if(key===lastPlanKey)return;
     lastPlanKey=key;
     const active=groups.find(g=>g.current);
@@ -110,7 +110,7 @@ const libraryViews=(()=>{
     $('coursePlanHead').innerHTML='<div class="planTitle"><strong>'+heading+'</strong><span>'+tag+'</span></div>'+
       '<div class="planDates">'+String(firstNumber).padStart(2,'0')+'번 시작 · '+span+'</div>'+
       (day?'<div class="planTrack" aria-hidden="true">'+groups.map(g=>'<i class="'+(g.current?'today':g.finish<day?'past':'')+'"></i>').join('')+'</div>':'')+
-      summary+(!day?'<p>위젯 본문을 누르거나 <button type="button" class="bare" id="matchDates">날짜 맞추기</button>로 학습 기간을 확인하세요.</p>':'');
+      summary+(!day?'<p>위젯에서 ‘여기서 시작’을 누르면 날짜가 자동으로 맞춰져요. <button type="button" class="bare" id="matchDates">직접 날짜 맞추기</button></p>':'');
     if(!day&&now?.number){
       syncSet.value=String(now.number);
       syncDay.value='';
@@ -124,7 +124,8 @@ const libraryViews=(()=>{
         '<span aria-hidden="true">›</span></button>').join('');
   }
   function openCalendar(){
-    openCourse('');
+    // Opening a schedule must not write a possibly stale snapshot of another tab's grades.
+    openCourse('',undefined,false);
     calendar.open=true;
     planCard.scrollIntoView({block:'start'});
     calendar.querySelector('summary').focus({preventScroll:true});
@@ -201,13 +202,13 @@ const libraryViews=(()=>{
     $('courseClear').disabled=!(search.value||set||selectedStage);
     $('courseRows').innerHTML=html||'<p class="empty">맞는 문장이 없어요. 검색어나 묶음을 바꿔 보세요.</p>';
   }
-  function openCourse(q,id){
+  function openCourse(q,id,saveTab=true){
     if(q!==undefined){search.value=q;bundle.value='';selectedStage=0}
     if(id&&!$('courseRows').querySelector('a[href="#speak/'+id+'"]')){
       search.value=bundle.value='';selectedStage=0;
     }
     shelf('speakingList');
-    if(current!=='library'){goTab('library');save()}
+    if(current!=='library'){goTab('library');if(saveTab)save()}
     if(id){
       const link=$('courseRows').querySelector('a[href="#speak/'+id+'"]');
       if(link){link.focus({preventScroll:true});link.scrollIntoView({block:'center'})}
