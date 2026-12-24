@@ -398,6 +398,28 @@ console.log('OK: batches 5–12, Shorts, channel aliases, custom notes and remov
   assert.deepEqual(Array.from(rows('중드 편').filter(r=>r.kind==='videos'),r=>r.item),[drama[0],drama[2]]);
   assert.equal(videoEntry(drama[2]).number,'03');
   console.log('OK: three drama videos, five time ranges, stable edit indices and filtered segments');
+
+  const vocabIds=['MYUX6HFXKxc','Pi2lV3H_6gM','JkdKGzWwa6U','ahU3yQ-Rzqo','cqIhBVsstsY','lhfMDNycmsk','v-Nk41XXt7M'];
+  const vocab=vocabIds.map(id=>({url:'https://youtu.be/'+id+'?si=old',category:'단어 공부'}));
+  const myWord={url:'https://example.org/word',category:'단어 공부',name:'내 단어'};
+  videos.push(vocab[6],myWord,...vocab.slice(0,6).reverse());
+  const storedWords=videos.slice();
+  const wordRows=rows('단어 공부');
+  assert.equal(videoCourses.get('단어 공부').tab,null);
+  assert.deepEqual(Array.from(wordRows,r=>r.item),[vocab[0],myWord,...vocab.slice(1)]);
+  assert(wordRows.every(r=>!r.tab&&r.item===videos[r.i]));
+  assert.deepEqual(vocab.map(v=>videoEntry(v).number),['01','02','03','04','05','06','07']);
+  assert.deepEqual(vocab.flatMap(v=>videoEntry(v).steps),[1,2,2,3,4,4,5]);
+  const wordHTML=sections(Array.from(wordRows,r=>r.item),'단어 공부');
+  assert.equal((wordHTML.match(/학습 포인트/g)||[]).length,5);
+  assert.match(wordHTML,/그 밖의 단어 공부 자료/);
+  assert.match(wordHTML,/幅\(fú\).*2성/);
+  const adverb=sections([vocab[5]],'단어 공부');
+  assert.match(adverb,/data-step="4".*06<\/section>/);
+  assert.equal((adverb.match(/학습 포인트/g)||[]).length,1);
+  assert.deepEqual(videos,storedWords);
+  assert.equal(videoEntry({...vocab[1],category:'개인'}),undefined);
+  console.log('OK: vocabulary in the library, five stages, seven stable numbers and original edit indices');
 }
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);

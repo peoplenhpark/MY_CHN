@@ -120,7 +120,8 @@
 </section>
 <section id="libraryAll" class="box" hidden aria-labelledby="allHeading">
   <div class="spread">
-    <h2 id="allHeading">전체 목록 <span id="allCount" class="chip" role="status"></span></h2>
+    <h2 id="allHeading" tabindex="-1">전체 목록 <span id="allCount" class="chip" role="status"></span></h2>
+    <button id="vocabOpen" class="bare videoJump" aria-controls="allRows" hidden>단어 공부 5단계 ›</button>
     <button id="clearLibrary" class="bare">필터 초기화</button>
   </div>
   <div class="libraryFilters">
@@ -878,6 +879,23 @@ defineVideoCourse('듣기','listening',[
    point:'집중해서 들은 구간을 가볍게 반복해 들으세요. 긴 대화에서 주제가 바뀌는 지점을 찾고, 기억에 남는 세부 내용을 넣어 중국어로 짧게 요약해 보세요.',
    ids:['wM6JjXC2wqM']}
 ]);
+defineVideoCourse('단어 공부',null,[
+  {title:'기초 어휘와 효과적인 단어 암기법',
+   point:'이야기 속 장면에 단어를 연결하고 한자·병음·성조·뜻을 함께 익히세요. 한국어 뜻만 보고 중국어로 말한 뒤, 영상 08:25부터 발음을 점검하세요.',
+   ids:['MYUX6HFXKxc']},
+  {title:'일상 회화 필수 단어와 예문 활용',
+   point:'먼저 다섯 단어의 문장 속 위치와 함께 쓰이는 표현을 살펴보세요. 이어서 10일 동안 하루 10단어와 예문 10개씩 익히고, 예문을 내 이야기로 바꿔 말해 보세요.',
+   ids:['Pi2lV3H_6gM','JkdKGzWwa6U']},
+  {title:'양사와 명사의 자연스러운 결합',
+   point:'사물의 모양과 특징에 맞는 양사를 골라 숫자·양사·명사를 한 덩어리로 말해 보세요. 주문하거나 장을 보는 상황에서 연습하세요. 一幅画(그림 한 폭)의 幅(fú)는 2성이에요.',
+   ids:['ahU3yQ-Rzqo']},
+  {title:'형용사와 부사를 활용한 표현력 확장',
+   point:'형용사를 반대말과 짝지어 사람의 감정이나 사물의 상태를 묘사하세요. 같은 문장에 정도·빈도·시간을 나타내는 부사를 넣고 어순과 뜻의 변화를 확인하세요.',
+   ids:['cqIhBVsstsY','lhfMDNycmsk']},
+  {title:'유사어 구별과 상황에 맞는 어휘 선택',
+   point:'한국어 뜻이 비슷한 단어들이 각각 어떤 표현과 함께 쓰이는지 예문으로 비교하세요. 상황과 상대에 맞는 단어를 골라 한 문장씩 직접 말해 보세요.',
+   ids:['v-Nk41XXt7M']}
+]);
 function videoEntry(video,course){
   if(!video)return;
   const category=categoryName(video.category);
@@ -1137,19 +1155,20 @@ choices('rr',[1,2,3,5,7,10],'회');$('rr').value=$('repeat').value;$('rl').value
 $('sounds').onclick=e=>{let k=e.target.dataset.play;if(k==null)return;stop();txt('rstatus','');audio(drills[k].zh,()=>{})};
 $('speakAll').onclick=()=>practiceSection(activeDrills(),'rl','rr');
 $('soundSwitch').onclick=e=>{if(e.target.dataset.initial){selectSound(e.target.dataset.initial);renderReview()}};
-function jumpToRelated(){
-  $('relatedHeading').focus({preventScroll:true});
+function jumpToSection(section){
+  $(section.getAttribute('aria-labelledby')).focus({preventScroll:true});
   const nav=$('lessonNav');
   const offset=getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0;
-  window.scrollBy(0,$('related').getBoundingClientRect().top-offset-12);
+  window.scrollBy(0,section.getBoundingClientRect().top-offset-12);
 }
 for(const course of videoCourses.values()){
+  if(!course.tab)continue; // Some courses are available only in the library.
   const tab=$(course.tab);
   for(const tag of tab.querySelectorAll('.videoRef')){
     const entry=course.index.get(videoKey(tag.closest('.lessonhead').querySelector('a').href));
     tag.textContent=(entry?entry.steps[0]+'단계 · 영상 '+entry.number:course.category)+'　/　';
   }
-  tab.querySelector('.videoJump').onclick=jumpToRelated;
+  tab.querySelector('.videoJump').onclick=()=>jumpToSection($('related'));
 }
 selectSound('r');
 function endSession(){

@@ -33,6 +33,7 @@ const libraryViews=(()=>{
   const types={speaking:'말하기',videos:'추천 영상',sites:'추천 사이트',culture:'문화',home:'내 문장'};
   const statuses={linked:'탭 연결',external:'원본만',personal:'내 문장'};
   const kind=$('allKind'),category=$('allCategory'),status=$('allLink'),query=$('allQuery');
+  const vocabCategory='단어 공부';
   const linkType=r=>r.kind==='home'?'personal':r.tab?'linked':'external';
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   let rows=[];
@@ -181,7 +182,11 @@ const libraryViews=(()=>{
     const filtered=matched.length!==rows.length;
     txt('allCount',filtered?matched.length+' / '+rows.length:rows.length+'건');
     $('allEmpty').hidden=!!matched.length;
-    $('clearLibrary').disabled=!(kind.value||category.value||status.value||query.value);
+    const unfiltered=!(kind.value||category.value||status.value||query.value);
+    const showVocab=unfiltered&&rows.some(r=>r.kind==='videos'&&r.category===vocabCategory&&videoEntry(r.item));
+    $('vocabOpen').hidden=!showVocab;
+    $('clearLibrary').hidden=showVocab;
+    $('clearLibrary').disabled=unfiltered;
     $('allRows').innerHTML=resourceList(matched,false,videoCourses.get(category.value));
   }
   function choicesFor(select,title,options){
@@ -236,7 +241,15 @@ const libraryViews=(()=>{
   $('editor').addEventListener('close',()=>{
     if(current==='library'&&!$('libraryAll').hidden)showAll();
   });
-  $('clearLibrary').onclick=()=>{reset();render()};
+  $('vocabOpen').onclick=()=>{
+    category.value=vocabCategory;
+    render();
+    jumpToSection($('libraryAll'));
+  };
+  $('clearLibrary').onclick=()=>{
+    reset();render();
+    if(!$('vocabOpen').hidden)$('vocabOpen').focus({preventScroll:true});
+  };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
   return {showAll,showRelated,showCourse,openCourse};
 })();
