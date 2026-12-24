@@ -739,6 +739,29 @@ for(const [i,r] of fiveCourse.entries()){
   assert.equal(current().set,2);
   assert.equal(JSON.stringify(course),historyBefore);
   assert.deepEqual([...widgetArchive.read().stars],[155]);
+  // A new selection may return to an existing set from today. Only the direct
+  // widget transmission is authoritative if a backup has a conflicting anchor.
+  const rows=[pack(2,today)];
+  let priorBackup;
+  for(const set of [5,20,2,5,1,20]){
+    const selected=pack(set,today);
+    const oldIndex=rows.indexOf(selected);
+    if(oldIndex>=0)rows.splice(oldIndex,1);
+    rows.unshift(selected);
+    widgetArchive.receive(rows.join('.'),fiveCourse[set*5-1]);
+    if(priorBackup)widgetArchive.merge(priorBackup);
+    assert.equal(current().source,'widget');
+    assert.equal(current().set,set);
+    assert.equal(current().day,1);
+    assert.deepEqual([...widgetArchive.read().sets].slice(0,rows.length),rows);
+    assert.equal(widgetArchive.read().sets.length,rows.length+3);
+    assert.deepEqual([...widgetArchive.read().stars],[155]);
+    priorBackup=widgetArchive.read();
+  }
+  today+=3;
+  assert.equal(current().set,1);
+  assert.equal(JSON.stringify(course),historyBefore);
+  console.log('OK: selecting any group, same-day switch and return, backup conflict, 100 to 01');
   console.log('OK: day-one widget restart, saved archive, stars, restored schedule, day four and unchanged grades');
   console.log('OK: exact tapped sentence across 100 widget links, no synthetic history, expiry and sync');
   console.log('OK: widget groups, 60 days, no duplicates, legacy, missing, conflict, date rollover and manual match');

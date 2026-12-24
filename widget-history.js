@@ -57,7 +57,7 @@ const widgetArchive=(()=>{
       if(start!==first)break;
       const set=activeSet(ids);
       if(!set)continue;
-      // The widget sends its restarted first set before the earlier set from the same day.
+      // The widget sends the selected set before earlier sets from the same day.
       if(s===restart){confirmed=set;break}
       if(confirmed&&confirmed!==set){confirmed=0;break}
       confirmed=set;
@@ -99,7 +99,7 @@ const widgetArchive=(()=>{
     const rows=clean(sets).sort((a,b)=>parseInt(b,10)-parseInt(a,10));
     const seen=new Set(rows.flatMap(s=>s.split('-').slice(1).map(Number)));
     const data={sets:rows,stars:[...new Set(Array.isArray(stars)?stars.filter(n=>seen.has(n)):[])]};
-    if(rows.includes(restart)&&activeSet(restart.split('-').slice(1).map(Number))===1){
+    if(rows.includes(restart)&&activeSet(restart.split('-').slice(1).map(Number))>0){
       data.restart=restart;
       // Keep the restart ahead of any other assignment on that date, including after restore.
       const i=rows.indexOf(restart),first=rows.findIndex(s=>parseInt(s,10)===parseInt(restart,10));
@@ -120,12 +120,15 @@ const widgetArchive=(()=>{
     try{localStorage.setItem(key,JSON.stringify(data));return true}
     catch{$('storage').hidden=false;return false}
   }
-  function merge(incoming){
+  function merge(incoming,fromWidget=false){
     if(!Array.isArray(incoming?.sets))return 0;
     const old=read();
     const stars=Array.isArray(incoming.stars)?incoming.stars:[];
     const marker=incoming.restart&&normalize(incoming.sets,[],incoming.restart).restart;
-    const restart=marker&&(!old.restart||parseInt(marker,10)>parseInt(old.restart,10))?marker:old.restart;
+    // A new selection can replace today's anchor even if both rows already exist.
+    // Importing a backup for the same date must not undo a newer selection.
+    const delta=parseInt(marker,10)-parseInt(old.restart,10);
+    const restart=marker&&(!old.restart||delta>0||(fromWidget&&delta===0))?marker:old.restart;
     const next=normalize(old.sets.concat(incoming.sets),old.stars.concat(stars),restart);
     if(next.sets.length===old.sets.length&&next.stars.length===old.stars.length&&next.restart===old.restart)return 0;
     return saveLog(next)?next.sets.length-old.sets.length:-1;
@@ -138,7 +141,7 @@ const widgetArchive=(()=>{
     const [head,prior]=sets;
     const restart=prior&&head!==prior&&parseInt(head,10)===parseInt(prior,10)?head:undefined;
     const batch=normalize(sets,[],restart);
-    const added=merge(batch);
+    const added=merge(batch,true);
     const incoming=scheduledCourse(batch,todayIndex());
     if(incoming?.source==='widget'){
       // A current widget link is sufficient even if an old backup conflicts, or storage is full.
