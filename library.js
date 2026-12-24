@@ -33,7 +33,7 @@ const libraryViews=(()=>{
   const types={speaking:'말하기',videos:'추천 영상',sites:'추천 사이트',culture:'문화',home:'내 문장'};
   const statuses={linked:'탭 연결',external:'원본만',personal:'내 문장'};
   const kind=$('allKind'),category=$('allCategory'),status=$('allLink'),query=$('allQuery');
-  const vocabCategory='단어 공부';
+  const shortcuts=[['vocabOpen','단어 공부'],['methodOpen','공부 방법론']];
   const linkType=r=>r.kind==='home'?'personal':r.tab?'linked':'external';
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   let rows=[];
@@ -183,9 +183,12 @@ const libraryViews=(()=>{
     txt('allCount',filtered?matched.length+' / '+rows.length:rows.length+'건');
     $('allEmpty').hidden=!!matched.length;
     const unfiltered=!(kind.value||category.value||status.value||query.value);
-    const showVocab=unfiltered&&rows.some(r=>r.kind==='videos'&&r.category===vocabCategory&&videoEntry(r.item));
-    $('vocabOpen').hidden=!showVocab;
-    $('clearLibrary').hidden=showVocab;
+    for(const [id,subject] of shortcuts){
+      $(id).hidden=!unfiltered||!rows.some(r=>r.kind==='videos'&&r.category===subject&&videoEntry(r.item));
+    }
+    const showShortcuts=shortcuts.some(([id])=>!$(id).hidden);
+    $('courseShortcuts').hidden=!showShortcuts;
+    $('clearLibrary').hidden=showShortcuts;
     $('clearLibrary').disabled=unfiltered;
     $('allRows').innerHTML=resourceList(matched,false,videoCourses.get(category.value));
   }
@@ -241,14 +244,19 @@ const libraryViews=(()=>{
   $('editor').addEventListener('close',()=>{
     if(current==='library'&&!$('libraryAll').hidden)showAll();
   });
-  $('vocabOpen').onclick=()=>{
-    category.value=vocabCategory;
-    render();
-    jumpToSection($('libraryAll'));
-  };
+  for(const [id,subject] of shortcuts){
+    $(id).onclick=()=>{
+      category.value=subject;
+      render();
+      jumpToSection($('libraryAll'));
+    };
+  }
   $('clearLibrary').onclick=()=>{
+    const previous=category.value;
     reset();render();
-    if(!$('vocabOpen').hidden)$('vocabOpen').focus({preventScroll:true});
+    const available=shortcuts.filter(([id])=>!$(id).hidden);
+    const target=available.find(([,subject])=>subject===previous)||available[0];
+    if(target)$(target[0]).focus({preventScroll:true});
   };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
   return {showAll,showRelated,showCourse,openCourse};

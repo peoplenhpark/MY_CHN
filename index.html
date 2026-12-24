@@ -121,8 +121,11 @@
 <section id="libraryAll" class="box" hidden aria-labelledby="allHeading">
   <div class="spread">
     <h2 id="allHeading" tabindex="-1">전체 목록 <span id="allCount" class="chip" role="status"></span></h2>
-    <button id="vocabOpen" class="bare videoJump" aria-controls="allRows" hidden>단어 공부 5단계 ›</button>
     <button id="clearLibrary" class="bare">필터 초기화</button>
+  </div>
+  <div id="courseShortcuts" role="group" aria-label="학습 순서 바로가기" hidden>
+    <button id="vocabOpen" class="soft" aria-controls="allRows" hidden>단어 공부 5단계 ›</button>
+    <button id="methodOpen" class="soft" aria-controls="allRows" hidden>공부 방법론 5단계 ›</button>
   </div>
   <div class="libraryFilters">
     <label class="librarySearch">
@@ -648,13 +651,15 @@ function channelKey(url){
       'UC_x80P9ENXiFDnkNRMmufKw':'@hongmeizhixing',
       'UCpCptm9uaD4s93YMAk5jiiw':'@mimi_chinese',
       'UCq1rXvnh1fPw6YCNbb4GcrQ':'@hongmei.studio',
-      'UC8isuoNMc7FW9bZNaeJ7ctg':'@입터지는중국어'
+      'UC8isuoNMc7FW9bZNaeJ7ctg':'@입터지는중국어',
+      'UCeR7HwTXYackQeVVLUczS6w':'@bangjoong_jane'
     };
     return Object.prototype.hasOwnProperty.call(handles,id)?handles[id]:'channel:'+id;
   }
   if(!/^(@|%40)/i.test(type))return url;
   try{return decodeURIComponent(type).normalize('NFC').toLowerCase()}catch{return type.toLowerCase()}
 }
+const janeVideo='https://www.youtube.com/watch?v=L80QQ9s_FNk';
 function addRecommendations(siteList,videoList){
   const channels=[
   {"name":"쓰이는 중국어만 알고싶다","url":"https://www.youtube.com/@langdyssja","category":"듣기","note":"빠른 중국어 듣기와 일상 인사 표현"},
@@ -730,7 +735,8 @@ const shelfDefaults=[
   {batch:11,url:'https://www.youtube.com/watch?v=pOpZbYr3R0c',name:'숫자로 성조를 익히고 에세이 따라 읽기',category:'발음 편',note:'홍미지행 중국어 발음랩 · 2:40 천천히 · 3:57 보통 속도'},
   {batch:11,url:'https://www.youtube.com/watch?v=q1PFyYTdzyU',name:'루쉰 명언으로 발음 다듬기',category:'발음 편',note:'홍미지행 중국어 발음랩'},
   {batch:11,url:'https://www.youtube.com/watch?v=tFziROEnm7Y',name:'‘요즘 어때요?’ 원어민 표현 5가지',category:'일상 편',note:'홍미지행 중국어 발음랩 · 회화 발음 교정 1편'},
-  {batch:12,url:'https://www.youtube.com/watch?v=aBBLePTeMOA',name:'빠른 중국어가 천천히 들리는 원리 · 중국어 귀뚫기 4단계',category:'듣기',note:'입터지는 중국어 · 03:07 귀뚫기 4단계 소개'}
+  {batch:12,url:'https://www.youtube.com/watch?v=aBBLePTeMOA',name:'빠른 중국어가 천천히 들리는 원리 · 중국어 귀뚫기 4단계',category:'듣기',note:'입터지는 중국어 · 03:07 귀뚫기 4단계 소개'},
+  {batch:13,url:janeVideo,name:'독학으로 중국어를 잘 듣게 된 방법 3가지',category:'공부 방법론',note:'방구석 중국어 · 듣기 훈련 10분 52초'}
 ];
 const shelfSites=[
   {batch:7,name:'一席YiXi',url:'https://www.youtube.com/@yixi2028/videos',category:'듣기',note:'다양한 주제의 중국어 강연 듣기'},
@@ -879,6 +885,28 @@ defineVideoCourse('듣기','listening',[
    point:'집중해서 들은 구간을 가볍게 반복해 들으세요. 긴 대화에서 주제가 바뀌는 지점을 찾고, 기억에 남는 세부 내용을 넣어 중국어로 짧게 요약해 보세요.',
    ids:['wM6JjXC2wqM']}
 ]);
+defineVideoCourse('공부 방법론',null,[
+  {title:'중국어 학습 방향과 단계별 공부 순서',
+   point:'현재 수준과 목표를 정하고 기초부터 실전 회화까지 공부 순서를 잡으세요. 지금 필요한 교재 하나를 고르고 배운 내용을 실제로 말할 시간을 정해 보세요.',
+   related:'발음편 → 어순편 → 단어 공부편 순서로 기초를 점검하세요.',
+   ids:['0vxM8ZEvKGw']},
+  {title:'중국어의 특성과 효과적인 독학 원리',
+   point:'예문에서 단어의 위치와 문장 구조를 확인하세요. 주어나 목적어를 바꿔 새 문장을 만들고, 혼자 말할 때 자주 틀리는 부분을 찾아보세요.',
+   related:'어순편의 문장에 단어 공부편에서 익힌 표현을 넣어 말해 보세요.',
+   ids:['U4vEOqFxcD8']},
+  {title:'중국어가 들리지 않는 원인과 듣기 훈련법',
+   point:'아는 단어를 놓쳤다면 성조·경성·얼화와 빠르게 말할 때의 생략·축약을 확인하세요. 짧은 문장을 의미 단위로 집중해서 듣고, 익숙해지면 전체를 편하게 반복해 들으세요.',
+   related:'듣기편 1단계 영상 01 ‘중국어 귀뚫기 4단계’와 함께 연습하세요.',
+   ids:['zSBC-qQM0rk','L80QQ9s_FNk']},
+  {title:'듣기에서 말하기로 연결하는 실전 훈련법',
+   point:'원문을 먼저 듣고 의미 단위로 끊어 읽으세요. 핵심 표현을 적고 원어민의 억양과 속도에 맞춰 따라 한 뒤, 원문을 가리고 말해 보세요.',
+   related:'듣기편 → 말하기편 → 일상편 → 중드편 순서로 연습하며 배운 문장을 상황에 맞게 바꿔 보세요.',
+   ids:['29mCJIpSf7I']},
+  {title:'실전 회화 능력 향상과 지속적인 학습 습관 완성',
+   point:'자주 쓰는 문장을 골라 매일 질문하고 답해 보세요. 하루를 중국어로 짧게 이야기하거나 일기로 쓰고, 막힌 표현은 다음 날 다시 말해 보세요.',
+   related:'말하기 100문장과 내 문장에서 연습할 표현을 고르세요. 위젯으로 매일 말하고 오늘 복습에서 확인하세요.',
+   ids:['IZBXug4J9eo']}
+]);
 defineVideoCourse('단어 공부',null,[
   {title:'기초 어휘와 효과적인 단어 암기법',
    point:'이야기 속 장면에 단어를 연결하고 한자·병음·성조·뜻을 함께 익히세요. 한국어 뜻만 보고 중국어로 말한 뒤, 영상 08:25부터 발음을 점검하세요.',
@@ -925,10 +953,12 @@ function courseSections(course,rows,getVideo,renderList){
   let html=segmentCount>videoCount?'<p class="segmentSummary">영상 '+videoCount+'편 · 학습 구간 '+segmentCount+'개</p>':'';
   course.stages.forEach((stage,i)=>{
     if(!groups[i].length)return;
-    const {title,point}=stage;
+    const {title,point,related}=stage;
     html+='<section class="pronStage" data-step="'+(i+1)+'">'+
       '<div class="pronIntro"><h3><span>'+(i+1)+'단계</span>'+title+'</h3>'+
-      '<p><b>학습 포인트</b> '+point+'</p></div>'+renderList(groups[i],studySegment(stage))+'</section>';
+      '<p><b>학습 포인트</b> '+point+'</p>'+
+      (related?'<p class="studyRelated"><b>관련 학습편</b> '+related+'</p>':'')+
+      '</div>'+renderList(groups[i],studySegment(stage))+'</section>';
   });
   if(other.length){
     const label=other.every(r=>r.kind==='sites')?'추천 사이트':'그 밖의 '+course.category.replace(' 편','')+' 자료';
@@ -1008,7 +1038,6 @@ const restored=st.sceneVersion===2?st.scene:st.scene===5?'all':st.scene===6?'rev
 if(['all','review'].includes(restored)||(Number.isInteger(restored)&&sceneNames[restored]))scene=restored;
 loadDrama(st.drRows);if(!st.dramaAdded&&!sites.some(s=>s.url===drSite.url))sites.push(drSite);if(st.dramaAdded&&['sounds','syntax','listening','speaking','daily','drama','library'].includes(st.current))current=st.current}catch{}
 const janeSite={name:'방구석 중국어',url:'https://www.youtube.com/@BangJoong_Jane',category:'공부 방법론',note:'강력 추천 · 독학으로 중국어 듣기를 향상한 세 가지 방법'};
-const janeVideo='https://www.youtube.com/watch?v=L80QQ9s_FNk';
 function installStudySite(items,batch=0){
   if(batch>=4)return;
   const exists=items.some(s=>channelKey(s.url)===channelKey(janeSite.url)||

@@ -661,6 +661,12 @@ body.practicing #related {display:none;}
 #libraryAll,#related {padding-block:14px 6px;}
 #clearLibrary,#relatedOpen {font-size:14px;color:var(--brand);min-height:44px;padding:6px 0;}
 #clearLibrary:disabled {color:var(--quiet);opacity:.72;}
+#courseShortcuts {display:flex;gap:8px;margin:10px 0 12px;}
+#courseShortcuts button {flex:1;min-width:0;min-height:44px;padding:8px 3px;font-size:14px;}
+@media(max-width:359px) {
+  #courseShortcuts {gap:5px;}
+  #courseShortcuts button {font-size:13px;}
+}
 .libraryFilters {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,140px);gap:8px;margin:8px 0 16px;}
 .libraryFilters select,.libraryFilters input {width:100%;min-height:44px;min-width:0;margin:0;padding:8px;}
 .librarySearch {position:relative;display:flex;min-width:0;}
@@ -693,6 +699,8 @@ body.practicing #related {display:none;}
 .pronIntro h3 span {flex:none;color:white;background:var(--brand);font-size:14px;line-height:1.5;padding:3px 9px;border-radius:7px;}
 .pronIntro p {margin:9px 0 0;font-size:16px;line-height:1.6;color:#3f506d;text-wrap:pretty;}
 .pronIntro b {color:var(--brand);font-weight:700;margin-right:4px;}
+.pronIntro .studyRelated {border-top:1px solid #d9e1f2;padding-top:9px;color:#3c5267;}
+.pronIntro .studyRelated b {color:#15695e;}
 .pronMore {margin:20px 0 8px;}
 .pronStage .resourceRow:first-child {border-top:0;}
 .pronNo {flex:none;white-space:nowrap;color:var(--brand);font-weight:750;font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;}
@@ -731,8 +739,8 @@ body.practicing #related {display:none;}
   #clearLibrary,#relatedOpen {font-size:13px;}
 }
 @media(max-width:359px) {
-  .libraryFilters {gap:4px;}
-  .libraryFilters select {font-size:13px;}
+  .libraryFilters {gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);}
+  .libraryFilters select {font-size:13px;padding-inline:4px;}
 }
 
 /* Speaking collection in the library */
