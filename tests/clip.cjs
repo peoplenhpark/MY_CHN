@@ -1,0 +1,161 @@
+'use strict';
+// Run with node tests/clip.cjs. No third-party account, network or device data.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const file=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const lessons=vm.runInNewContext(file('five.js')+'\nfiveCourse');
+const code=new vm.Script(file('clip.js')+'\noriginalAudio');
+
+async function fixture({yt,range:[a,b],zh}){
+  let now=0,seq=0;
+  const timers=new Map(),nodes={},players=[],starts=[],events={};
+  function timer(fn,delay,repeat=false){
+    timers.set(++seq,{fn,due:now+delay,repeat:repeat?delay:0});
+    return seq;
+  }
+  function advance(ms){
+    const end=now+ms;
+    for(;;){
+      const hit=[...timers.entries()].filter(([,t])=>t.due<=end).sort((x,y)=>x[1].due-y[1].due)[0];
+      if(!hit)break;
+      const [id,t]=hit;
+      now=t.due;
+      if(t.repeat)t.due+=t.repeat;else timers.delete(id);
+      t.fn();
+    }
+    now=end;
+  }
+  const get=k=>nodes[k]??={replaceChildren(){}};
+  const host={querySelector:get,querySelectorAll:()=>[],replaceChildren(){}};
+  const document={hidden:false,addEventListener:(k,fn)=>events[k]=fn,removeEventListener:k=>delete events[k]};
+  class Player{
+    constructor(el,config){
+      this.e=config.events;
+      this.time=0;
+      this.state=-1;
+      assert.equal(config.videoId,yt);
+      players.push(this);
+    }
+    getDuration(){return 4000}
+    getAvailablePlaybackRates(){return []}
+    getCurrentTime(){return this.time}
+    getPlayerState(){return this.state}
+    getPlaybackRate(){return 1}
+    enter(state){this.state=state;this.e.onStateChange({data:state})}
+    loadVideoById(args){
+      assert.equal(args.videoId,yt);
+      if(yt==='n37Ebggrz6E')assert(!('endSeconds' in args));
+      else assert.equal(args.endSeconds,b);
+      this.seekTo(args.startSeconds);
+      this.playVideo();
+    }
+    seekTo(t){assert.equal(t,a);this.time=t}
+    playVideo(){starts.push(this.time);this.enter(1)}
+    pauseVideo(){this.enter(2)}
+    destroy(){this.destroyed=true}
+  }
+  const context={Date:{now:()=>now},URL,URLSearchParams,document,location:{origin:'https://test.invalid'},
+    window:{YT:{Player}},reviewKey:()=>zh,localStorage:{getItem:()=>null},setTimeout:timer,setInterval:(fn,ms)=>timer(fn,ms,true),
+    clearTimeout:k=>timers.delete(k),clearInterval:k=>timers.delete(k)};
+  const app=code.runInNewContext(context);
+  const clip=app.mount(host,'https://www.youtube.com/watch?v='+yt+'&start='+a+'&end='+b,zh,null,()=>{},5);
+  clip.play();
+  await Promise.resolve();
+  const current=()=>players.at(-1);
+  current().e.onReady();
+  const status=()=>get('.clipStatus').textContent;
+  function pass(n,pauseAtEnd=false){
+    const p=current();
+    assert.equal(status(),'영상 반복 '+n+' / 5');
+    assert.equal(p.time,a);
+    for(let t=a+0.1;t<b-0.02;t+=0.1){p.time=t;advance(100)}
+    p.time=b;
+    if(pauseAtEnd)p.enter(2);
+    else advance(30);
+    assert.equal(p.state,2);
+    // A PAUSED event followed by ENDED should not advance two passes.
+    p.enter(0);
+    advance(330);
+    assert.equal(status(),n===5?'5회 완료':'영상 반복 '+(n+1)+' / 5');
+  }
+  function dispose(){
+    clip.destroy();
+    assert.equal(timers.size,0);
+    assert(!events.visibilitychange);
+  }
+  return {status,pass,current,advance,players,starts,dispose,clip,events,document,get};
+}
+
+(async()=>{
+  const long=lessons.filter(r=>r.yt==='n37Ebggrz6E');
+  assert.equal(long.length,39);
+  for(const r of lessons){
+    const f=await fixture(r);
+    for(let n=1;n<=5;n++)f.pass(n,n%2===1);
+    assert.deepEqual(f.starts,Array(5).fill(r.range[0]));
+    f.dispose();
+  }
+  console.log('PASS 100 original ranges, five full passes, PAUSED before ENDED, no double count');
+  for(const r of long){
+    for(let interrupted=1;interrupted<=5;interrupted++){
+      const f=await fixture(r);
+      for(let n=1;n<interrupted;n++)f.pass(n);
+      const old=f.current();
+      old.time+=0.1;
+      f.advance(120);
+      old.e.onError({data:5});
+      assert(old.destroyed);
+      assert.equal(f.players.length,2);
+      f.current().e.onReady();
+      old.enter(1);
+      old.enter(0);
+      old.e.onError({data:5});
+      for(let n=interrupted;n<=5;n++)f.pass(n);
+      assert.equal(f.starts.length,6); // one interrupted, five complete
+      f.dispose();
+    }
+  }
+  console.log('PASS 195 recoveries at every round, stale iframe events ignored');
+  const r=long[0];
+  {
+    const f=await fixture(r);
+    f.pass(1);
+    f.current().time=r.range[1]+0.2;
+    f.advance(32);
+    assert.equal(f.current().time,r.range[0]);
+    f.advance(24);
+    for(let n=2;n<=5;n++)f.pass(n);
+    assert.equal(f.starts.length,6);
+    f.dispose();
+  }
+  {
+    const f=await fixture(r);
+    f.current().enter(3);
+    f.advance(13000);
+    assert.equal(f.players.length,2);
+    f.clip.pause();
+    f.current().e.onReady();
+    assert.equal(f.starts.length,1);
+    f.dispose();
+  }
+  {
+    const f=await fixture(r);
+    f.pass(1);
+    f.current().e.onError({data:5});
+    f.current().e.onReady();
+    f.current().e.onError({data:5});
+    assert.match(f.status(),/오류 5/);
+    f.get('.clipPlay').onclick();
+    for(let n=2;n<=5;n++)f.pass(n);
+    f.dispose();
+  }
+  {
+    const f=await fixture(r);
+    f.document.hidden=true;
+    f.events.visibilitychange();
+    f.advance(24000);
+    assert.equal(f.starts.length,1);
+    assert.equal(f.current().state,2);
+    f.dispose();
+  }
+  console.log('PASS skipped interval correction, stall timeout, cancel, manual retry and app hidden');
+})().catch(e=>{console.error(e);process.exitCode=1});

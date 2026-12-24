@@ -66,6 +66,10 @@ const originalAudio=(()=>{
     if(!clip)return;
     const storage='mychn.clip.'+clip.id+'.'+clip.a+'.'+clip.b+'.'+reviewKey(phrase);
     let {a,b}=clip;
+    // The long lesson sometimes pauses at YouTube's endSeconds before ENDED.
+    // Give its stop boundary to one clock, including the very first pass.
+    const longLesson=fixedCount&&clip.id==='n37Ebggrz6E';
+    let apiRef,generation=0,lastProgress=0,lastTime=0,resumeRound=0,corrections=0;
     const step=fixedCount?0.05:0.5;
     let pendingPlay=false,gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0,retried=false;
     try{
@@ -105,6 +109,7 @@ const originalAudio=(()=>{
       clearTimeout(gap);gap=null;
     }
     function pause(){
+      resumeRound=0;
       cancelGap();
       pendingPlay=false;
       running=false;armed=false;
@@ -112,18 +117,42 @@ const originalAudio=(()=>{
       play.textContent=playLabel;
       if(ready)yt.pauseVideo();
     }
+    function interrupt(message){
+      const interrupted=running?round:resumeRound;
+      pause();
+      resumeRound=interrupted;
+      if(resumeRound)play.textContent=resumeRound+'회차부터 다시 듣기';
+      say(message);
+    }
     function fail(code){
       if(dead)return;
-      if(fixedCount&&ready&&running&&code===5&&!retried){
-        retried=true; cancelGap(); armed=false; load(); return;
+      if(fixedCount&&(running||pendingPlay)&&!retried&&apiRef&&(code===5||code==='timeout')){
+        // Discard the stalled iframe and its delayed events. Only replay the
+        // interrupted pass. A user stop still cancels this pending request.
+        retried=true;cancelGap();clearInterval(timer);clearTimeout(deadline);
+        resumeRound=round||1;
+        armed=running=ready=false;pendingPlay=true;
+        ++generation;
+        yt?.destroy?.();
+        el('.clipFrame').innerHTML='<div class="clipMount"></div>';
+        say(resumeRound+'회차 원본 다시 연결 중…');
+        connect(apiRef);
+        return;
       }
-      if(fixedCount&&ready){
-        pause();say('재생 오류'+(typeof code==='number'?' '+code:'')+' · 아래 YouTube 원본을 열어 보세요. 원본에서는 자동 반복되지 않아요.');return;
+      if(fixedCount){
+        clearTimeout(deadline);
+        const message=typeof code==='number'?'YouTube 오류 '+code:'영상 연결 지연';
+        if(ready)interrupt(message+' · 다시 듣기를 누르거나 아래 원본을 열어 주세요.');
+        else{
+          pause();play.disabled=false;rate.disabled=true;
+          say(message+' · 재생 버튼으로 다시 연결해 주세요.');
+        }
+        return;
       }
       cancelGap();clearTimeout(deadline);clearInterval(timer);
       ready=running=false;
       play.disabled=rate.disabled=true;
-      say(fixedCount?'원본 영상에 연결하지 못했어요. 인터넷 연결을 확인하거나 YouTube에서 열어 주세요.':'앱에서 재생할 수 없어요. 기기 음성이나 YouTube를 이용하세요.');
+      say('앱에서 재생할 수 없어요. 기기 음성이나 YouTube를 이용하세요.');
     }
     function syncRates(){
       const rates=yt.getAvailablePlaybackRates()||[];
@@ -148,47 +177,71 @@ const originalAudio=(()=>{
       },320);
       yt.pauseVideo();
     }
-    function tick(){
-      if(!running||dead||gap)return;
-      const now=yt.getCurrentTime();
-      if(!Number.isFinite(now))return;
-      if(!armed&&now>=a-0.25&&now<b&&(!fixedCount||(now<=a+0.45&&yt.getPlayerState()===1))){armed=true;if(fixedCount)info()}
-      if(armed&&now>=b){next();return}
-      if(fixedCount&&!armed&&Date.now()>seekUntil&&yt.getPlayerState()===1&&now>a+0.45){
-        fail(5);return;
+    function checkPass(now){
+      const state=yt.getPlayerState(),ms=Date.now();
+      if(state===1&&Number.isFinite(now)){
+        if(!armed){
+          if(now>=a-0.12&&now<=a+0.45&&now<b){
+            armed=true;lastProgress=ms;lastTime=now;info();
+          }else if(ms>seekUntil){
+            correct();return;
+          }
+        }else{
+          // Disregard scrubs, stale positions and discontinuities. An
+          // interrupted sentence never counts as a completed repetition.
+          if(now<lastTime-0.18||now-lastTime>Math.max(0.5,(ms-lastProgress)/1000*(yt.getPlaybackRate()||1)+0.32)){
+            correct();return;
+          }
+          if(now>lastTime+0.005){lastTime=now;lastProgress=ms}
+          if(now>=b){next();return}
+        }
       }
-      if(!fixedCount&&Date.now()>seekUntil&&(now<a-0.5||now>=b)&&yt.getPlayerState()===1){
+      if(ms-lastProgress>12500)fail('timeout');
+    }
+    function correct(){
+      if(++corrections>2){fail(5);return}
+      armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
+      say(round+'회차 시작 위치 조정 중…');
+      yt.seekTo(a,true);yt.playVideo();
+    }
+    function tick(){
+      if(!running||dead||gap||!ready)return;
+      const now=yt.getCurrentTime();
+      if(fixedCount){checkPass(now);return}
+      if(!Number.isFinite(now))return;
+      if(!armed&&now>=a-0.25&&now<b)armed=true;
+      if(armed&&now>=b){next();return}
+      if(Date.now()>seekUntil&&(now<a-0.5||now>=b)&&yt.getPlayerState()===1){
         seekUntil=Date.now()+1800;yt.seekTo(a,true);
       }
     }
-    function load(){
-      seekUntil=Date.now()+1800;
-      say(retried?'다시 연결 중… 아래 YouTube 원본에서도 들을 수 있어요.':'원본 시작 대기 중…');
-      yt.loadVideoById({videoId:clip.id,startSeconds:a,endSeconds:b});
-    }
-    function seek(){
-      seekUntil=Date.now()+1800;
-      armed=false;
-      if(fixedCount&&round===1){
-        load();
+    function seek(initial=false){
+      lastProgress=Date.now();seekUntil=lastProgress+(fixedCount?650:1800);
+      armed=false;corrections=0;
+      if(fixedCount&&initial){
+        say(round===1?'원본 시작 대기 중…':round+'회차 이어서 재생 준비 중…');
+        const args={videoId:clip.id,startSeconds:a};
+        if(!longLesson)args.endSeconds=b;
+        yt.loadVideoById(args);
       }else{
-        yt.seekTo(a,true);
-        yt.playVideo();
+        yt.seekTo(a,true);yt.playVideo();
       }
       if(!fixedCount)info();
     }
-    function start(manual){
+    function start(manual,recovering=false){
       const duration=yt.getDuration();
       if(!fixedCount&&duration&&a>=duration){pause();say('시작 시간을 영상 길이 안으로 조정하세요.');return}
       onStart();
-      running=true;retried=false;round=1;armed=false;
+      running=true;if(!recovering)retried=false;
+      round=resumeRound||1;resumeRound=0;armed=false;
       clearInterval(timer);
       timer=setInterval(tick,fixedCount?16:70);
       play.textContent='정지';
-      if(manual||fixedCount)seek();else{info();tick()}
+      if(manual||fixedCount)seek(true);else{info();tick()}
     }
     play.onclick=()=>{
-      if(running){pause();say('');return}
+      if(running||pendingPlay){pause();say('');return}
+      if(!ready){retryConnection();return}
       start(true);
     };
     count.onchange=()=>{
@@ -224,51 +277,76 @@ const originalAudio=(()=>{
         say(reset?'기본 구간으로 복원했어요.':'이 기기에 저장했어요.');
       }catch{say('이 기기에 저장할 수 없어요.')}
     };
-    deadline=setTimeout(fail,18000);
-    api().then(YT=>{
+    function retryConnection(){
+      pendingPlay=true;retried=false;play.disabled=true;
+      ++generation;yt?.destroy?.();
+      el('.clipFrame').innerHTML='<div class="clipMount"></div>';
+      say('원본 연결 중…');attach();
+    }
+    function connect(YT){
       if(dead)return;
+      apiRef=YT;
+      const current=++generation;
+      const active=()=>!dead&&generation===current;
+      clearTimeout(deadline);
+      deadline=setTimeout(()=>{if(active())fail('timeout')},18000);
       yt=new YT.Player(el('.clipMount'),{
         width:'100%',height:'100%',videoId:clip.id,
         playerVars:{playsinline:1,rel:0,origin:location.origin,start:Math.floor(a)},
         events:{
           onReady(){
-            if(dead)return;
+            if(!active())return;
             clearTimeout(deadline);
             ready=true;play.disabled=false;
             syncRates();say('');
-            if(pendingPlay&&!document.hidden){pendingPlay=false;start(true)}
+            if(pendingPlay&&!document.hidden){pendingPlay=false;start(true,retried)}
           },
           onStateChange({data}){
-            if(dead||!ready)return;
+            if(!active()||!ready)return;
             if(data===1){
               syncRates();
               if(running&&fixedCount){tick();return}
               if(!running&&!el('.clipAdjust').open)start(false);
               else if(!running)stop();
             }
-            if(data===2&&running&&!gap&&yt.getPlayerState()===2&&(!fixedCount||armed||Date.now()>seekUntil)){pause();say('')}
-            if(data===0&&running&&!gap){
-              if(!fixedCount||armed&&yt.getCurrentTime()>=b-0.12)next();
-              else if(Date.now()>seekUntil)fail(5);
+            if(!running||gap||data!==0&&data!==2)return;
+            if(data===2&&yt.getPlayerState()!==2)return;
+            if(!fixedCount){
+              if(data===0)next();else{pause();say('')}
+              return;
             }
+            const now=yt.getCurrentTime();
+            if(armed&&now>=b-0.08&&now<=b+0.35&&lastTime>=b-0.45){next();return}
+            if(data===0&&Date.now()>seekUntil){correct();return}
+            if(data===2&&armed)interrupt(round+'회차 일시 정지');
           },
           onPlaybackRateChange({data}){
-            if(!dead&&ready&&data>0){rate.value=String(data);wantedRate=data}
+            if(active()&&ready&&data>0){rate.value=String(data);wantedRate=data}
           },
-          onAutoplayBlocked(){if(!dead){pause();say('영상 안의 재생 버튼을 눌러 주세요.')}},
-          onError({data}={}){fail(data)}
+          onAutoplayBlocked(){if(active())interrupt('영상 안의 재생 버튼을 눌러 주세요.')},
+          onError({data}={}){if(active())fail(data)}
         }
       });
-    }).catch(fail);
+    }
+    function attach(){
+      const expected=generation;
+      api().then(YT=>{if(expected===generation)connect(YT)}).catch(fail);
+    }
+    function hide(){
+      if(document.hidden&&running)pause();
+    }
+    if(fixedCount)document.addEventListener('visibilitychange',hide);
+    attach();
     return {
       play(){
-        if(dead||running)return;
+        if(dead||running||pendingPlay)return;
         if(ready)start(true);
+        else if(!play.disabled)retryConnection();
         else pendingPlay=true;
       },
-      pause(){pendingPlay=false;if(ready){pause();say('')}},
+      pause(){pause();say('')},
       destroy(){
-        dead=true;cancelGap();clearTimeout(deadline);clearInterval(timer);
+        dead=true;document.removeEventListener('visibilitychange',hide);cancelGap();clearTimeout(deadline);clearInterval(timer);
         yt?.destroy?.();host.replaceChildren();
       }
     };
