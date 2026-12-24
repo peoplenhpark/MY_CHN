@@ -2,7 +2,9 @@
 
 [웹 앱 열기](https://peoplenhpark.github.io/MY_CHN/)
 
-[버전별 변경 이력](CHANGELOG.md)
+[갤럭시 말하기 위젯 다운로드 · Ver 0.7 빌드 26](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-26.apk) · [버전별 변경 이력](CHANGELOG.md)
+
+휴대폰에서 [자료함 → 위젯 기록](https://peoplenhpark.github.io/MY_CHN/#widget)을 열어도 APK를 받을 수 있습니다. 기존 앱을 사용 중이면 삭제하지 않고 내려받은 파일을 열어 **업데이트**를 선택하세요. 설치 후 **MY CHN 말하기**를 한 번 열고 위젯 본문을 눌러 웹앱에 연결하세요.
 
 브라우저에서 연습하고 휴대폰 홈 화면에 설치할 수 있는 한국어 기반 중국어 회화 앱입니다.
 

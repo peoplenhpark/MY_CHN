@@ -229,6 +229,10 @@ main, #practice { padding-inline: calc(26px * var(--gutter-scale)); }
 #pages button { flex: 1; }
 #shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
 #shelf button { min-height:44px; padding-inline:3px; font-size:14px; white-space:nowrap; }
+.widgetUpdate { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:12px; margin:12px 0; background:#f1f4fb; border-radius:14px; }
+.widgetUpdate a { display:flex; flex:1 0 auto; justify-content:center; align-items:center; gap:10px; min-height:44px; padding:6px 12px; background:var(--primary); border-radius:10px; color:white; text-decoration:none; font-size:15px; font-weight:650; }
+.widgetUpdate a span { font-size:13px; }
+.widgetUpdate p { flex:4 1 260px; margin:0; color:var(--quiet); font-size:14px; line-height:1.55; word-break:keep-all; }
 #widgetStatus { margin:8px 0 0; line-height:1.65; }
 #widgetSearch { flex:1; min-width:120px; width:100%; font-size:16px; }
 #widgetStars { font-size:14px; padding-inline:10px; }
