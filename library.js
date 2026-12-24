@@ -141,12 +141,12 @@ const libraryViews=(()=>{
         '<strong class="resourceTitle">말하기 100문장</strong><p class="resourceNote">한자 10자 이상 · 5문장씩 20묶음</p></div>'+
         '<div class="resourceActions"><button class="resourceLesson" data-course>목록 보기 ›</button></div></li>';
     }
-    const mine=kind==='home',title=mine?item.zh:item.name;
+    const mine=kind==='home',title=mine?item.zh:videoHeading(item,segment);
     const note=mine?[item.py,item.ko,item.cue].filter(Boolean).join(' · '):item.note;
-    const entry=kind==='videos'&&videoEntry(item);
+    const entry=(kind==='videos'||kind==='culture')&&videoEntry(item);
     const label=kind==='sites'?'사이트':mine?'내 문장':'영상';
     const topic=related||(entry&&byStage)?'':'<span class="resourceTopic">'+esc(category)+'</span>';
-    const badge=entry&&byStage?'<span class="pronNo" data-type="videos">'+entry.number+'</span>':
+    const badge=entry&&byStage?'<span class="pronNo" data-type="'+kind+'">'+entry.number+(segment?.suffix||'')+'</span>':
       '<span class="resourceType" data-type="'+kind+'">'+label+(entry?' '+entry.number:'')+'</span>';
     const open=tab&&!related?'<button class="resourceLesson" data-go="'+tab+'" data-sound="'+(sound||'')+'">'+
       subjects[tab].replace(' 편','')+(sound?' '+sound:'')+' 연습 ›</button>':'';
@@ -155,12 +155,12 @@ const libraryViews=(()=>{
     const heading=mine?'<strong lang="zh-CN" class="resourceTitle">'+esc(title)+'</strong>':anchor(item.url,title,'resourceTitle',segment);
     return '<li class="resourceRow">'+
       '<div class="resourceInfo"><div class="resourceMeta">'+badge+topic+'</div>'+
-      heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+'</div>'+
+      heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+(segment?.review||'')+'</div>'+
       (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+'</li>';
   }
   function resourceList(items,related,course){
     const renderList=(group,segment)=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,!!course,segment)).join('')+'</ol>':'';
-    return course?courseSections(course,items,r=>r.kind==='videos'?r.item:null,renderList):renderList(items);
+    return course?courseSections(course,items,r=>r.kind==='videos'||r.kind==='culture'?r.item:null,renderList):renderList(items);
   }
   function courseTerm(){
     const q=simple(query.value);
@@ -190,7 +190,8 @@ const libraryViews=(()=>{
     $('courseShortcuts').hidden=!showShortcuts;
     $('clearLibrary').hidden=showShortcuts;
     $('clearLibrary').disabled=unfiltered;
-    $('allRows').innerHTML=resourceList(matched,false,videoCourses.get(category.value));
+    const subject=category.value||(kind.value==='culture'?'문화':'');
+    $('allRows').innerHTML=resourceList(matched,false,videoCourses.get(subject));
   }
   function choicesFor(select,title,options){
     const before=select.value;

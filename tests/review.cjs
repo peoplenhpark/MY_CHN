@@ -262,12 +262,12 @@ console.log('OK: batches 5–13, Shorts, channel aliases, custom notes and remov
   ];
   const data=[{zh:'你好',topic:'중드 편'}];
   const originals=[['https://www.youtube.com/watch?v=abc','제목',sites[2],'drama']];
-  const {libraryRows:rows,videoEntry,videoCourses,courseSections}=vm.runInNewContext(
+  const {libraryRows:rows,videoEntry,videoCourses,courseSections,videoHeading}=vm.runInNewContext(
     html.slice(html.indexOf('function videoKey('),html.indexOf('function addRecommendations('))+
     html.slice(html.indexOf('const commonCategories='),html.indexOf('function categoryRows('))+
     html.slice(html.indexOf('function videoLesson('),html.indexOf('function videoCards('))+
     html.slice(html.indexOf('const janeSite='),html.indexOf('function renderSites('))+
-    lib.slice(0,lib.indexOf('const libraryViews='))+'\n({libraryRows,videoEntry,videoCourses,courseSections})',
+    lib.slice(0,lib.indexOf('const libraryViews='))+'\n({libraryRows,videoEntry,videoCourses,courseSections,videoHeading})',
     {URL,videos,sites,data,originals});
   assert.equal(rows().length,7);
   assert.equal(rows().filter(r=>r.kind==='culture').length,1);
@@ -459,6 +459,48 @@ console.log('OK: batches 5–13, Shorts, channel aliases, custom notes and remov
   assert.equal(videoEntry(myJane),undefined);
   assert(!wordHTML.includes('관련 학습편'));
   console.log('OK: study methods, six videos, five related study guides and original site recommendation');
+
+  const map={...oldMap,category:'문화'};
+  videos.push(map);
+  const culture=videoCourses.get('문화'),savedMap=rows('문화');
+  assert.equal(culture.index.size,1);
+  assert.deepEqual(Array.from(videoEntry(map).steps),[1,2,3,4,5]);
+  assert.equal(savedMap.length,2); // One personal link and a single saved source.
+  const segments=[];
+  const cultureHTML=courseSections(culture,savedMap,r=>r.item,(group,segment)=>{
+    if(!segment)return 'personal';
+    assert.equal(group.length,1);
+    assert.equal(videos[group[0].i],map);
+    assert.equal(videoKey(segment.url),videoKey(map.url));
+    assert.equal(videoHeading(map,segment),oldMap.name);
+    const start=Number.parseInt(new URL(segment.url).searchParams.get('t')||'0');
+    const review=segment.review.match(/&t=(\d+)s/);
+    segments.push([videoEntry(map).number+segment.suffix,start,review?Number(review[1]):null,
+      segment.detail.replace(/<[^>]+>/g,'')]);
+    return segment.detail+segment.review;
+  });
+  assert.deepEqual(segments,[
+    ['01-①',0,null,'학습 구간 00:00~01:28'],
+    ['01-②',88,254,'학습 구간 01:28~04:52'],
+    ['01-③',292,448,'학습 구간 04:52~07:52'],
+    ['01-④',472,602,'학습 구간 07:52~10:44'],
+    ['01-⑤',644,666,'학습 구간 10:44~12:41']
+  ]);
+  assert.match(cultureHTML,/영상 1편 · 학습 구간 5개/);
+  for(const label of ['학습 포인트','관련 학습편','주요 중국어 어휘','실전 회화 예시']){
+    assert.equal(cultureHTML.split(label).length-1,5);
+  }
+  assert.match(cultureHTML,/陕西.*Shǎnxī.*山西.*Shānxī/);
+  assert.match(cultureHTML,/我想去四川旅游。.*쓰촨으로 여행 가고 싶어요/);
+  assert.match(cultureHTML,/그 밖의 문화 자료.*personal/);
+  for(const stage of culture.stages){
+    assert(stage.words.length&&stage.examples.length&&stage.examples.length%2===0);
+    assert([...stage.words,...stage.examples].every(line=>line.length===3&&line.every(Boolean)));
+  }
+  map.category='기타';
+  assert.equal(videoEntry(map),undefined);
+  assert(!sections(Array.from(rows('문화'),r=>r.item),'문화').includes('pronStage'));
+  console.log('OK: culture, one source, five chapter links, four review times, vocabulary, dialogue and user edits');
 }
 const ctx = {URL};
 vm.runInNewContext(html.slice(html.indexOf('function make('),html.indexOf('const signature=')),ctx);

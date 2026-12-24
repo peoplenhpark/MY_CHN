@@ -660,6 +660,7 @@ function channelKey(url){
   try{return decodeURIComponent(type).normalize('NFC').toLowerCase()}catch{return type.toLowerCase()}
 }
 const janeVideo='https://www.youtube.com/watch?v=L80QQ9s_FNk';
+const mapTitle='중국 33개 성 외우는 법 | 세 줄로 끝내는 중국 지도 암기';
 function addRecommendations(siteList,videoList){
   const channels=[
   {"name":"쓰이는 중국어만 알고싶다","url":"https://www.youtube.com/@langdyssja","category":"듣기","note":"빠른 중국어 듣기와 일상 인사 표현"},
@@ -696,7 +697,7 @@ function mergeVideos(videoList,clips,fromBackup=false){
   }
 }
 const shelfDefaults=[
-  {batch:5,url:'https://www.youtube.com/watch?v=-MNnbVUHlDc',name:'중국 33개 성 외우는 법 | 세 줄로 끝내는 중국 지도 암기',category:'문화',note:'숲부터 | 세상을 한 장으로'},
+  {batch:5,url:'https://www.youtube.com/watch?v=-MNnbVUHlDc',name:mapTitle,category:'문화',note:'숲부터 | 세상을 한 장으로'},
   {batch:5,url:'https://www.youtube.com/watch?v=JkdKGzWwa6U',name:'[원어민 발음] 중국인도 평생 쓰는 단어 TOP 100',category:'단어 공부',note:'쓰이는 중국어만 알고싶다'},
   {batch:5,url:'https://www.youtube.com/watch?v=2UJa5GDRqa8',name:'한국인99%틀리는 중국어 발음 ! 당장 고치세요 !(3부)',category:'발음 편',note:'홍미지행 중국어 발음랩'},
   {batch:6,url:'https://www.youtube.com/watch?v=32AXt6zCig4',name:'HSK 4급 어순 배열과 핵심 어법',category:'어순 편',note:'차이나요중국어'},
@@ -924,21 +925,112 @@ defineVideoCourse('단어 공부',null,[
    point:'한국어 뜻이 비슷한 단어들이 각각 어떤 표현과 함께 쓰이는지 예문으로 비교하세요. 상황과 상대에 맞는 단어를 골라 한 문장씩 직접 말해 보세요.',
    ids:['v-Nk41XXt7M']}
 ]);
+defineVideoCourse('문화',null,[
+  {title:'중국의 전체 지형과 행정구역 이해하기',
+   point:'수탉 모양의 지도에서 머리와 꼬리를 찾고 동서남북을 짚어 보세요. 바닷가, 황허, 양쯔강을 따라 손가락으로 세 줄을 그리며 지역의 위치를 익히세요.',
+   related:'발음편 → 단어 공부편에서 방향과 지명의 성조를 익히세요.',
+   chapter:'중국 지도의 기본 구조',range:[0,88],
+   words:[
+     ['地图','dìtú','지도'],['省','shěng','성'],['东北','dōngběi','동북'],
+     ['西部','xībù','서부'],['地区','dìqū','지역']
+   ],
+   examples:[
+     ['你能在地图上找到北京吗？','Nǐ néng zài dìtú shang zhǎodào Běijīng ma?','지도에서 베이징을 찾을 수 있어요?'],
+     ['找到了，在这儿。','Zhǎodào le, zài zhèr.','찾았어요. 여기예요.']
+   ]},
+  {title:'동북 지역과 해안선을 따라 주요 지역 익히기',
+   point:'헤이룽장에서 하이난까지 첫 번째 경로의 16곳을 따라가세요. 한국에서 가까운 지역을 찾고, 칭다오와 산둥처럼 도시와 성을 짝지어 말해 보세요.',
+   related:'발음편 → 단어 공부편 → 일상편 순서로 지명을 읽고 위치를 묻고 답하세요.',
+   chapter:'동북 지역과 해안선 16곳',range:[88,292],reviewAt:254,
+   words:[
+     ['黑龙江','Hēilóngjiāng','헤이룽장'],['北京','Běijīng','베이징'],['山东','Shāndōng','산둥'],
+     ['上海','Shànghǎi','상하이'],['浙江','Zhèjiāng','저장'],['广东','Guǎngdōng','광둥'],['海南','Hǎinán','하이난']
+   ],
+   examples:[
+     ['青岛在哪个省？','Qīngdǎo zài nǎge shěng?','칭다오는 어느 성에 있어요?'],
+     ['青岛在山东省。','Qīngdǎo zài Shāndōng Shěng.','칭다오는 산둥성에 있어요.']
+   ]},
+  {title:'황허를 따라 중국 북부와 내륙 이해하기',
+   point:'칭하이에서 허난까지 황허의 굽이를 따라 새로 나온 7곳을 짚어 보세요. 강을 사이에 둔 陕西와 山西는 첫 글자의 3성과 1성을 구별해 읽으세요.',
+   related:'발음편 → 듣기편 → 중드편 순서로 성조 차이를 듣고, 사극에 나온 지명을 지도에서 찾아보세요.',
+   chapter:'황허를 따라 7곳',range:[292,472],reviewAt:448,
+   words:[
+     ['黄河','Huáng Hé','황허·황하'],['青海','Qīnghǎi','칭하이'],['陕西','Shǎnxī','산시·섬서'],
+     ['山西','Shānxī','산시·산서'],['河南','Hénán','허난']
+   ],
+   examples:[
+     ['你说的是山西还是陕西？','Nǐ shuō de shì Shānxī háishi Shǎnxī?','산서와 섬서 중 어느 쪽을 말하는 거예요?'],
+     ['是陕西，西安就在那儿。','Shì Shǎnxī, Xī’ān jiù zài nàr.','섬서요. 시안이 바로 거기 있어요.']
+   ]},
+  {title:'양쯔강을 따라 중국 중남부와 지역문화 익히기',
+   point:'양쯔강을 따라 새로 나온 9곳을 찾으세요. 쓰촨의 판다처럼 지역을 대표하는 동물이나 음식, 명소를 하나씩 떠올리고 여행하고 싶은 곳을 말해 보세요.',
+   related:'단어 공부편 → 일상편 → 중드편 순서로 여행 표현을 연습하고 드라마의 배경을 찾아보세요.',
+   chapter:'양쯔강을 따라 9곳',range:[472,644],reviewAt:602,
+   words:[
+     ['长江','Cháng Jiāng','창장·양쯔강'],['四川','Sìchuān','쓰촨'],['重庆','Chóngqìng','충칭'],
+     ['湖北','Húběi','후베이'],['湖南','Húnán','후난'],['江西','Jiāngxī','장시']
+   ],
+   examples:[
+     ['你去四川想做什么？','Nǐ qù Sìchuān xiǎng zuò shénme?','쓰촨에 가면 뭘 하고 싶어요?'],
+     ['我想去成都看大熊猫。','Wǒ xiǎng qù Chéngdū kàn dàxióngmāo.','청두에 가서 판다를 보고 싶어요.']
+   ]},
+  {title:'중국 전역의 지리와 지역별 특징 종합하기',
+   point:'서쪽 끝 신장을 더해 영상에서 다룬 33곳을 복습하세요. 지도에서 지명을 가리고 위치와 특징을 말한 뒤, 고향과 여행 경험을 자신의 이야기로 바꿔 보세요.',
+   related:'일상편 → 말하기편 → 중드편에서 대화를 연습하고, 다시 말하고 싶은 표현을 내 문장에 담으세요.',
+   chapter:'신장과 전체 지도 종합 복습',range:[644,761],reviewAt:666,reviewLabel:'전체 복습',
+   words:[
+     ['新疆','Xīnjiāng','신장'],['家乡','jiāxiāng','고향'],['特色','tèsè','특색'],
+     ['旅游','lǚyóu','여행하다'],['去过','qùguo','가 본 적이 있다']
+   ],
+   examples:[
+     ['你是哪里人？','Nǐ shì nǎlǐ rén?','어디 출신이세요?'],
+     ['我是四川人。','Wǒ shì Sìchuān rén.','저는 쓰촨 출신이에요.'],
+     ['你的家乡在哪里？','Nǐ de jiāxiāng zài nǎlǐ?','고향이 어디예요?'],
+     ['我的家乡是成都。','Wǒ de jiāxiāng shì Chéngdū.','제 고향은 청두예요.'],
+     ['你去过上海吗？','Nǐ qùguo Shànghǎi ma?','상하이에 가 본 적 있어요?'],
+     ['去过，我去年去的。','Qùguo, wǒ qùnián qù de.','네, 작년에 갔어요.'],
+     ['我想去四川旅游。','Wǒ xiǎng qù Sìchuān lǚyóu.','쓰촨으로 여행 가고 싶어요.'],
+     ['欢迎你来！','Huānyíng nǐ lái!','언제든 오세요!'],
+     ['你的家乡有什么特色？','Nǐ de jiāxiāng yǒu shénme tèsè?','고향에는 어떤 특색이 있나요?'],
+     ['我们那儿的火锅很有名。','Wǒmen nàr de huǒguō hěn yǒumíng.','저희 고향은 훠궈가 유명해요.']
+   ]}
+].map((stage,i)=>({...stage,ids:['-MNnbVUHlDc'],suffix:'-'+'①②③④⑤'[i]})));
 function videoEntry(video,course){
   if(!video)return;
   const category=categoryName(video.category);
   if(course&&course.category!==category)return;
   return (course||videoCourses.get(category))?.index.get(videoKey(video.url));
 }
+function videoHeading(video,segment){
+  // Use the chapter title only for the original map title. Keep the learner's edits.
+  return segment?.chapter&&video.name===mapTitle?mapTitle.split(' | ')[0]+' · '+segment.chapter:video.name;
+}
 function studySegment(stage){
   if(!stage.range)return;
   const [start,end]=stage.range;
   const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
   const part=stage.part?stage.part+' · ':'';
+  const at=t=>'https://www.youtube.com/watch?v='+stage.ids[0]+(t?'&t='+t+'s':'');
+  const review=stage.reviewAt;
   return {
-    url:'https://www.youtube.com/watch?v='+stage.ids[0]+(start?'&t='+start+'s':''),
+    url:at(start),suffix:stage.suffix||'',chapter:stage.chapter,
+    review:review?'<a class="segmentReview" target="_blank" rel="noopener noreferrer" href="'+at(review)+'">'+
+      clock(review)+' '+(stage.reviewLabel||'구간 복습')+' ↗</a>':'',
     detail:'<span class="videoRange"><span>학습 구간</span> <span>'+part+clock(start)+'~'+clock(end)+'</span></span>'
   };
+}
+function studyExtras({words,examples}){
+  if(!words&&!examples)return '';
+  function panel(title,lines,dialogue){
+    const list=lines.map(([zh,py,ko],i)=>'<li>'+
+      (dialogue?'<b>'+(i%2?'B':'A')+'</b>':'')+
+      '<strong class="cn" lang="zh-CN">'+zh+'</strong><span lang="zh-Latn">'+py+'</span><span>'+ko+'</span></li>'
+    ).join('');
+    return '<details><summary>'+title+'</summary><ul class="'+(dialogue?'studyDialogue':'studyWords')+'">'+list+'</ul></details>';
+  }
+  return '<div class="studyExtras">'+
+    (words?panel('주요 중국어 어휘 · '+words.length+'개',words,false):'')+
+    (examples?panel('실전 회화 예시 · '+examples.length/2+'세트',examples,true):'')+'</div>';
 }
 function courseSections(course,rows,getVideo,renderList){
   const groups=course.stages.map(()=>[]),other=[];
@@ -958,7 +1050,7 @@ function courseSections(course,rows,getVideo,renderList){
       '<div class="pronIntro"><h3><span>'+(i+1)+'단계</span>'+title+'</h3>'+
       '<p><b>학습 포인트</b> '+point+'</p>'+
       (related?'<p class="studyRelated"><b>관련 학습편</b> '+related+'</p>':'')+
-      '</div>'+renderList(groups[i],studySegment(stage))+'</section>';
+      '</div>'+renderList(groups[i],studySegment(stage))+studyExtras(stage)+'</section>';
   });
   if(other.length){
     const label=other.every(r=>r.kind==='sites')?'추천 사이트':'그 밖의 '+course.category.replace(' 편','')+' 자료';
@@ -984,7 +1076,10 @@ function categoryRows(picker,items,countId,selected){
   // Keep original indices so editing a sorted card targets the saved item.
   items.forEach((item,i)=>groups.get(categoryName(item.category)).push([item,i]));
   if(picker===videoCategory){
-    for(const course of videoCourses.values())orderCourseVideos(groups.get(course.category),course);
+    for(const course of videoCourses.values()){
+      const group=groups.get(course.category);
+      if(group)orderCourseVideos(group,course);
+    }
   }
   // Culture videos share the video collection and use their own shelf.
   const culture=groups.get('문화')||[];
@@ -1003,12 +1098,14 @@ function categoryRows(picker,items,countId,selected){
 }
 function renderVideos(selected=videoCategory.value){
   const {active,rows,culture}=categoryRows(videoCategory,videos,'videoCount',selected);
-  const course=videoCourses.get(active);
-  $('videoList').innerHTML=course&&rows.length
-    ?courseSections(course,rows,([v])=>v,(group,segment)=>videoCards(group,true,segment))
-    :videoCards(rows,active);
+  function cards(items,category){
+    const course=videoCourses.get(category);
+    return course?courseSections(course,items,([v])=>v,(group,segment)=>videoCards(group,true,segment))
+      :videoCards(items,category);
+  }
+  $('videoList').innerHTML=cards(rows,active);
   txt('cultureCount',culture.length);
-  $('cultureList').innerHTML=videoCards(culture,true);
+  $('cultureList').innerHTML=cards(culture,'문화');
 }
 function videoLesson(v){
   const key=videoKey(v.url);
@@ -1018,10 +1115,10 @@ function videoCards(rows,hideCategory,segment){
   return rows.map(([v,i])=>{
     const lesson=videoLesson(v);
     const entry=videoEntry(v);
-    const number=entry?'<span class="pronNo">'+entry.number+'</span>':'';
-    return '<article class="siteItem">'+(hideCategory?'':'<span class="chip">'+esc(categoryName(v.category))+'</span>')+'<p>'+number+'<a target="_blank" rel="noopener noreferrer" href="'+esc(segment?.url||v.url)+'"><strong>'+esc(v.name)+'&nbsp;↗</strong>'+(segment?.detail||'')+'</a></p><small>'+esc(v.note)+'</small><div class="row">'+
+    const number=entry?'<span class="pronNo">'+entry.number+(segment?.suffix||'')+'</span>':'';
+    return '<article class="siteItem">'+(hideCategory?'':'<span class="chip">'+esc(categoryName(v.category))+'</span>')+'<p>'+number+'<a target="_blank" rel="noopener noreferrer" href="'+esc(segment?.url||v.url)+'"><strong>'+esc(videoHeading(v,segment))+'&nbsp;↗</strong>'+(segment?.detail||'')+'</a></p><small>'+esc(v.note)+'</small><div class="row">'+
       (lesson?'<button class="soft" data-lesson-tab="'+lesson[3]+'" data-sound="'+(lesson[4]||'')+'">연습 보기</button>':'')+
-      '<div class="grow"></div><button data-video="'+i+'">관리</button></div></article>';
+      (segment?.review||'')+'<div class="grow"></div><button data-video="'+i+'">관리</button></div></article>';
   }).join('')||'<p class="guide">연습할 영상 링크를 추가하세요.</p>';
 }
 $('videoAdd').onclick=()=>editSite(-1,true);
