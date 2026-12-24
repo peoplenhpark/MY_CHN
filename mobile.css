@@ -783,12 +783,25 @@ body.practicing #related {display:none;}
 #courseHeading {font-size:18px;}
 #courseCount {white-space:nowrap;font-variant-numeric:tabular-nums;}
 #courseClear {color:var(--brand);font-size:14px;padding:5px 0;min-height:44px;}
+#courseStages {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 12px;}
+#courseStages button {min-height:44px;font-size:14px;color:var(--quiet);padding:7px 0;border-radius:10px;white-space:nowrap;}
+#courseStages button[aria-pressed=true] {background:var(--brand);border-color:var(--brand);color:white;}
+@media(max-width:359px){#courseStages {gap:2px;}#courseStages button {font-size:12px;}}
+#courseRows .speakGuide {margin:18px 0 12px;}
+#courseRows .speakGuide:first-child {margin-top:6px;}
+#speaking .speakGuide {padding:0 12px;margin-bottom:10px;text-align:left;}
+#speaking .speakGuide[open] {padding-bottom:14px;}
+#speaking .speakGuide summary {display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.45;color:var(--ink);}
+#speaking .speakGuide summary::after {flex:none;margin-left:auto;}
+#speaking .speakGuide summary span {flex:none;border-radius:6px;padding:3px 7px;font-size:13px;color:white;background:var(--brand);}
+#speaking .speakGuide summary+p {margin-top:0;}
+#speaking .fiveTitle button {flex:none;}
 .courseFilters {display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,34%);gap:8px;margin:7px 0 10px;}
 .courseFilters input,.courseFilters select {margin:0;width:100%;font-size:16px;padding:9px 10px;min-width:0;min-height:44px;}
 #courseIntro {font-size:14px;line-height:1.55;margin:0 0 16px;}
-#courseRows h3 {display:flex;align-items:center;gap:8px;margin:16px 0 0;padding:9px 12px;font-size:16px;border-radius:10px;background:#f1f4fb;}
-#courseRows h3 span {color:var(--brand);font-size:14px;}
-#courseRows h3 small {margin-left:auto;color:var(--quiet);font-weight:500;font-size:13px;}
+#courseRows .courseSet {display:flex;align-items:center;gap:8px;margin:16px 0 0;padding:9px 12px;font-size:16px;border-radius:10px;background:#f1f4fb;}
+#courseRows .courseSet span {color:var(--brand);font-size:14px;}
+#courseRows .courseSet small {margin-left:auto;color:var(--quiet);font-weight:500;font-size:13px;}
 .courseLine {display:grid;grid-template-columns:28px minmax(0,1fr) 14px;align-items:start;padding:14px 3px;gap:6px;text-decoration:none;color:var(--ink);scroll-margin-top:86px;}
 .courseLine+.courseLine {border-top:1px solid var(--edge);}
 .courseLine:hover,.courseLine:focus {background:#f6f8ff;}
@@ -807,8 +820,8 @@ body.practicing #related {display:none;}
 }
 @media(max-width:359px){
   #courseHeading {font-size:16px;}
-  #courseRows h3 {font-size:14px;gap:5px;padding:9px 7px;}
-  #courseRows h3 span,#courseRows h3 small {font-size:12px;}
+  #courseRows .courseSet {font-size:14px;gap:5px;padding:9px 7px;}
+  #courseRows .courseSet span,#courseRows .courseSet small {font-size:12px;}
 }
 
 /* Keep the widget's five sentences together, with a text label as well as color. */
@@ -821,9 +834,9 @@ body.practicing #related {display:none;}
 #courseSyncError {color:#a13028;}
 #courseIntro:has(+ #courseSync:not([hidden])) {margin-bottom:0;}
 .courseNow {margin:10px 0 18px;border:1px solid #9ccfc3;border-radius:14px;background:#f4fbf8;overflow:hidden;}
-#courseRows .courseNow h3 {border-radius:0;margin:0;padding:12px 12px 4px;background:#e1f4ed;gap:4px;}
-#courseRows .courseNow h3 span {color:#125e50;font-size:16px;}
-#courseRows .courseNow h3 small {font-size:13px;color:#255f53;}
+#courseRows .courseNow .courseSet {border-radius:0;margin:0;padding:12px 12px 4px;background:#e1f4ed;gap:4px;}
+#courseRows .courseNow .courseSet span {color:#125e50;font-size:16px;}
+#courseRows .courseNow .courseSet small {font-size:13px;color:#255f53;}
 .courseNowTools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;font-size:14px;padding:0 12px 3px;background:#e1f4ed;color:#24594e;}
 #practiceFive {display:inline-flex;align-items:center;min-height:44px;color:#095948;font-weight:700;white-space:nowrap;}
 #speakGroup.widgetFive {background-color:#e1f4ed;border-color:#9ccfc3;color:#125e50;font-weight:650;}
@@ -840,8 +853,8 @@ body.practicing #related {display:none;}
 .courseNow .courseLine:focus-visible {outline-offset:-2px;}
 .courseNow .courseNo,.courseNow .courseArrow {color:#126758;}
 @media(max-width:359px){
-  #courseRows .courseNow h3 {padding-inline:9px;}
-  #courseRows .courseNow h3 span {font-size:15px;}
-  #courseRows .courseNow h3 small {font-size:12px;}
+  #courseRows .courseNow .courseSet {padding-inline:9px;}
+  #courseRows .courseNow .courseSet span {font-size:15px;}
+  #courseRows .courseNow .courseSet small {font-size:12px;}
   .courseNow .courseLine {padding-inline:6px;gap:4px;}
 }

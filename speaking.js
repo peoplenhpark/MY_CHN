@@ -1,8 +1,9 @@
 'use strict';
 const speaking=(()=>{
   const root=$('speaking');
-  let row=fiveLessons[0],group='all',video=null,historyOnly=false;
-  const names={all:'10자 이상',currentFive:'현재 위젯',widget:'위젯 누적',stars:'즐겨찾기',due:'오늘 복습'};
+  let row=fiveCourse[0],group='all',video=null,historyOnly=false;
+  const names={all:'전체 문장',currentFive:'현재 위젯',widget:'위젯 누적',stars:'즐겨찾기',due:'오늘 복습'};
+  fiveStages.forEach((_,i)=>{names['stage'+(i+1)]=(i+1)+'단계 연습'});
   const widgetLabel=now=>(now?.source==='estimate'?'위젯 예상':names.currentFive)+' 5문장';
   function pools(){
     const archive=widgetArchive.read(),{sets,stars}=archive;
@@ -11,6 +12,7 @@ const speaking=(()=>{
     const lessons=ids=>[...new Set(ids)].filter(n=>n>=55).map(n=>fiveLessons[n-55]).filter(x=>fiveCourse.includes(x));
     return {now,sets:{
       all:fiveCourse,
+      ...Object.fromEntries(fiveStages.map((_,i)=>['stage'+(i+1),fiveCourse.slice(i*20,i*20+20)])),
       currentFive:now?.lessons||[],
       archive:historyOnly?[row]:[],
       widget:lessons(sets.flatMap(s=>s.split('-').slice(1).map(Number))),
@@ -115,6 +117,8 @@ const speaking=(()=>{
     }
     if(!list.includes(row))row=list[0];
     const index=list.indexOf(row),total=row.steps.length;
+    const number=fiveCourse.indexOf(row)+1;
+    const position=number?String(number).padStart(2,'0')+'번 · '+Math.ceil(number/5)+'묶음':'과거 기록';
     root.innerHTML=`
       <div class="listenNav">
         ${picker}
@@ -122,8 +126,9 @@ const speaking=(()=>{
         <span>${index+1} / ${list.length}</span>
         <button id="speakNext" aria-label="다음 문장" ${list.length===1?'disabled':''}>›</button>
       </div>
+      ${number?speakingGuide(Math.ceil(number/20),true):''}
       <section class="listenPanel fivePanel">
-        <div class="fiveTitle"><span>${fiveCourse.includes(row)?(Math.floor(fiveCourse.indexOf(row)/5)+1)+'묶음':'과거 기록'} · ${esc(row.topic)}</span>
+        <div class="fiveTitle"><span>${position} · ${esc(row.topic)}</span>
           <button id="fiveJump" class="bare">▶ 원어민 5회 듣기</button></div>
         <h1>${esc(row.ko)}</h1>
         <p id="speakCue"></p>
@@ -216,7 +221,7 @@ const speaking=(()=>{
   }
   // Resume a build 22 position in the new course without reassigning its records.
   // Direct links to archived sentences are handled independently by open().
-  if(group==='all'&&!fiveCourse.includes(row))row=fiveCourse[row.id-1]||fiveCourse[0];
+  if(group==='all'&&!fiveCourse.includes(row))row=fiveLessons[fiveSetIds.flat()[row.id-1]-1]||fiveCourse[0];
   document.addEventListener('visibilitychange',()=>{if(document.hidden)video?.pause()});
   return {show,open,leave,snapshot,restore,practiceWidget,refreshWidget};
 })();

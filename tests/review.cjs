@@ -559,7 +559,10 @@ const {segment}=vm.runInNewContext(fs.readFileSync('clip.js','utf8')+'\noriginal
 assert.equal(segment('https://youtube.com.example/watch?v=JrbyqOrZF6s'),null);
 assert.equal(segment('https://youtu.be/JrbyqOrZF6s?t=1m2s&end=65').b,65);
 assert.equal(segment('https://youtube.com/shorts/w1XPW1dKas0#t=3').a,3);
-const {fiveLessons:course,fiveCourse,fiveGroups,fiveDisplay}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveCourse,fiveGroups,fiveDisplay})');
+const {fiveLessons:course,fiveCourse,fiveGroups,fiveDisplay,fiveStages}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveCourse,fiveGroups,fiveDisplay,fiveStages})');
+assert.deepEqual(Array.from(fiveCourse,r=>r.id),[66,67,68,69,70,71,72,73,74,75,41,42,43,44,45,91,92,93,94,95,31,32,33,34,35,1,101,102,103,5,110,111,18,19,20,61,62,63,64,65,86,87,88,89,90,51,52,53,54,55,46,47,48,49,50,76,77,78,79,80,104,105,8,106,10,81,82,83,84,85,56,57,58,59,60,107,108,13,14,109,96,97,98,99,100,26,27,115,29,30,112,113,23,114,25,36,37,38,39,40]);
+assert.equal(fiveStages.length,5);
+assert(fiveStages.every(s=>s.sets.length===4&&s.title&&s.goal&&s.point&&s.related&&s.criterion));
 assert.equal(course.length,115);
 assert.equal(fiveCourse.length,100);
 assert.equal(new Set(fiveCourse).size,100);
@@ -572,7 +575,7 @@ for(const [i,r] of fiveCourse.entries()){
   const controls=new Map();
   const $=id=>{
     if(!controls.has(id))controls.set(id,{
-      value:'',options:[{}],add(option){this.options.push(option)},addEventListener(){}
+      value:'',options:[{}],children:[],add(option){this.options.push(option)},addEventListener(){}
     });
     return controls.get(id);
   };
@@ -584,7 +587,7 @@ for(const [i,r] of fiveCourse.entries()){
     localDay:()=>new Date(today*86400000).toISOString().slice(0,10)
   });
   const library=vm.runInNewContext(fs.readFileSync('library.js','utf8')+'\nlibraryViews',{
-    $,fiveCourse,fiveDisplay,widgetArchive,esc:String,txt:(id,value)=>{$(id).textContent=value},
+    $,fiveCourse,fiveDisplay,fiveStages,widgetArchive,esc:String,txt:(id,value)=>{$(id).textContent=value},
     Option:function(label,value){this.text=label;this.value=value}
   });
   const links=()=>[...$('courseRows').innerHTML.matchAll(/href="#speak\/(\d+)"/g)].map(m=>Number(m[1]));
@@ -592,6 +595,16 @@ for(const [i,r] of fiveCourse.entries()){
   assert.equal($('courseGroup').options.length,21);
   assert.deepEqual(links(),Array.from(fiveCourse,r=>r.id));
   assert.equal($('courseCount').textContent,'100 / 100');
+  for(const label of ['학습 목표','학습 포인트','관련 학습편','완성 기준']){
+    assert.equal($('courseRows').innerHTML.split(label).length-1,5);
+  }
+  for(const [i,stage] of fiveStages.entries()){
+    $('courseStages').onclick({target:{dataset:{stage:String(i+1)}}});
+    assert.deepEqual(links(),Array.from(fiveCourse.slice(i*20,i*20+20),x=>x.id));
+    assert($('courseRows').innerHTML.includes(stage.title));
+    assert.equal($('courseCount').textContent,'20 / 100');
+  }
+  $('courseClear').onclick();
   for(const [i,r] of fiveCourse.entries()){
     $('courseQuery').value=String(i+1);
     $('courseQuery').oninput();
@@ -616,6 +629,17 @@ for(const [i,r] of fiveCourse.entries()){
   const old=today+'-55-56-57-58-59';
   const current=()=>widgetArchive.currentCourse();
   assert.equal(current(),null);
+  // Build 24's first set is now set 6. Its start day, IDs and stars are unchanged.
+  const from24=[today-1,55,155,156,157,59].join('-');
+  const backup24=JSON.stringify({sets:[from24],stars:[155]});
+  values.set(storageKey,backup24);
+  assert.equal(current().set,6);
+  assert.equal(current().day,2);
+  today+=2;
+  assert.equal(current().set,7);
+  assert.equal(current().day,1);
+  assert.equal(values.get(storageKey),backup24);
+  values.clear();today-=2;
   widgetArchive.receive(old);
   assert.equal(current(),null);
   assert.equal(widgetArchive.setSchedule(0,1),false);

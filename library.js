@@ -28,6 +28,16 @@ function libraryRows(category=''){
   return rows;
 }
 
+// Course stages describe 20 sentences each. Hint steps belong to a single sentence.
+function speakingGuide(stage,compact=false){
+  const {title,goal,point,related,criterion}=fiveStages[stage-1];
+  const heading='<span>'+stage+'단계</span>'+esc(title);
+  const body='<p><b>학습 목표</b> '+esc(goal)+'</p><p><b>학습 포인트</b> '+esc(point)+'</p>'+
+    '<p class="studyRelated"><b>관련 학습편</b> '+esc(related)+'</p>'+
+    '<p><b>완성 기준</b> '+esc(criterion)+'</p>';
+  return compact?'<details class="pronIntro speakGuide"><summary>'+heading+'</summary>'+body+'</details>':
+    '<div class="pronIntro speakGuide"><h3>'+heading+'</h3>'+body+'</div>';
+}
 const libraryViews=(()=>{
   const subjects={sounds:'발음 편',syntax:'어순 편',listening:'듣기',daily:'일상 편',drama:'중드 편'};
   const types={speaking:'말하기',videos:'추천 영상',sites:'추천 사이트',culture:'문화',home:'내 문장'};
@@ -41,10 +51,11 @@ const libraryViews=(()=>{
   // IDs in saved data and widget links are stable. List numbers follow the active course.
   const search=$('courseQuery'),bundle=$('courseGroup');
   const simple=s=>norm(s).normalize('NFD').replace(/[\p{M}\p{P}]/gu,'');
-  let course;
+  const stages=$('courseStages');
+  let course,selectedStage=0;
   function entries(){
     if(!course)course=fiveCourse.map((item,i)=>({
-      item,number:i+1,set:Math.floor(i/5)+1,
+      item,number:i+1,set:Math.floor(i/5)+1,stage:Math.floor(i/20)+1,
       key:simple([item.zh,item.py,item.ko,item.topic].join(' '))
     }));
     return course;
@@ -64,21 +75,27 @@ const libraryViews=(()=>{
     }
     $('courseSyncError').hidden=true;
     sync.open=false;
+    selectedStage=0;
     search.value=bundle.value='';
     showCourse();
   };
   function courseLine({item,number}){
     const length=item.zh.match(/\p{Script=Han}/gu).length;
     return '<a class="courseLine" href="#speak/'+item.id+'">'+
-      '<span class="courseNo">'+number+'</span><span class="courseText">'+
+      '<span class="courseNo">'+String(number).padStart(2,'0')+'</span><span class="courseText">'+
       '<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
-      '<span>'+esc(item.ko)+'</span><small>한자 '+length+'자 · '+item.steps.length+'단계</small></span>'+
+      '<span>'+esc(item.ko)+'</span><small>한자 '+length+'자 · 힌트 '+item.steps.length+'단계</small></span>'+
       '<span aria-hidden="true" class="courseArrow">›</span></a>';
   }
   function showCourse(){
     const all=entries(),term=simple(search.value),set=Number(bundle.value);
     const now=widgetArchive.currentCourse();
     const label=now?.source==='estimate'?'위젯 예상':'현재 위젯';
+    if(!stages.innerHTML){
+      stages.innerHTML=['전체',...fiveStages.map((_,i)=>(i+1)+'단계')].map((name,i)=>
+        '<button data-stage="'+i+'" aria-controls="courseRows">'+name+'</button>').join('');
+    }
+    for(const button of stages.children)button.setAttribute('aria-pressed',Number(button.dataset.stage)===selectedStage);
     if(bundle.options.length===1){
       for(const r of all)if((r.number-1)%5===0){
         const title=r.set+'묶음 · '+r.item.topic;
@@ -92,35 +109,47 @@ const libraryViews=(()=>{
     sync.hidden=now?.source==='widget';
     if(sync.hidden)sync.open=false;
     txt('courseSyncTitle',now?'위젯 묶음 다시 맞추기':'위젯 5문장 맞추기');
-    const matches=all.filter(r=>(!set||r.set===set)&&matchesCourse(r,term));
+    const matches=all.filter(r=>(!selectedStage||r.stage===selectedStage)&&(!set||r.set===set)&&matchesCourse(r,term));
     txt('courseCount',matches.length+' / '+all.length);
-    $('courseClear').disabled=!(search.value||set);
+    $('courseClear').disabled=!(search.value||set||selectedStage);
     // Move matching rows to the top without changing the course, grades or link IDs.
     const pinned=matches.filter(r=>r.set===now?.set);
-    let html='';
+    let html='',guidedStage=0;
     if(pinned.length){
       const mmdd=date=>date.slice(5).replace('-','.');
       const timing=now.source==='tap'?'오늘 위젯에서 연결':mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차';
-      html='<section class="courseNow" aria-labelledby="courseNowHeading">'+
-        '<h3 id="courseNowHeading"><span>'+label+'</span><small>'+timing+'</small></h3>'+
-        '<div class="courseNowTools"><span>'+now.set+'묶음 · '+esc(pinned[0].item.topic)+'</span>'+
+      const stage=pinned[0].stage;
+      if(selectedStage||!matches.some(r=>r.stage===stage&&r.set!==now.set)){
+        guidedStage=stage;
+        html+=speakingGuide(stage);
+      }
+      html+='<section class="courseNow" aria-labelledby="courseNowHeading">'+
+        '<h4 class="courseSet" id="courseNowHeading"><span>'+label+'</span><small>'+timing+'</small></h4>'+
+        '<div class="courseNowTools"><span>'+stage+'단계 · '+now.set+'묶음 · '+esc(pinned[0].item.topic)+'</span>'+
         '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+
         pinned.map(courseLine).join('')+'</section>';
     }
-    let last=0;
+    let last=0,lastStage=0;
     for(const r of matches){
       if(r.set===now?.set)continue;
+      if(r.stage!==lastStage){
+        lastStage=r.stage;
+        if(lastStage!==guidedStage)html+=speakingGuide(lastStage);
+      }
       if(r.set!==last){
         last=r.set;
-        html+='<h3><span>'+last+'묶음</span>'+esc(r.item.topic)+
-          '<small>'+(last*3-2)+'~'+last*3+'일차</small></h3>';
+        html+='<h4 class="courseSet"><span>'+last+'묶음</span>'+esc(r.item.topic)+
+          '<small>'+(last*3-2)+'~'+last*3+'일차</small></h4>';
       }
       html+=courseLine(r);
     }
     $('courseRows').innerHTML=html||'<p class="empty">맞는 문장이 없어요. 검색어나 묶음을 바꿔 보세요.</p>';
   }
   function openCourse(q,id){
-    if(q!==undefined){search.value=q;bundle.value=''}
+    if(q!==undefined){search.value=q;bundle.value='';selectedStage=0}
+    if(id&&!$('courseRows').querySelector('a[href="#speak/'+id+'"]')){
+      search.value=bundle.value='';selectedStage=0;
+    }
     shelf('speakingList');
     if(current!=='library'){goTab('library');save()}
     if(id){
@@ -128,8 +157,20 @@ const libraryViews=(()=>{
       if(link){link.focus({preventScroll:true});link.scrollIntoView({block:'center'})}
     }else window.scrollTo(0,0);
   }
-  search.oninput=bundle.onchange=showCourse;
-  $('courseClear').onclick=()=>{search.value=bundle.value='';showCourse()};
+  stages.onclick=e=>{
+    const stage=e.target.dataset.stage;
+    if(stage===undefined)return;
+    selectedStage=Number(stage);
+    bundle.value='';
+    showCourse();
+  };
+  search.oninput=showCourse;
+  bundle.onchange=()=>{
+    if(bundle.value)selectedStage=Math.ceil(Number(bundle.value)/4);
+    else selectedStage=0;
+    showCourse();
+  };
+  $('courseClear').onclick=()=>{selectedStage=0;search.value=bundle.value='';showCourse()};
 
   function anchor(url,label,cls,segment){
     return '<a class="'+cls+'" href="'+esc(segment?.url||url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'&nbsp;<span aria-hidden="true">↗</span>'+(segment?.detail||'')+'</a>';
@@ -138,7 +179,7 @@ const libraryViews=(()=>{
     const {item,i,kind,category,tab,sound,extra}=row;
     if(kind==='speaking'){
       return '<li class="resourceRow"><div class="resourceInfo"><span class="resourceType">말하기</span>'+
-        '<strong class="resourceTitle">말하기 100문장</strong><p class="resourceNote">한자 10자 이상 · 5문장씩 20묶음</p></div>'+
+        '<strong class="resourceTitle">말하기 100문장</strong><p class="resourceNote">5단계 · 5문장씩 20묶음 · 60일 과정</p></div>'+
         '<div class="resourceActions"><button class="resourceLesson" data-course>목록 보기 ›</button></div></li>';
     }
     const mine=kind==='home',title=mine?item.zh:videoHeading(item,segment);
