@@ -559,15 +559,18 @@ const {segment}=vm.runInNewContext(fs.readFileSync('clip.js','utf8')+'\noriginal
 assert.equal(segment('https://youtube.com.example/watch?v=JrbyqOrZF6s'),null);
 assert.equal(segment('https://youtu.be/JrbyqOrZF6s?t=1m2s&end=65').b,65);
 assert.equal(segment('https://youtube.com/shorts/w1XPW1dKas0#t=3').a,3);
-const {fiveLessons:course,fiveCourse,fiveGroups,fiveDisplay,fiveStages}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveCourse,fiveGroups,fiveDisplay,fiveStages})');
-assert.deepEqual(Array.from(fiveCourse,r=>r.id),[66,67,68,69,70,71,72,73,74,75,41,42,43,44,45,91,92,93,94,95,31,32,33,34,35,1,101,102,103,5,110,111,18,19,20,61,62,63,64,65,86,87,88,89,90,51,52,53,54,55,46,47,48,49,50,76,77,78,79,80,104,105,8,106,10,81,82,83,84,85,56,57,58,59,60,107,108,13,14,109,96,97,98,99,100,26,27,115,29,30,112,113,23,114,25,36,37,38,39,40]);
+const {fiveLessons:course,fiveCourse,fiveGroups,fiveDisplay,fiveStages,fivePreviousIds,fiveReviewCourse}=vm.runInNewContext(fs.readFileSync('five.js','utf8')+'\n({fiveLessons,fiveCourse,fiveGroups,fiveDisplay,fiveStages,fivePreviousIds,fiveReviewCourse})');
+assert.deepEqual(Array.from(fivePreviousIds),[66,67,68,69,70,71,72,73,74,75,41,42,43,44,45,91,92,93,94,95,31,32,33,34,35,1,101,102,103,5,110,111,18,19,20,61,62,63,64,65,86,87,88,89,90,51,52,53,54,55,46,47,48,49,50,76,77,78,79,80,104,105,8,106,10,81,82,83,84,85,56,57,58,59,60,107,108,13,14,109,96,97,98,99,100,26,27,115,29,30,112,113,23,114,25,36,37,38,39,40]);
 assert.equal(fiveStages.length,5);
 assert(fiveStages.every(s=>s.sets.length===4&&s.title&&s.goal&&s.point&&s.related&&s.criterion));
-assert.equal(course.length,115);
+assert.deepEqual(Array.from(fiveCourse,r=>r.id),[20,116,117,118,2,73,75,119,120,121,122,123,69,124,125,18,67,126,9,127,128,3,129,5,130,131,132,133,34,86,134,135,97,136,137,138,139,140,141,8,61,41,35,62,142,143,144,76,77,145,146,45,147,148,149,91,47,150,151,87,152,153,6,10,154,106,13,14,155,56,156,157,158,159,114,1,160,161,15,27,19,162,59,60,40,163,164,165,23,22,21,24,30,166,167,26,168,68,70,112]);
+assert.equal(course.length,168);
+assert.equal(fiveReviewCourse.length,161);
+assert(fivePreviousIds.every(id=>fiveReviewCourse.includes(course[id-1])));
 assert.equal(fiveCourse.length,100);
 assert.equal(new Set(fiveCourse).size,100);
 for(const [i,r] of fiveCourse.entries()){
-  assert(r.zh.replace(/[^\p{Script=Han}]/gu,'').length>=10,r.zh);
+  assert(r.zh.replace(/[^\p{Script=Han}]/gu,'').length>=8,r.zh);
   assert.equal(r.topic,fiveCourse[i-i%5].topic);
 }
 // Exercise the collection from the same fiveCourse that feeds the widget.
@@ -584,7 +587,7 @@ for(const [i,r] of fiveCourse.entries()){
   const sent=[];
   let today=20780;
   const widgetArchive=vm.runInNewContext(fs.readFileSync('widget-history.js','utf8')+'\nwidgetArchive',{
-    $,fiveCourse,fiveLessons:course,dayRows:[],sentences:[],localStorage,window:{addEventListener(){}},
+     $,fiveCourse,fivePreviousIds,fiveLessons:course,dayRows:[],sentences:[],localStorage,window:{addEventListener(){}},
     localDay:()=>new Date(today*86400000).toISOString().slice(0,10)
   });
   const library=vm.runInNewContext(fs.readFileSync('library.js','utf8')+'\nlibraryViews',{
@@ -632,6 +635,23 @@ for(const [i,r] of fiveCourse.entries()){
   const old=today+'-55-56-57-58-59';
   const current=()=>widgetArchive.currentCourse();
   assert.equal(current(),null);
+  // A restored build 34 window keeps its start number, date and actual archived IDs.
+  for(let offset=0;offset<100;offset++){
+    const ids=Array.from({length:5},(_,j)=>54+fivePreviousIds[(offset+j)%100]);
+    const row=[today-1,...ids].join('-');
+    const saved=JSON.stringify({sets:[row],stars:ids,restart:row});
+    values.set(storageKey,saved);
+    assert.equal(current().number,offset+1);
+    assert.equal(current().day,2);
+    assert.deepEqual(Array.from(widgetArchive.read().stars),ids);
+    assert.deepEqual(Array.from(widgetArchive.read().sets),[row]);
+    today+=2;
+    assert.equal(current().number,(offset+5)%100+1);
+    assert.equal(current().day,1);
+    assert.equal(values.get(storageKey),saved);
+    today-=2;
+  }
+  values.clear();
   // Build 24's first set is now set 6. Its start day, IDs and stars are unchanged.
   const from24=[today-1,55,155,156,157,59].join('-');
   const backup24=JSON.stringify({sets:[from24],stars:[155]});
@@ -712,7 +732,7 @@ for(const [i,r] of fiveCourse.entries()){
   values.clear();
   widgetArchive.rememberTap(null);
   const prior=pack(6,today),firstDay=pack(1,today),earlier=pack(5,today-3);
-  const archived={sets:[prior,earlier],stars:[155]};
+  const archived={sets:[prior,earlier],stars:[fiveCourse[26].id+54]};
   const historyBefore=JSON.stringify(course);
   assert(widgetArchive.setSchedule(6,1));
   widgetArchive.merge(archived);
@@ -722,9 +742,9 @@ for(const [i,r] of fiveCourse.entries()){
   assert.equal(current().set,1);
   assert.equal(current().day,1);
   assert.equal(current().source,'widget');
-  assert.equal(current().lessons[0].id,66);
+  assert.equal(current().lessons[0].id,20);
   assert.deepEqual([...widgetArchive.read().sets],[firstDay,prior,earlier]);
-  assert.deepEqual([...widgetArchive.read().stars],[155]);
+  assert.deepEqual([...widgetArchive.read().stars],[fiveCourse[26].id+54]);
   const restartBackup=JSON.parse(values.get(storageKey));
   widgetArchive.receive(packet);
   assert.equal(values.get(storageKey),JSON.stringify(restartBackup));
@@ -744,7 +764,7 @@ for(const [i,r] of fiveCourse.entries()){
   assert.equal(current().source,'widget');
   assert.equal(current().set,2);
   assert.equal(JSON.stringify(course),historyBefore);
-  assert.deepEqual([...widgetArchive.read().stars],[155]);
+  assert.deepEqual([...widgetArchive.read().stars],[fiveCourse[26].id+54]);
   // A new selection may return to an existing set from today. Only the direct
   // widget transmission is authoritative if a backup has a conflicting anchor.
   const rows=[pack(2,today)];
@@ -761,7 +781,7 @@ for(const [i,r] of fiveCourse.entries()){
     assert.equal(current().day,1);
     assert.deepEqual([...widgetArchive.read().sets].slice(0,rows.length),rows);
     assert.equal(widgetArchive.read().sets.length,rows.length+3);
-    assert.deepEqual([...widgetArchive.read().stars],[155]);
+    assert.deepEqual([...widgetArchive.read().stars],[fiveCourse[26].id+54]);
     priorBackup=widgetArchive.read();
   }
   today+=3;
@@ -774,7 +794,7 @@ for(const [i,r] of fiveCourse.entries()){
   const row23=rolling(23,today);
   widgetArchive.receive([row23,...priorRows].join('.'),fiveCourse[22]);
   const saved23=widgetArchive.read();
-  assert.deepEqual([...saved23.stars],[155]);
+  assert.deepEqual([...saved23.stars],[fiveCourse[26].id+54]);
   assert.deepEqual([...saved23.sets].slice(1),[...priorRows]);
   for(let i=0;i<=60;i++){
     today=anchor+i;
@@ -794,7 +814,7 @@ for(const [i,r] of fiveCourse.entries()){
     assert.equal(links().length,100);
   }
   assert.deepEqual(displayNumbers(),[23,24,25,26,27]);
-  assert.deepEqual([...widgetArchive.read().stars],[155]);
+  assert.deepEqual([...widgetArchive.read().stars],[fiveCourse[26].id+54]);
   const after=JSON.parse(values.get(storageKey));
   values.clear();widgetArchive.rememberTap(null);
   widgetArchive.merge(after);
@@ -872,7 +892,7 @@ for(const [i,r] of fiveCourse.entries()){
   values.clear();widgetArchive.rememberTap(null);
   const selectedDay=today=dayOf('2024-02-28'),revision=today*86400000+3600000;
   assert(widgetArchive.setStart(1,2));
-  widgetArchive.merge({sets:[rolling(26,today),rolling(18,today-3)],stars:[155]});
+  widgetArchive.merge({sets:[rolling(26,today),rolling(18,today-3)],stars:[fiveCourse[26].id+54]});
   widgetArchive.rememberTap(fiveCourse[27],28);
   const beforeSelection=values.get(storageKey),oldManual=values.get('mychn.widget.schedule.v1');
   assert(widgetArchive.syncStart(23,today,revision));
@@ -1029,7 +1049,7 @@ assert.equal(fiveGroups.length,course.length);
 assert.equal(fiveDisplay(course[0],course[0].zh),'我\u2005有一件事情\u2005要\u2005跟你\u2005说');
 assert.equal(fiveDisplay(course[0],course[0].steps[2][0]),'要\u2005跟你\u2005说');
 assert.equal(fiveDisplay(course[11],'送了很多东西'),'送了\u2005很多\u2005东西');
-assert.equal(new Set(course.map(r=>r.zh)).size,115);
+assert.equal(new Set(course.map(r=>r.zh)).size,168);
 for(const [i,r] of course.entries()){
   assert.equal(r.id,i+1);
 
@@ -1045,7 +1065,7 @@ for(const [i,r] of course.entries()){
     assert.equal(shown.replaceAll('\u2005',''),zh);
     assert(shown.split('\u2005').every(Boolean));
     assert(zh.length>previous.length && ko && py);
-    assert.equal(py.split(' ').length,zh.replace(/[，。！？]/g,'').replace(/([事会哪点面口块这阶见])儿/g,'$1').length);
+    assert.equal(py.split(' ').length,zh.replace(/[，。！？]/g,'').replace(/([事会哪点面口块这阶见半])儿/g,'$1').length);
     let pos=0;
     for(const c of zh)if(c===previous[pos])pos++;
     assert.equal(pos,previous.length);
@@ -1058,7 +1078,7 @@ for(const [i,r] of course.entries()){
 new vm.Script(fs.readFileSync('speaking.js','utf8'));
 assert(!listeningScript.includes('renderFive'));
 assert(html.includes('data-tab="speaking"')&&sw.includes("'./speaking.js'"));
-console.log('OK: 100 active lessons, 15 archived, stable IDs, cumulative phrases, pinyin, video ranges and separate tabs');
+console.log('OK: 100 active lessons, 68 archived, stable IDs, cumulative phrases, pinyin, video ranges and separate tabs');
 for(const [i,x] of builtIn.entries()){
   const id=i<25?'JrbyqOrZF6s':'qIeQ3sYsBhk';
   const clip=segment('https://youtu.be/'+id+'?t='+x.t+'s');

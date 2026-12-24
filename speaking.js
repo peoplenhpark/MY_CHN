@@ -17,7 +17,7 @@ const speaking=(()=>{
       archive:historyOnly?[row]:[],
       widget:lessons(sets.flatMap(s=>s.split('-').slice(1).map(Number))),
       stars:lessons(stars),
-      due:reviewHub.scheduled(fiveCourse,'말하기')
+      due:reviewHub.scheduled(fiveReviewCourse,'말하기')
     }};
   }
   function practiceWidget(saveTab=true){
@@ -129,7 +129,7 @@ const speaking=(()=>{
     const number=fiveCourse.indexOf(row)+1;
     const planned=now&&number?widgetArchive.coursePlan().groups.find(g=>g.lessons.includes(row)):null;
     const groupLabel=group==='currentFive'&&now?now.range:(planned?.order||Math.ceil(number/5))+'묶음';
-    const position=number?String(number).padStart(2,'0')+'번 · '+groupLabel:'과거 기록';
+    const position=number?String(number).padStart(2,'0')+'번 · '+groupLabel:group==='due'?'이전 과정 복습':'과거 기록';
     root.innerHTML=`
       <div class="listenNav">
         ${picker}
@@ -243,9 +243,9 @@ const speaking=(()=>{
     row=resume;
     group='currentFive';
   }
-  // Resume a build 22 position in the new course without reassigning its records.
+  // Only the display position follows a replaced lesson. Grades stay on its original ID.
   // Direct links to archived sentences are handled independently by open().
-  if(group==='all'&&!fiveCourse.includes(row))row=fiveLessons[fiveSetIds.flat()[row.id-1]-1]||fiveCourse[0];
+  if(group==='all'&&!fiveCourse.includes(row))row=fiveCourse[fivePreviousIds.indexOf(row.id)]||fiveCourse[0];
   document.addEventListener('visibilitychange',()=>{if(document.hidden)video?.pause()});
   return {show,open,leave,snapshot,restore,practiceWidget,refreshWidget};
 })();

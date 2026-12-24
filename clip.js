@@ -86,17 +86,19 @@ const originalAudio=(()=>{
       <div class="clipLinks"><button class="bare clipBack">기기 음성</button><a target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>`;
     const el=s=>host.querySelector(s), play=el('.clipPlay'),rate=el('.clipRate'),count=el('.clipCount'),status=el('.clipStatus');
     const say=s=>{if(!dead)status.textContent=s};
+    const originalLink=el('.clipLinks a');
     function range(){
       el('summary').textContent=time(a)+' – '+time(b)+' · 구간 조정';
       host.querySelectorAll('.clipLine b').forEach((e,i)=>e.textContent=time(i?b:a));
-      el('a').href='https://www.youtube.com/watch?v='+clip.id+'&t='+Math.floor(a)+'s';
+      originalLink.href='https://www.youtube.com/watch?v='+clip.id+'&t='+Math.floor(a)+'s';
+      if(fixedCount)originalLink.textContent='YouTube 원본 '+time(a)+' – '+time(b)+' ↗';
     }
     range();
     count.value=String(repeats);
     if(fixedCount){
       count.hidden=true;
       el('.clipBack').hidden=true;
-      el('.clipLinks a').textContent='쓰이는 중국어만 알고싶다 · YouTube ↗';
+      originalLink.title='쓰이는 중국어만 알고싶다 · 원본에서 시작 시각 열기 (자동 반복 없음)';
     }
     el('.clipBack').onclick=back;
     function cancelGap(){
@@ -116,7 +118,7 @@ const originalAudio=(()=>{
         retried=true; cancelGap(); armed=false; load(); return;
       }
       if(fixedCount&&ready){
-        pause();say('재생 오류'+(typeof code==='number'?' '+code:'')+' · 다시 시도하거나 YouTube에서 열어 주세요.');return;
+        pause();say('재생 오류'+(typeof code==='number'?' '+code:'')+' · 아래 YouTube 원본을 열어 보세요. 원본에서는 자동 반복되지 않아요.');return;
       }
       cancelGap();clearTimeout(deadline);clearInterval(timer);
       ready=running=false;
@@ -161,7 +163,7 @@ const originalAudio=(()=>{
     }
     function load(){
       seekUntil=Date.now()+1800;
-      say('원본 시작 대기 중…');
+      say(retried?'다시 연결 중… 아래 YouTube 원본에서도 들을 수 있어요.':'원본 시작 대기 중…');
       yt.loadVideoById({videoId:clip.id,startSeconds:a,endSeconds:b});
     }
     function seek(){

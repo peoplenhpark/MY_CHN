@@ -20,9 +20,14 @@ const widgetArchive=(()=>{
     return {number,range,lessons,set:offset%5===0?offset/5+1:null};
   }
   function activeStart(ids){
+    if(ids.length!==5)return 0;
     const offset=fiveCourse.indexOf(lesson(ids[0]));
-    if(offset<0||ids.length!==5||!ids.every((n,i)=>lesson(n)===fiveCourse[(offset+i)%fiveCourse.length]))return 0;
-    return offset+1;
+    if(offset>=0&&ids.every((n,i)=>lesson(n)===fiveCourse[(offset+i)%fiveCourse.length]))return offset+1;
+    // Build 34 could start anywhere. Keep the old history intact but project
+    // its complete, ordered window to the same number in the new course.
+    const old=fivePreviousIds.indexOf(ids[0]-54);
+    if(old<0||!ids.every((n,i)=>n===54+fivePreviousIds[(old+i)%fivePreviousIds.length]))return 0;
+    return old+1;
   }
   // Only an explicit start sets the anchor. A new assignment, backup or
   // stale tap cannot restart the clock.
@@ -163,7 +168,7 @@ const widgetArchive=(()=>{
       return current;
     }
     // Build 22 and 23 may have the same start date after an upgrade.
-    // Only an exact, ordered match of all five active IDs is a course anchor.
+    // Require an exact match to all five IDs of a known course edition.
     let first,confirmed;
     for(const s of sets){
       const [start,...ids]=s.split('-').map(Number);

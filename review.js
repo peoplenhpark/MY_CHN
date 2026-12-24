@@ -55,7 +55,7 @@ function mergeReviewDays(log,extra,today){
 
 reviewHub=(()=>{
   const dialog=$('reviewDialog'),body=$('reviewBody'),head=$('reviewTitle');
-  const courses=()=>({'발음':drills,'어순':sentences,'말하기':fiveCourse,'일상':dayRows,'중드':drRows,'내 문장':data});
+  const courses=()=>({'발음':drills,'어순':sentences,'말하기':fiveReviewCourse,'일상':dayRows,'중드':drRows,'내 문장':data});
   const scope=['발음','어순','듣기','말하기','일상','중드','내 문장'];
   const areaOf=t=>t.skill==='듣기'?'듣기':t.area;
   let batch=[],active=null,filter=null,handled=0,failed=0,sessionDay='',timer;
