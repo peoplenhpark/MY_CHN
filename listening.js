@@ -154,7 +154,8 @@ const listening = (() => {
     // The widget sends a local day and selection timestamp in the fragment only.
     // Accept them on the calendar and widget body, never on arbitrary lesson links.
     const change=/^(#library\/speaking\/schedule\?|#speak\/widget\/[1-9]\d*\?|#listen\/five\/[1-9]\d*\?sets=[0-9.-]+&)start=([1-9]\d?|100)&day=([1-9]\d{0,4})&rev=([1-9]\d{12})$/.exec(location.hash);
-    const route=change?change[1].slice(0,-1):location.hash;
+    const position=/^#speak\/position\/([1-9]\d?|100)\?group=([1-9]\d?|100)&first=([1-9]\d{0,4})&at=([1-9]\d{12})(?:&start=([1-9]\d?|100)&day=([1-9]\d{0,4})&rev=([1-9]\d{12}))?$/.exec(location.hash);
+    const route=position?'#speak/widget':change?change[1].slice(0,-1):location.hash;
     const body=/^#speak\/widget\/([1-9]\d*)(?:\?start=([1-9]\d?|100))?$/.exec(route);
     // Only the explicit native-audio button requests playback, never a regular lesson link.
     const play=/^#speak\/[1-9]\d*\/play(?:\?|$)/.test(location.hash);
@@ -174,14 +175,26 @@ const listening = (() => {
     if(dialog){
       // Allow an unfinished edit to be saved or cancelled by the user first.
       dialog.addEventListener('close',openLinkedSentence,{once:true});
-      if(['voiceDialog','reviewDialog','installHelp'].includes(dialog.id))dialog.close();
+      if(!position&&['voiceDialog','reviewDialog','installHelp'].includes(dialog.id))dialog.close();
+      return;
+    }
+    if(position){
+      const applied=widgetArchive.receiveCursor(...position.slice(1).map(Number));
+      history.replaceState(history.state,'',location.pathname+location.search);
+      if(applied&&$('practice').hidden)speaking.practiceWidget(false);
       return;
     }
     const accepted=!change||widgetArchive.syncStart(Number(change[2]),Number(change[3]),Number(change[4]),list?.[i]);
     if(!$('practice').hidden)home();
     if(catalog||widgetFive){
       if(widgetFive)speaking.practiceWidget();
-      else if(schedule)libraryViews.openCalendar();
+      else if(schedule){
+        if(change&&accepted){
+          const now=widgetArchive.currentCourse();
+          if(now)speaking.open(widgetArchive.currentItem(now)||now.lessons[0],true);
+        }
+        libraryViews.openCalendar();
+      }
       else libraryViews.openCourse('');
       history.replaceState(history.state,'',location.pathname+location.search);
       return;
@@ -200,7 +213,8 @@ const listening = (() => {
     if(isSpeaking){
       const item=list[i];
       if(body&&!change&&fiveCourse.includes(item))widgetArchive.rememberTap(item,Number(body[2]));
-      speaking.open(item,!!body||installedBody);
+      const activeRow=!$('speakingList').hidden&&!$('library').hidden&&widgetArchive.currentCourse()?.lessons.includes(item);
+      speaking.open(item,!!body||installedBody||activeRow);
       goTab('speaking');
       if(play)$('fiveJump').click();
     }else{

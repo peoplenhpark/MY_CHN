@@ -57,6 +57,64 @@ const widgetArchive=(()=>{
     rememberTap(null);
     return true;
   }
+  // The cursor belongs to one dated five-sentence block. A position update is
+  // independent of the 60-day anchor, widget archive and the review database.
+  const cursorKey='mychn.widget.cursor.v1';
+  function validCursor(c,today){
+    return Number.isInteger(c?.group)&&c.group>=1&&c.group<=fiveCourse.length&&
+      Number.isInteger(c.number)&&c.number>=1&&c.number<=fiveCourse.length&&
+      (c.number-c.group+fiveCourse.length)%fiveCourse.length<5&&
+      Number.isInteger(c.first)&&c.first>0&&c.first<=today&&
+      Number.isSafeInteger(c.at)&&c.at>=c.first*86400000-14*3600000&&
+      c.at<(c.first+3)*86400000+12*3600000&&c.at<=Date.now()+60000;
+  }
+  function cursor(today){
+    try{
+      const c=JSON.parse(localStorage.getItem(cursorKey));
+      if(validCursor(c,today))return c;
+    }catch{}
+    return null;
+  }
+  function currentItem(now=currentCourse()){
+    if(!now?.day)return null;
+    const today=todayIndex(),c=cursor(today);
+    if(!c||c.first!==now.blockDay||c.group!==now.number||c.at<=(selection(today)?.rev||0))return null;
+    return fiveCourse[c.number-1];
+  }
+  function saveCursor(c){
+    try{localStorage.setItem(cursorKey,JSON.stringify(c));return true}
+    catch{$('storage').hidden=false;return false}
+  }
+  function moveCursor(item,now){
+    if(!now?.day||!now.lessons.includes(item))return;
+    const today=todayIndex(),latest=cursor(today);
+    const at=Math.max(Date.now(),(latest?.at||0)+1,(selection(today)?.rev||0)+1);
+    const c={number:fiveCourse.indexOf(item)+1,group:now.number,first:now.blockDay,at};
+    if(!validCursor(c,today)||today-c.first>=3)return;
+    if(now.origin==='position'){c.widget=true;c.anchor=now.anchor}
+    saveCursor(c);
+    return c;
+  }
+  function receiveCursor(number,group,first,at,start,day,rev){
+    const today=todayIndex(),c={number,group,first,at,widget:true};
+    if(!validCursor(c,today)||today-first>=3||at<=(cursor(today)?.at||0))return false;
+    const selected=selection(today);
+    if(at<=(selected?.rev||0))return false;
+    if(rev){
+      if(!validSelection({number:start,start:day,rev},today)||rev>=at)return false;
+      const expected=advance(start,day,today,'selection');
+      if(expected.number!==group||expected.blockDay!==first||!syncStart(start,day,rev))return false;
+    }else if(selected){
+      const now=advance(selected.number,selected.start,today,'selection');
+      if(now.number!==group||now.blockDay!==first)return false;
+    }
+    if(!selected&&!rev){
+      const known=scheduledCourse(read(),today);
+      if(known?.number===group&&known.blockDay===first)c.anchor=known.anchor;
+    }
+    rememberTap(null);
+    return saveCursor(c);
+  }
   // Older browser-only links may still need a manual date. Keep it out of history.
   function setSchedule(set,day){
     if(!Number.isInteger(set)||set<1||set>fiveCourse.length/5||![1,2,3].includes(day))return false;
@@ -133,15 +191,25 @@ const widgetArchive=(()=>{
         }
       }
     }
-    if(!confirmed)return null;
-    return advance(confirmed,first,today,source);
+    const known=confirmed?advance(confirmed,first,today,source):null;
+    // An upgraded widget can send a dated position before any start has been
+    // selected. Keep an already matching schedule, including its earlier days.
+    const c=cursor(today);
+    if(c?.widget&&(!known||first<=c.first)){
+      const active=advance(c.group,c.first,today,'position');
+      if(!known||known.number!==active.number||known.blockDay!==active.blockDay){
+        if(Number.isInteger(c.anchor)&&c.anchor>0&&c.anchor<=c.first&&(c.first-c.anchor)%3===0)active.anchor=c.anchor;
+        return active;
+      }
+    }
+    return known;
   }
   function advance(confirmed,first,today,origin){
     const periods=Math.floor((today-first)/3);
     const number=(confirmed-1+periods*5)%fiveCourse.length+1;
     const start=first+periods*3;
-    return {...block(number),day:today-start+1,from:date(start),to:date(start+2),anchor:first,origin,
-      source:origin==='selection'?'widget':periods?'estimate':origin};
+    return {...block(number),blockDay:start,day:today-start+1,from:date(start),to:date(start+2),anchor:first,origin,
+      source:origin==='selection'||origin==='position'?'widget':periods?'estimate':origin};
   }
   // Reconstruct the selected sequence from dated assignments, without creating history.
   // An older row is part of this run only if its day AND first ID fit the same cadence.
@@ -157,7 +225,7 @@ const widgetArchive=(()=>{
     if(now?.day){
       const currentDay=today-now.day+1;
       let anchor=currentDay;
-      if(now.origin==='manual'||now.origin==='selection'){
+      if(now.origin==='manual'||now.origin==='selection'||now.origin==='position'){
         anchor=now.anchor;
       }else{
         for(let i=0;i<archive.sets.length;i++){
@@ -319,6 +387,11 @@ const widgetArchive=(()=>{
     }
   };
   window.addEventListener('storage',e=>{
+    if(e.key===cursorKey){
+      if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
+      if(!$('speaking').hidden)speaking.refreshWidget(true);
+      return;
+    }
     if(e.key!==key&&e.key!==scheduleKey&&e.key!==selectionKey&&e.key!==null)return;
     if(e.key===selectionKey||e.key===null)unsaved=null;
     if(e.key===scheduleKey||e.key===null||scheduledCourse(read(),todayIndex())?.source==='widget')rememberTap(null);
@@ -330,5 +403,5 @@ const widgetArchive=(()=>{
     }
     if(!$('speaking').hidden)speaking.refreshWidget();
   });
-  return {read,merge,receive,show,currentCourse,coursePlan,block,setSchedule,setStart,startHere,syncStart,rememberTap};
+  return {read,merge,receive,show,currentCourse,coursePlan,block,currentItem,moveCursor,receiveCursor,setSchedule,setStart,startHere,syncStart,rememberTap};
 })();

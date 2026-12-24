@@ -1,7 +1,7 @@
 'use strict';
 const speaking=(()=>{
   const root=$('speaking');
-  let row=fiveCourse[0],group='all',video=null,historyOnly=false,shownStart;
+  let row=fiveCourse[0],group='all',video=null,historyOnly=false,shownStart,direct=false;
   const names={all:'전체 문장',currentFive:'현재 위젯',widget:'위젯 누적',stars:'즐겨찾기',due:'오늘 복습'};
   fiveStages.forEach((_,i)=>{names['stage'+(i+1)]=(i+1)+'단계 연습'});
   const widgetLabel=now=>(now?.source==='local'?'이 기기':now?.source==='estimate'?'위젯 예상':names.currentFive)+' 5문장';
@@ -20,16 +20,23 @@ const speaking=(()=>{
       due:reviewHub.scheduled(fiveCourse,'말하기')
     }};
   }
-  function practiceWidget(){
-    row=widgetArchive.currentCourse()?.lessons[0]||fiveCourse[0];
+  function practiceWidget(saveTab=true){
+    const now=widgetArchive.currentCourse();
+    row=widgetArchive.currentItem(now)||now?.lessons[0]||fiveCourse[0];
     historyOnly=false;
     group='currentFive';
     goTab('speaking');
-    save();
+    if(saveTab)save();
   }
-  function refreshWidget(){
+  function refreshWidget(positionChanged=false){
     if(!$('speakGroup'))return;
     const now=widgetArchive.currentCourse();
+    const item=widgetArchive.currentItem(now);
+    if(positionChanged&&group==='currentFive'&&item&&row!==item){
+      row=item;
+      show();
+      return;
+    }
     const needsSetup=!!$('speakSetup');
     const changed=now ? needsSetup||shownStart!==now.number||!now.lessons.includes(row) : !needsSetup;
     if(group==='currentFive'&&changed){
@@ -55,6 +62,7 @@ const speaking=(()=>{
     }
   }
   function open(x,widgetBody=false){
+    direct=true;
     row=x;
     historyOnly=!fiveCourse.includes(x);
     if(!historyOnly&&(widgetBody||group==='currentFive')&&widgetArchive.currentCourse()?.lessons.includes(x)){
@@ -83,6 +91,8 @@ const speaking=(()=>{
   function show(message=''){
     leave();
     const {sets,now}=pools();
+    if(group==='currentFive'&&!direct)row=widgetArchive.currentItem(now)||row;
+    direct=false;
     shownStart=now?.number;
     if(group!=='currentFive'&&!sets[group]?.length)group='all';
     historyOnly=false;
@@ -98,8 +108,8 @@ const speaking=(()=>{
       '" aria-label="말하기 자료">'+options+'</select>';
     function selectGroup(e){
       group=e.target.value;
-      const first=group==='currentFive'?widgetArchive.currentCourse()?.lessons[0]:sets[group][0];
-      move(first||fiveCourse[0]);
+      const first=group==='currentFive'?widgetArchive.currentItem()||widgetArchive.currentCourse()?.lessons[0]:sets[group][0];
+      move(first||fiveCourse[0],undefined,false);
     }
     if(!list.length){
       // Never fall back to an unrelated group if the device has no current widget record.
@@ -181,11 +191,17 @@ const speaking=(()=>{
       host.scrollIntoView({block:'center'});
       video.play();
     };
-    function move(x,msg){
+    function move(x,msg,navigate=true){
+      // A user-initiated move within the active five can update the widget.
+      // Separate review queues, history and programmatic opens never send moves.
+      const active=navigate&&(group==='currentFive'||group==='all'||group.startsWith('stage'));
+      const assigned=active&&widgetArchive.currentCourse();
+      const cursor=assigned&&widgetArchive.moveCursor(x,assigned);
       row=x;
       show(msg);
-      save();
+      if(!cursor||msg||group!=='currentFive')save();
       window.scrollTo(0,0);
+      if(cursor&&assigned.source!=='local')libraryViews.moveWidget(cursor);
     }
     $('speakPrev').onclick=()=>move(list[(index+list.length-1)%list.length]);
     $('speakNext').onclick=()=>move(list[(index+1)%list.length]);
@@ -201,9 +217,10 @@ const speaking=(()=>{
       const logged=reviewHub.ordinary(row,'말하기',ok);
       recordResult(row,ok,dueStep(row));
       logged();
-      const next=group==='due'?pools().sets.due[0]:list[(index+1)%list.length];
+      const review=group==='due';
+      const next=review?pools().sets.due[0]:list[(index+1)%list.length];
       if(!next)group='all';
-      move(next||row,ok?(next?'말하기 기록을 저장했어요.':'오늘 말하기 복습을 마쳤어요.'):'내일 다시 연습해요.');
+      move(next||row,ok?(next?'말하기 기록을 저장했어요.':'오늘 말하기 복습을 마쳤어요.'):'내일 다시 연습해요.',!review);
     }
     if(group==='archive')return;
     $('speakRetry').onclick=()=>grade(false);
@@ -220,6 +237,11 @@ const speaking=(()=>{
   if(saved){
     row=fiveLessons.find(x=>x.id===saved.id)||row;
     if(Object.hasOwn(names,saved.group))group=saved.group;
+  }
+  const resume=widgetArchive.currentItem();
+  if(resume&&['all','currentFive'].includes(group)){
+    row=resume;
+    group='currentFive';
   }
   // Resume a build 22 position in the new course without reassigning its records.
   // Direct links to archived sentences are handled independently by open().

@@ -133,7 +133,7 @@ const libraryViews=(()=>{
   };
   // Only a direct user action opens the package. Never forward a URL fragment
   // or a storage event to Android. The widget confirms via its calendar link.
-  function courseIntent(number){
+  function courseIntent(number,cursor){
     const linkKey='mychn.widget.pair.v1';
     let key=localStorage.getItem(linkKey);
     if(!/^[0-9a-f]{32}$/.test(key)){
@@ -141,10 +141,16 @@ const libraryViews=(()=>{
       key=Array.from(random,x=>x.toString(16).padStart(2,'0')).join('');
       localStorage.setItem(linkKey,key);
     }
-    const fallback=encodeURIComponent('https://peoplenhpark.github.io/MY_CHN/#widget');
-    return 'intent://speaking/start/'+number+'/'+Date.now()+
+    const fallback=encodeURIComponent('https://peoplenhpark.github.io/MY_CHN/'+(cursor?'#speak/widget':'#widget'));
+    const path=cursor?'move/'+cursor.group+'/'+cursor.first+'/'+number+'/'+cursor.at:'start/'+number+'/'+Date.now();
+    return 'intent://speaking/'+path+
       '#Intent;scheme=mychn-course;package=io.github.peoplenhpark.mychn.lockpreview;S.courseKey='+key+
       ';S.browser_fallback_url='+fallback+';end';
+  }
+  function moveWidget(cursor){
+    if(!android())return;
+    try{location.assign(courseIntent(cursor.number,cursor))}
+    catch{$('storage').hidden=false}
   }
   $('startApply').onclick=()=>{
     if(!picker.open)return;
@@ -156,12 +162,12 @@ const libraryViews=(()=>{
     try{location.assign(courseIntent(choice))}
     catch{$('storage').hidden=false}
   };
-  function courseLine({item,number,stage},showStage=false){
+  function courseLine({item,number,stage},showStage=false,active=false){
     const length=item.zh.match(/\p{Script=Han}/gu).length;
-    return '<a class="courseLine" href="#speak/'+item.id+'">'+
+    return '<a class="courseLine" href="#speak/'+item.id+'"'+(active?' aria-current="step"':'')+'>'+
       '<span class="courseNo">'+String(number).padStart(2,'0')+'</span><span class="courseText">'+
       '<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
-      '<span>'+esc(item.ko)+'</span><small>'+(showStage?stage+'단계 · ':'')+'한자 '+length+'자 · 힌트 '+item.steps.length+'단계</small></span>'+
+      '<span>'+esc(item.ko)+'</span><small>'+(active?'학습 중 · ':'')+(showStage?stage+'단계 · ':'')+'한자 '+length+'자 · 힌트 '+item.steps.length+'단계</small></span>'+
       '<span aria-hidden="true" class="courseArrow">›</span></a>';
   }
   const planCard=$('coursePlan'),calendar=$('courseCalendar'),agenda=$('courseAgenda');
@@ -177,7 +183,8 @@ const libraryViews=(()=>{
   let lastPlanKey='';
   function showCalendar(plan){
     const {groups,day,from,to,now,firstNumber}=plan;
-    const key=[from,to,day,firstNumber,now?.source,now?.origin].join('/');
+    const item=widgetArchive.currentItem(now);
+    const key=[from,to,day,firstNumber,now?.source,now?.origin,item?.id].join('/');
     if(key===lastPlanKey)return;
     lastPlanKey=key;
     const active=groups.find(g=>g.current);
@@ -185,7 +192,8 @@ const libraryViews=(()=>{
     const tag=day?day+'일차 / 60일':now?'위젯에서 연결':'기본 순서';
     const span=day?from.replaceAll('-','.')+' ~ '+to.replaceAll('-','.'):'5문장씩 3일 · 총 20묶음';
     const summary=active?'<div class="planCurrent"><div><span>'+planLabel(now)+
-      (day?' · '+active.order+'묶음 · '+now.day+'일차':'')+'</span><b>'+active.range+'</b></div>'+
+      (day?' · '+active.order+'묶음 · '+now.day+'일차':'')+'</span><b>'+active.range+'</b>'+
+      (item?'<span>현재 '+padded(fiveCourse.indexOf(item)+1)+'번 · '+(now.lessons.indexOf(item)+1)+' / 5</span>':'')+'</div>'+
       '<button type="button" class="soft" data-period="'+active.order+'">이 묶음 보기</button></div>':'';
     $('coursePlanHead').innerHTML='<div class="planTitle"><strong>'+heading+'</strong><span>'+tag+'</span></div>'+
       '<div class="planDates">'+String(firstNumber).padStart(2,'0')+'번 시작 · '+span+'</div>'+
@@ -232,6 +240,7 @@ const libraryViews=(()=>{
   function showCourse(){
     const all=entries(),term=simple(search.value);
     const plan=widgetArchive.coursePlan(),{groups,now}=plan;
+    const currentItem=widgetArchive.currentItem(now);
     if(!stages.innerHTML){
       stages.innerHTML=['전체',...fiveStages.map((_,i)=>(i+1)+'단계')].map((name,i)=>
         '<button data-stage="'+i+'" aria-controls="courseRows">'+name+'</button>').join('');
@@ -266,14 +275,14 @@ const libraryViews=(()=>{
         shownStages.add(stage);
         html+=speakingGuide(stage,!!now);
       }
-      const lines=matches.map(r=>courseLine(r,!!now)).join('');
+      const lines=matches.map(r=>courseLine(r,!!now,g.current&&r.item===currentItem)).join('');
       const timing=period(g)+(g.from?' · '+dates(g):'');
       if(g.current){
         const status=now.source==='tap'?'오늘 위젯에서 연결':dates(g)+' · '+now.day+'일차';
         html+='<section class="courseNow" aria-labelledby="courseNowHeading">'+
           '<h4 class="courseSet" id="courseNowHeading"><span>'+planLabel(now)+'</span><small>'+status+'</small></h4>'+
           '<div class="courseNowTools"><span>'+g.order+'묶음 · '+g.range+' · '+period(g)+'</span>'+
-          '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+lines+'</section>';
+          '<a href="#speak/widget" id="practiceFive">'+(currentItem?padded(fiveCourse.indexOf(currentItem)+1)+'번 이어서':'5문장 연습')+' ›</a></div>'+lines+'</section>';
       }else{
         html+='<h4 class="courseSet"><span>'+g.order+'묶음</span>'+(now?g.range:esc(matches[0].item.topic))+
           '<small>'+timing+'</small></h4>'+lines;
@@ -438,5 +447,5 @@ const libraryViews=(()=>{
     if(target)$(target[0]).focus({preventScroll:true});
   };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
-  return {showAll,showRelated,showCourse,openCourse,openCalendar};
+  return {showAll,showRelated,showCourse,openCourse,openCalendar,moveWidget};
 })();

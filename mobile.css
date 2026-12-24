@@ -851,6 +851,8 @@ body.practicing #related {display:none;}
 }
 .courseNow .courseLine {padding-inline:10px;grid-template-columns:25px minmax(0,1fr) 12px;}
 .courseNow .courseLine+.courseLine {border-color:#d4e8e1;}
+.courseNow .courseLine[aria-current=step] {background:#e1f4ed;box-shadow:inset 3px 0 #147564;}
+.courseNow .courseLine[aria-current=step] small {font-weight:650;color:#126758;}
 .courseNow .courseLine:is(:hover,:focus) {background:#e6f6ef;}
 .courseNow .courseLine:focus-visible {outline-offset:-2px;}
 .courseNow .courseNo,.courseNow .courseArrow {color:#126758;}
