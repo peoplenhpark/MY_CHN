@@ -151,8 +151,8 @@ const listening = (() => {
   let video=null,original=false,videoRow=null;
   // A widget link identifies one built-in lesson. Never load private rows or grade on open.
   function openLinkedSentence(){
-    // Installed widgets send #listen/five/N?sets=...; browser fallback sends just the ID.
-    const body=/^#speak\/widget\/([1-9]\d*)$/.exec(location.hash);
+    // Web shortcuts may include the first course number, without the private archive.
+    const body=/^#speak\/widget\/([1-9]\d*)(?:\?start=([1-9]\d?|100))?$/.exec(location.hash);
     // Only the explicit native-audio button requests playback, never a regular lesson link.
     const play=/^#speak\/[1-9]\d*\/play(?:\?|$)/.test(location.hash);
     // Do not consume an unlock-time playback request while the player cannot start.
@@ -193,7 +193,7 @@ const listening = (() => {
     }
     if(isSpeaking){
       const item=list[i];
-      if(body&&fiveCourse.includes(item))widgetArchive.rememberTap(item);
+      if(body&&fiveCourse.includes(item))widgetArchive.rememberTap(item,Number(body[2]));
       speaking.open(item,!!body||installedBody);
       goTab('speaking');
       if(play)$('fiveJump').click();

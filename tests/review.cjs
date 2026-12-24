@@ -761,6 +761,52 @@ for(const [i,r] of fiveCourse.entries()){
   today+=3;
   assert.equal(current().set,1);
   assert.equal(JSON.stringify(course),historyBefore);
+  const rolling=(number,day)=>[day,...Array.from({length:5},(_,i)=>fiveCourse[(number-1+i)%100].id+54)].join('-');
+  const displayNumbers=()=>Array.from(current().lessons,item=>fiveCourse.indexOf(item)+1);
+  const anchor=today;
+  const priorRows=widgetArchive.read().sets;
+  const row23=rolling(23,today);
+  widgetArchive.receive([row23,...priorRows].join('.'),fiveCourse[22]);
+  const saved23=widgetArchive.read();
+  assert.deepEqual([...saved23.stars],[155]);
+  assert.deepEqual([...saved23.sets].slice(1),[...priorRows]);
+  for(let i=0;i<=60;i++){
+    today=anchor+i;
+    assert.equal(current().day,1+i%3);
+    assert.equal(current().source,i<3?'widget':'estimate');
+    assert.deepEqual(displayNumbers(),Array.from({length:5},(_,j)=>(22+Math.floor(i/3)*5+j)%100+1));
+  }
+  today=anchor;
+  for(const number of [28,98,19,100,23]){
+    const head=rolling(number,today);
+    widgetArchive.receive([head,...widgetArchive.read().sets.filter(s=>s!==head)].join('.'),fiveCourse[number-1]);
+    assert.equal(current().number,number);
+    assert.equal(current().source,'widget');
+    library.showCourse();
+    assert.deepEqual(links().slice(0,5),Array.from(current().lessons,item=>item.id));
+    assert.equal(new Set(links()).size,100);
+    assert.equal(links().length,100);
+  }
+  assert.deepEqual(displayNumbers(),[23,24,25,26,27]);
+  assert.deepEqual([...widgetArchive.read().stars],[155]);
+  const after=JSON.parse(values.get(storageKey));
+  values.clear();widgetArchive.rememberTap(null);
+  widgetArchive.merge(after);
+  assert.deepEqual(displayNumbers(),[23,24,25,26,27]);
+  assert.equal(JSON.stringify(course),historyBefore);
+  values.clear();
+  assert(widgetArchive.setStart(23,1));
+  assert.deepEqual(displayNumbers(),[23,24,25,26,27]);
+  today+=3;
+  assert.deepEqual(displayNumbers(),[28,29,30,31,32]);
+  for(let n=1;n<=100;n++){
+    const last=fiveCourse[(n+3)%100];
+    widgetArchive.rememberTap(last,n);
+    assert.equal(current().number,n);
+    assert.equal(current().lessons[4],last);
+  }
+  assert.equal(widgetArchive.read().sets.length,0);
+  console.log('OK: non-aligned five-sentence windows, exact links, days 1-61, wraparound, backup and manual sync');
   console.log('OK: selecting any group, same-day switch and return, backup conflict, 100 to 01');
   console.log('OK: day-one widget restart, saved archive, stars, restored schedule, day four and unchanged grades');
   console.log('OK: exact tapped sentence across 100 widget links, no synthetic history, expiry and sync');

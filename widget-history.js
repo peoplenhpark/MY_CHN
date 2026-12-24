@@ -8,15 +8,30 @@ const widgetArchive=(()=>{
   // Android LocalDate.toEpochDay counts local calendar days, independent of DST.
   const todayIndex=()=>Date.parse(localDay()+'T00:00:00Z')/86400000;
   const scheduleKey='mychn.widget.schedule.v1';
-  function activeSet(ids){
+  // A widget block may start on any display number. Stored IDs never change.
+  function block(number){
+    const offset=number-1;
+    const lessons=Array.from({length:5},(_,i)=>fiveCourse[(offset+i)%fiveCourse.length]);
+    const pad=n=>String(n).padStart(2,'0');
+    const end=number+4;
+    const range=end<=fiveCourse.length?pad(number)+'~'+pad(end)+'번':
+      (number===fiveCourse.length?pad(number):pad(number)+'~'+fiveCourse.length)+'번 · '+
+      (end-fiveCourse.length===1?'01':'01~'+pad(end-fiveCourse.length))+'번';
+    return {number,range,lessons,set:offset%5===0?offset/5+1:null};
+  }
+  function activeStart(ids){
     const offset=fiveCourse.indexOf(lesson(ids[0]));
-    if(offset<0||offset%5||ids.length!==5||!ids.every((n,i)=>lesson(n)===fiveCourse[offset+i]))return 0;
-    return offset/5+1;
+    if(offset<0||ids.length!==5||!ids.every((n,i)=>lesson(n)===fiveCourse[(offset+i)%fiveCourse.length]))return 0;
+    return offset+1;
   }
   // A browser-only launch carries no archive. A manually matched date stays out of history.
   function setSchedule(set,day){
     if(!Number.isInteger(set)||set<1||set>fiveCourse.length/5||![1,2,3].includes(day))return false;
-    const ids=fiveCourse.slice((set-1)*5,set*5).map(r=>r.id+54);
+    return setStart((set-1)*5+1,day);
+  }
+  function setStart(number,day){
+    if(!Number.isInteger(number)||number<1||number>fiveCourse.length||![1,2,3].includes(day))return false;
+    const ids=block(number).lessons.map(r=>r.id+54);
     try{
       const matched=todayIndex();
       localStorage.setItem(scheduleKey,JSON.stringify({matched,row:[matched-day+1,...ids].join('-')}));
@@ -24,13 +39,13 @@ const widgetArchive=(()=>{
       return true;
     }catch{return false}
   }
-  // The browser fallback has a stable lesson ID but no widget history or start day.
+  // Browser links may specify the first display number, never the history or start day.
   // Keep only a same-day selection for this tab. Never invent a three-day record.
   const tapKey='mychn.widget.tap.v1';
   let tapped=null;
   try{tapped=JSON.parse(sessionStorage.getItem(tapKey))}catch{}
-  function rememberTap(item){
-    tapped=item?{day:todayIndex(),id:item.id}:null;
+  function rememberTap(item,number){
+    tapped=item?{day:todayIndex(),id:item.id,number}:null;
     try{
       if(tapped)sessionStorage.setItem(tapKey,JSON.stringify(tapped));
       else sessionStorage.removeItem(tapKey);
@@ -42,9 +57,12 @@ const widgetArchive=(()=>{
     if(tapped?.day!==today)return schedule;
     const index=fiveCourse.findIndex(r=>r.id===tapped.id);
     if(index<0)return schedule;
-    const offset=index-index%5;
-    if(schedule?.set===offset/5+1&&schedule.source!=='estimate')return schedule;
-    return {set:offset/5+1,lessons:fiveCourse.slice(offset,offset+5),source:'tap'};
+    let number=tapped.number;
+    if(!Number.isInteger(number)||number<1||number>fiveCourse.length||!block(number).lessons.includes(fiveCourse[index])){
+      number=schedule?.lessons.includes(fiveCourse[index])&&schedule.source!=='estimate'?schedule.number:index-index%5+1;
+    }
+    if(schedule?.number===number&&schedule.source!=='estimate')return schedule;
+    return {...block(number),source:'tap'};
   }
   function scheduledCourse({sets,restart},today){
     // Build 22 and 23 may have the same start date after an upgrade.
@@ -55,7 +73,7 @@ const widgetArchive=(()=>{
       if(start>today)continue;
       if(first===undefined)first=start;
       if(start!==first)break;
-      const set=activeSet(ids);
+      const set=activeStart(ids);
       if(!set)continue;
       // The widget sends the selected set before earlier sets from the same day.
       if(s===restart){confirmed=set;break}
@@ -70,7 +88,7 @@ const widgetArchive=(()=>{
          // An earlier manual choice on restart day must not take over on day four.
          (first===undefined||manual.matched>first||(!confirmed&&manual.matched===first))){
         const [start,...ids]=manual.row.split('-').map(Number);
-        const set=activeSet(ids);
+        const set=activeStart(ids);
         if(set&&start<=manual.matched&&manual.matched-start<3){
           first=start;confirmed=set;source='manual';
         }
@@ -78,10 +96,9 @@ const widgetArchive=(()=>{
     }
     if(!confirmed)return null;
     const periods=Math.floor((today-first)/3);
-    const set=(confirmed-1+periods)%(fiveCourse.length/5)+1;
+    const number=(confirmed-1+periods*5)%fiveCourse.length+1;
     const start=first+periods*3;
-    const lessons=fiveCourse.slice((set-1)*5,set*5);
-    return {set,lessons,day:today-start+1,from:date(start),to:date(start+2),source:periods?'estimate':source};
+    return {...block(number),day:today-start+1,from:date(start),to:date(start+2),source:periods?'estimate':source};
   }
   function valid(row){
     if(typeof row!=='string'||!/^[1-9]\d{0,4}(?:-(?:0|[1-9]\d{0,2})){5}$/.test(row))return false;
@@ -89,7 +106,7 @@ const widgetArchive=(()=>{
     if(a>=55){
       // Build 22 links and history still refer to the original six sets.
       if(a<=80&&(a-55)%5===0&&b===a+1&&c===a+2&&d===a+3&&e===a+4)return true;
-      return !!activeSet([a,b,c,d,e]);
+      return !!activeStart([a,b,c,d,e]);
     }
     return a<b&&b<c&&c<25&&Math.floor(a/5)===Math.floor(c/5)&&
       d>=25&&d<55&&e>=25&&e<55&&d!==e&&lesson(d)?.kind===lesson(e)?.kind;
@@ -99,7 +116,7 @@ const widgetArchive=(()=>{
     const rows=clean(sets).sort((a,b)=>parseInt(b,10)-parseInt(a,10));
     const seen=new Set(rows.flatMap(s=>s.split('-').slice(1).map(Number)));
     const data={sets:rows,stars:[...new Set(Array.isArray(stars)?stars.filter(n=>seen.has(n)):[])]};
-    if(rows.includes(restart)&&activeSet(restart.split('-').slice(1).map(Number))>0){
+    if(rows.includes(restart)&&activeStart(restart.split('-').slice(1).map(Number))>0){
       data.restart=restart;
       // Keep the restart ahead of any other assignment on that date, including after restore.
       const i=rows.indexOf(restart),first=rows.findIndex(s=>parseInt(s,10)===parseInt(restart,10));
@@ -145,7 +162,7 @@ const widgetArchive=(()=>{
     const incoming=scheduledCourse(batch,todayIndex());
     if(incoming?.source==='widget'){
       // A current widget link is sufficient even if an old backup conflicts, or storage is full.
-      rememberTap(incoming.lessons.includes(tappedLesson)?tappedLesson:null);
+      rememberTap(incoming.lessons.includes(tappedLesson)?tappedLesson:null,incoming.number);
     }
     if(added<0)return '저장 공간을 확인하고 위젯에서 다시 보내 주세요.';
     return added?'새 묶음 '+added+'개를 저장했어요.':'모두 저장된 묶음이에요.';
@@ -219,5 +236,5 @@ const widgetArchive=(()=>{
     if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
     if(!$('speaking').hidden)speaking.refreshWidget();
   });
-  return {read,merge,receive,show,currentCourse,setSchedule,rememberTap};
+  return {read,merge,receive,show,currentCourse,setSchedule,setStart,rememberTap};
 })();

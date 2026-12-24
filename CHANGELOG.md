@@ -2,9 +2,10 @@
 
 ## Ver 0.7 · 2026-12-24
 
+- [갤럭시 위젯 빌드 29](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-29.apk)에서는 선택한 번호가 첫 문장이 됩니다. 23번을 고르면 23~27번, 28~32번 순서로 3일씩 연습합니다. 100번 다음은 01번입니다. 웹앱의 현재 위젯 5문장도 이 순서로 열립니다. 기존 학습 기록과 복습 일정은 유지됩니다.
 - [갤럭시 위젯 빌드 28](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-28.apk)에서 ‘선택’을 누르면 5단계 100문장 중 원하는 문장부터 시작할 수 있습니다. 확인한 날부터 해당 묶음의 다섯 문장을 3일간 반복합니다. 같은 날 다른 묶음으로 바꿔도 이전 기록은 유지됩니다.
 - [갤럭시 위젯 빌드 27](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-27.apk)에서 ‘1단계 01번부터 다시 시작’을 선택할 수 있습니다. 확인한 날부터 01~05번을 3일간 연습합니다. 이전 묶음과 즐겨찾기, 학습 기록, 복습 일정을 그대로 유지합니다.
-- 웹앱과 갤럭시 말하기 위젯의 버전을 0.7로 맞췄습니다. [자료함 → 위젯 기록](https://peoplenhpark.github.io/MY_CHN/#widget)에서 [위젯 설치 파일](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-28.apk)을 바로 받을 수 있습니다. 기존 앱을 지우지 않고 업데이트하면 학습을 이어갈 수 있습니다.
+- 웹앱과 갤럭시 말하기 위젯의 버전을 0.7로 맞췄습니다. [자료함 → 위젯 기록](https://peoplenhpark.github.io/MY_CHN/#widget)에서 [위젯 설치 파일](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-29.apk)을 바로 받을 수 있습니다. 기존 앱을 지우지 않고 업데이트하면 학습을 이어갈 수 있습니다.
 - 말하기 100문장을 다섯 단계로 재배치했습니다. 자료함에서 단계별 학습 목표·학습 포인트·관련 학습편·완성 기준을 보고, 말하기에서 한 단계씩 20문장을 연습할 수 있습니다. 문장 번호는 바뀌어도 기존 학습 기록과 복습 날짜는 유지됩니다.
 - 갤럭시 말하기 위젯은 같은 순서로 5문장씩 3일간 표시합니다. 사용 중인 묶음의 일차와 문장 위치를 이어받아 다음 교체일부터 새 순서로 넘어갑니다.
 - 자료함의 문화편에서 중국 지도 영상 한 편을 5단계로 나눠 볼 수 있습니다. 01-①부터 01-⑤까지 학습 구간과 복습 시점을 누르면 해당 위치에서 열립니다. 각 단계의 관련 학습편을 참고하고, 어휘와 회화 예시를 펼쳐 병음과 한국어 뜻을 확인하세요.

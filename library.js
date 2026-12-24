@@ -68,7 +68,7 @@ const libraryViews=(()=>{
     $('courseSyncSave').disabled=!(syncSet.value&&syncDay.value);
   };
   $('courseSyncSave').onclick=()=>{
-    if(!widgetArchive.setSchedule(Number(syncSet.value),Number(syncDay.value))){
+    if(!widgetArchive.setStart(Number(syncSet.value),Number(syncDay.value))){
       txt('courseSyncError','기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.');
       $('courseSyncError').hidden=false;
       return;
@@ -100,11 +100,11 @@ const libraryViews=(()=>{
       for(const r of all)if((r.number-1)%5===0){
         const title=r.set+'묶음 · '+r.item.topic;
         bundle.add(new Option(title,r.set));
-        syncSet.add(new Option(title,r.set));
       }
+      for(const r of all)syncSet.add(new Option(String(r.number).padStart(2,'0')+'번부터 · '+r.stage+'단계',r.number));
     }
     for(let i=1;i<bundle.options.length;i++){
-      bundle.options[i].text=(i===now?.set?label+' · ':'')+syncSet.options[i].text;
+      bundle.options[i].text=(i===now?.set?label+' · ':'')+i+'묶음 · '+all[(i-1)*5].item.topic;
     }
     sync.hidden=now?.source==='widget';
     if(sync.hidden)sync.open=false;
@@ -113,25 +113,25 @@ const libraryViews=(()=>{
     txt('courseCount',matches.length+' / '+all.length);
     $('courseClear').disabled=!(search.value||set||selectedStage);
     // Move matching rows to the top without changing the course, grades or link IDs.
-    const pinned=matches.filter(r=>r.set===now?.set);
+    const pinned=now?now.lessons.map(item=>matches.find(r=>r.item===item)).filter(Boolean):[];
     let html='',guidedStage=0;
     if(pinned.length){
       const mmdd=date=>date.slice(5).replace('-','.');
       const timing=now.source==='tap'?'오늘 위젯에서 연결':mmdd(now.from)+'~'+mmdd(now.to)+' · '+now.day+'일차';
       const stage=pinned[0].stage;
-      if(selectedStage||!matches.some(r=>r.stage===stage&&r.set!==now.set)){
+      if(selectedStage||!matches.some(r=>r.stage===stage&&!pinned.includes(r))){
         guidedStage=stage;
         html+=speakingGuide(stage);
       }
       html+='<section class="courseNow" aria-labelledby="courseNowHeading">'+
         '<h4 class="courseSet" id="courseNowHeading"><span>'+label+'</span><small>'+timing+'</small></h4>'+
-        '<div class="courseNowTools"><span>'+stage+'단계 · '+now.set+'묶음 · '+esc(pinned[0].item.topic)+'</span>'+
+        '<div class="courseNowTools"><span>'+(now.set?stage+'단계 · '+now.set+'묶음 · '+esc(pinned[0].item.topic):'위젯 '+now.range)+'</span>'+
         '<a href="#speak/widget" id="practiceFive">5문장 연습 ›</a></div>'+
         pinned.map(courseLine).join('')+'</section>';
     }
     let last=0,lastStage=0;
     for(const r of matches){
-      if(r.set===now?.set)continue;
+      if(pinned.includes(r))continue;
       if(r.stage!==lastStage){
         lastStage=r.stage;
         if(lastStage!==guidedStage)html+=speakingGuide(lastStage);

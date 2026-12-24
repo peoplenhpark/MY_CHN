@@ -1,7 +1,7 @@
 'use strict';
 const speaking=(()=>{
   const root=$('speaking');
-  let row=fiveCourse[0],group='all',video=null,historyOnly=false;
+  let row=fiveCourse[0],group='all',video=null,historyOnly=false,shownStart;
   const names={all:'전체 문장',currentFive:'현재 위젯',widget:'위젯 누적',stars:'즐겨찾기',due:'오늘 복습'};
   fiveStages.forEach((_,i)=>{names['stage'+(i+1)]=(i+1)+'단계 연습'});
   const widgetLabel=now=>(now?.source==='estimate'?'위젯 예상':names.currentFive)+' 5문장';
@@ -31,7 +31,7 @@ const speaking=(()=>{
     if(!$('speakGroup'))return;
     const now=widgetArchive.currentCourse();
     const needsSetup=!!$('speakSetup');
-    const changed=now ? needsSetup||!now.lessons.includes(row) : !needsSetup;
+    const changed=now ? needsSetup||shownStart!==now.number||!now.lessons.includes(row) : !needsSetup;
     if(group==='currentFive'&&changed){
       show();
       return;
@@ -83,6 +83,7 @@ const speaking=(()=>{
   function show(message=''){
     leave();
     const {sets,now}=pools();
+    shownStart=now?.number;
     if(group!=='currentFive'&&!sets[group]?.length)group='all';
     historyOnly=false;
     const list=sets[group];
@@ -118,7 +119,8 @@ const speaking=(()=>{
     if(!list.includes(row))row=list[0];
     const index=list.indexOf(row),total=row.steps.length;
     const number=fiveCourse.indexOf(row)+1;
-    const position=number?String(number).padStart(2,'0')+'번 · '+Math.ceil(number/5)+'묶음':'과거 기록';
+    const groupLabel=group==='currentFive'&&!now?.set?now.range:Math.ceil(number/5)+'묶음';
+    const position=number?String(number).padStart(2,'0')+'번 · '+groupLabel:'과거 기록';
     root.innerHTML=`
       <div class="listenNav">
         ${picker}
