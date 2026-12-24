@@ -2,6 +2,8 @@
 
 ## Ver 0.7 · 2026-12-24
 
+- [갤럭시 위젯 빌드 31](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-31.apk)과 말하기 100문장의 시작 번호를 양쪽에서 바꿀 수 있습니다. 앱에서 단계와 번호를 고르면 첫 다섯 문장과 다음 묶음의 범위가 표시됩니다. 처음만 연결을 확인하고 이후에는 ‘여기서 시작’을 누르면 위젯과 앱의 60일 일정이 함께 바뀝니다. 학습 기록, 즐겨찾기와 복습 일정은 유지됩니다.
+
 - [갤럭시 위젯 빌드 30](https://peoplenhpark.github.io/MY_CHN/downloads/MY-CHN-0.7-Galaxy-widget-speaking-30.apk)에서 시작 번호를 선택하면 말하기 100문장의 60일 일정표가 자동으로 열립니다. 선택한 날부터 5문장씩 3일간 반복합니다. 같은 날 여러 번 선택해도 마지막 번호가 반영됩니다. 기존 학습 기록, 즐겨찾기와 복습 일정은 유지됩니다.
 
 - [말하기 100문장 60일 일정](https://peoplenhpark.github.io/MY_CHN/#library/speaking/schedule)에서 위젯의 시작 번호에 따라 5문장씩 20묶음의 전체 순서, 일차와 날짜를 볼 수 있습니다. 묶음을 누르면 다섯 문장으로 이동합니다. 시작 번호와 날짜를 맞춰도 기존 복습 일정과 학습 기록은 유지됩니다.

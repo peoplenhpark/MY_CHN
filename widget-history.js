@@ -24,8 +24,8 @@ const widgetArchive=(()=>{
     if(offset<0||ids.length!==5||!ids.every((n,i)=>lesson(n)===fiveCourse[(offset+i)%fiveCourse.length]))return 0;
     return offset+1;
   }
-  // Only a confirmed start or a body link carrying that same selection sets this
-  // anchor. A new assignment, a backup or a tab's old tap cannot restart the clock.
+  // Only an explicit start sets the anchor. A new assignment, backup or
+  // stale tap cannot restart the clock.
   const selectionKey='mychn.widget.selection.v1';
   let unsaved=null;
   function validSelection(s,today){
@@ -40,8 +40,12 @@ const widgetArchive=(()=>{
     if(validSelection(unsaved,today)&&(!validSelection(saved,today)||unsaved.rev>saved.rev))return unsaved;
     return validSelection(saved,today)?saved:null;
   }
-  function syncStart(number,start,rev,item){
+  function startHere(number){
+    return syncStart(number,todayIndex(),Date.now(),null,true);
+  }
+  function syncStart(number,start,rev,item,local=false){
     const today=todayIndex(),next={number,start,rev};
+    if(local)next.local=true;
     if(!validSelection(next,today)||rev>Date.now()+60000)return false;
     if(item&&!advance(number,start,today,'selection').lessons.includes(item))return false;
     const previous=selection(today);
@@ -95,7 +99,11 @@ const widgetArchive=(()=>{
   }
   function scheduledCourse({sets,restart},today){
     const selected=selection(today);
-    if(selected)return advance(selected.number,selected.start,today,'selection');
+    if(selected){
+      const current=advance(selected.number,selected.start,today,'selection');
+      if(selected.local===true)current.source='local';
+      return current;
+    }
     // Build 22 and 23 may have the same start date after an upgrade.
     // Only an exact, ordered match of all five active IDs is a course anchor.
     let first,confirmed;
@@ -276,7 +284,7 @@ const widgetArchive=(()=>{
         return matchDate||[r.zh,r.py,r.ko].some(v=>v.toLowerCase().includes(q));
       });
       if(!rows.length)continue;
-      const current=currentRow?s===currentRow:date(day)<=today&&today<=date(day+2);
+      const current=now?.source!=='local'&&(currentRow?s===currentRow:date(day)<=today&&today<=date(day+2));
       groups.push({s,period,current,rows});
     }
     txt('widgetCount',sets.length+'묶음 · '+ids.size+'문장');
@@ -315,8 +323,12 @@ const widgetArchive=(()=>{
     if(e.key===selectionKey||e.key===null)unsaved=null;
     if(e.key===scheduleKey||e.key===null||scheduledCourse(read(),todayIndex())?.source==='widget')rememberTap(null);
     if(e.key!==scheduleKey&&!$('widgetLog').hidden)show('',true);
-    if(!$('library').hidden&&!$('speakingList').hidden)libraryViews.showCourse();
+    if(!$('library').hidden&&!$('speakingList').hidden){
+      // Android may have returned to a second tab of the same browser.
+      if(e.key===selectionKey&&e.newValue&&$('courseStart').open&&!$('startHelp').hidden)libraryViews.openCalendar();
+      else libraryViews.showCourse();
+    }
     if(!$('speaking').hidden)speaking.refreshWidget();
   });
-  return {read,merge,receive,show,currentCourse,coursePlan,setSchedule,setStart,syncStart,rememberTap};
+  return {read,merge,receive,show,currentCourse,coursePlan,block,setSchedule,setStart,startHere,syncStart,rememberTap};
 })();

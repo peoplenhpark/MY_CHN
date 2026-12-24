@@ -581,6 +581,7 @@ for(const [i,r] of fiveCourse.entries()){
   };
   const values=new Map(),storageKey='mychn.widget.v1';
   const localStorage={getItem:key=>values.get(key)||null,setItem:(key,v)=>values.set(key,v)};
+  const sent=[];
   let today=20780;
   const widgetArchive=vm.runInNewContext(fs.readFileSync('widget-history.js','utf8')+'\nwidgetArchive',{
     $,fiveCourse,fiveLessons:course,dayRows:[],sentences:[],localStorage,window:{addEventListener(){}},
@@ -588,6 +589,8 @@ for(const [i,r] of fiveCourse.entries()){
   });
   const library=vm.runInNewContext(fs.readFileSync('library.js','utf8')+'\nlibraryViews',{
     $,fiveCourse,fiveDisplay,fiveStages,widgetArchive,esc:String,txt:(id,value)=>{$(id).textContent=value},
+    localStorage,navigator:{userAgent:'Android'},crypto:require('node:crypto').webcrypto,
+    location:{assign:href=>sent.push(href)},
     Option:function(label,value){this.text=label;this.value=value}
   });
   const links=()=>[...$('courseRows').innerHTML.matchAll(/href="#speak\/(\d+)"/g)].map(m=>Number(m[1]));
@@ -917,6 +920,47 @@ for(const [i,r] of fiveCourse.entries()){
   assert.equal(widgetArchive.coursePlan().firstNumber,28);
   assert.equal(widgetArchive.coursePlan().day,1);
   assert.equal(JSON.stringify(course),historyBefore);
+  // A preview or an outgoing request cannot replace the stored schedule. Only
+  // Android's return link confirms it. This fake browser never contacts a device.
+  today=Math.floor(Date.now()/86400000);
+  const fakeButton=()=>({dataset:{},setAttribute(){},classList:{toggle(){}}});
+  const picker=$('courseStart');
+  picker.scrollIntoView=()=>{};
+  $('startLevels').children=Array.from({length:5},(_,i)=>({dataset:{level:i},setAttribute(){}}));
+  $('startNumbers').children=Array.from({length:20},fakeButton);
+  const beforeWeb=values.get(storageKey),beforeGrade=JSON.stringify(course);
+  const savedAnchor=values.get('mychn.widget.selection.v1');
+  picker.open=true;picker.ontoggle();
+  for(let stage=0;stage<5;stage++){
+    $('startLevels').onclick({target:$('startLevels').children[stage]});
+    assert.equal($('startTitle').textContent,fiveStages[stage].title);
+    for(let i=0;i<20;i++){
+      const b=$('startNumbers').children[i],n=stage*20+i+1;
+      assert.equal(Number(b.dataset.number),n);
+      $('startNumbers').onclick({target:b});
+      assert($('startPreview').innerHTML.includes(widgetArchive.block(n).range));
+      assert($('startPreview').innerHTML.includes(widgetArchive.block((n+4)%100+1).range));
+    }
+  }
+  assert.equal(sent.length,0);
+  $('startApply').onclick();
+  assert.match(sent[0],/^intent:\/\/speaking\/start\/100\/\d{13}#Intent;scheme=mychn-course;package=io\.github\.peoplenhpark\.mychn\.lockpreview;S\.courseKey=[0-9a-f]{32};S\.browser_fallback_url=https%3A%2F%2Fpeoplenhpark.github.io%2FMY_CHN%2F%23widget;end$/);
+  const pair=values.get('mychn.widget.pair.v1');
+  $('startLevels').onclick({target:$('startLevels').children[1]});
+  $('startNumbers').onclick({target:$('startNumbers').children[2]});
+  $('startApply').onclick();
+  assert.equal(sent.length,2);
+  assert(sent[1].includes('/start/23/')&&sent[1].includes('S.courseKey='+pair+';'));
+  assert.equal(values.get('mychn.widget.selection.v1'),savedAnchor);
+  assert(widgetArchive.syncStart(23,today,Date.now()));
+  assert.deepEqual(displayNumbers(),[23,24,25,26,27]);
+  today+=3;
+  assert.deepEqual(displayNumbers(),[28,29,30,31,32]);
+  assert.equal(widgetArchive.coursePlan().day,4);
+  assert.equal(sent.length,2);
+  assert.equal(values.get(storageKey),beforeWeb);
+  assert.equal(JSON.stringify(course),beforeGrade);
+  console.log('OK: all stage previews, package-scoped start, same browser, no writes before confirmation, no sync loop');
   console.log('OK: widget auto-sync, stale link rejection, explicit restart, 60 days without taps, no archive or grade writes');
   console.log('OK: dated 60-day course, skipped syncs, same-day changes, cross-year, leap day, rollover and read-only rendering');
   console.log('OK: non-aligned five-sentence windows, exact links, days 1-61, wraparound, backup and manual sync');

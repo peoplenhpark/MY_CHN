@@ -879,6 +879,31 @@ body.practicing #related {display:none;}
 .planCurrent span {font-size:13px;}
 .planCurrent b {font-size:18px;line-height:1.45;}
 .planCurrent button {font-size:14px;color:#135e51;background:#e1f4ed;min-height:44px;padding:6px 11px;border:1px solid #c0e1d8;}
+#courseStart {border-top:1px solid #d8dff2;background:white;}
+#courseStart summary {display:flex;align-items:center;justify-content:space-between;color:var(--brand);font-size:15px;min-height:46px;padding:10px 14px;}
+#courseStart[open] summary {background:#edf1ff;}
+.startPicker {padding:12px 14px 14px;}
+#startLevels,#startNumbers {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+.startPicker :is(#startLevels,#startNumbers) button {min-height:44px;padding:5px 0;font-size:16px;border:1px solid var(--edge);border-radius:10px;background:#f7f8fd;color:var(--ink);font-weight:650;white-space:nowrap;}
+.startPicker #startLevels button {font-size:14px;}
+.startPicker #startNumbers button.inGroup {background:#e6ecff;color:var(--brand);border-color:#d3dcff;}
+.startPicker :is(#startLevels,#startNumbers) button[aria-pressed=true] {color:white;background:var(--brand);border-color:var(--brand);}
+#startTitle {display:block;color:var(--brand);font-size:14px;margin:9px 0;}
+#startPreview {margin:12px 0 6px;padding:12px;border-radius:12px;background:#edf8f4;color:#115d50;font-size:14px;line-height:1.5;}
+#startPreview strong,#startPreview span {display:block;color:var(--ink);}
+#startPreview strong {font-size:19px;line-height:1.45;word-break:normal;}
+#startPreview span {margin:3px 0 9px;}
+#startPreview div {display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;}
+#courseStart p {font-size:13px;margin:8px 0;}
+.startButtons {display:grid;grid-template-columns:1fr 2fr;gap:8px;}
+.startButtons button {min-height:46px;padding:8px 5px;}
+#startHelp a {color:var(--brand);text-decoration:underline;}
+@media(max-width:359px){
+  .startPicker {padding:10px;}
+  #startLevels,#startNumbers {gap:3px;}
+  .startPicker #startLevels button {font-size:13px;}
+  #startPreview {padding:9px;font-size:13px;}
+}
 #courseCalendar {border-top:1px solid #d8dff2;background:white;}
 #courseCalendar summary {display:flex;align-items:center;justify-content:space-between;color:var(--brand);padding:10px 14px;font-size:15px;}
 #courseAgenda p {padding:0 14px 12px;margin-top:0;font-size:13px;}

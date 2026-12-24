@@ -93,6 +93,21 @@
   </div>
   <section id="coursePlan" aria-label="위젯 학습 순서와 일정">
     <div id="coursePlanHead"></div>
+    <details id="courseStart">
+      <summary>단계와 시작 번호 선택</summary>
+      <div class="startPicker">
+        <div id="startLevels" role="group" aria-label="시작 단계"></div>
+        <b id="startTitle"></b>
+        <div id="startNumbers" role="group" aria-label="시작 문장 번호"></div>
+        <div id="startPreview" aria-live="polite" aria-atomic="true"></div>
+        <p id="startNote"></p>
+        <div class="startButtons">
+          <button id="startCancel" type="button">취소</button>
+          <button id="startApply" type="button" class="main">여기서 시작</button>
+        </div>
+        <p id="startHelp" role="status" hidden>위젯이 열리지 않으면 <a href="#widget">갤럭시 위젯을 업데이트</a>하고 다시 시도해 주세요.</p>
+      </div>
+    </details>
     <details id="courseCalendar">
       <summary>60일 전체 일정 · 20묶음</summary>
       <div id="courseAgenda"></div>
@@ -105,7 +120,7 @@
   </div>
   <details id="courseSync" hidden>
     <summary id="courseSyncTitle">위젯 5문장 맞추기</summary>
-    <p>갤럭시 위젯 빌드 30부터 시작 번호를 정하면 60일 일정이 자동으로 연결돼요. 이전 위젯을 쓰는 경우에만 첫 번호와 일차를 직접 맞춰 주세요.</p>
+    <p>새 위젯은 위에서 ‘단계와 시작 번호 선택’을 누르면 일정이 자동으로 연결돼요. 이전 위젯을 쓰는 경우에만 첫 번호와 일차를 직접 맞춰 주세요.</p>
     <div class="courseFilters">
       <select id="courseSyncSet" aria-label="위젯 첫 문장 번호"><option value="">첫 문장 번호</option></select>
       <select id="courseSyncDay" aria-label="위젯 일차"><option value="">일차 선택</option><option value="1">1일차</option><option value="2">2일차</option><option value="3">3일차</option></select>
@@ -118,8 +133,8 @@
 <section id="widgetLog" class="box" hidden aria-labelledby="widgetHeading">
   <div class="spread"><h2 id="widgetHeading">위젯 기록</h2><span class="chip" id="widgetCount"></span></div>
   <div class="widgetUpdate">
-    <a href="./downloads/MY-CHN-0.7-Galaxy-widget-speaking-30.apk" download aria-describedby="widgetInstall">갤럭시 위젯 다운로드 <span>APK ↓</span></a>
-    <p id="widgetInstall">Ver 0.7 · 빌드 30<br>기존 앱을 지우지 말고 ‘업데이트’를 누르세요. 위젯에서 번호를 고르고 ‘여기서 시작’을 누르면 말하기 100문장의 60일 일정이 자동으로 열려요. 학습 기록과 복습 일정은 그대로 유지돼요.</p>
+    <a href="./downloads/MY-CHN-0.7-Galaxy-widget-speaking-31.apk" download aria-describedby="widgetInstall">갤럭시 위젯 다운로드 <span>APK ↓</span></a>
+    <p id="widgetInstall">Ver 0.7 · 빌드 31<br>기존 앱을 지우지 말고 ‘업데이트’를 누르세요. 말하기 100문장과 위젯 중 어디에서 시작 번호를 바꿔도 60일 일정이 함께 바뀌어요. 학습 기록과 복습 일정은 그대로 유지돼요.</p>
   </div>
   <p class="muted" id="widgetStatus" role="status"></p>
   <div id="widgetFilter" class="row spaced">

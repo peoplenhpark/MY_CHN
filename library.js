@@ -81,6 +81,81 @@ const libraryViews=(()=>{
     showCourse();
     planCard.scrollIntoView({block:'start'});
   };
+  const picker=$('courseStart'),levels=$('startLevels'),numbers=$('startNumbers');
+  const android=()=>navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent);
+  const padded=n=>String(n).padStart(2,'0');
+  let choice=1,initial=1;
+  function previewChoice(n){
+    if(!Number.isInteger(n)||n<1||n>fiveCourse.length)return;
+    choice=n;
+    const level=Math.floor((n-1)/20),first=level*20+1;
+    if(!levels.children.length){
+      levels.innerHTML=fiveStages.map((stage,i)=>'<button type="button" data-level="'+i+'">'+(i+1)+'단계</button>').join('');
+      numbers.innerHTML='<button type="button"></button>'.repeat(20);
+    }
+    for(const b of levels.children)b.setAttribute('aria-pressed',Number(b.dataset.level)===level);
+    txt('startTitle',fiveStages[level].title);
+    const group=widgetArchive.block(n),next=widgetArchive.block((n+4)%fiveCourse.length+1);
+    for(let i=0;i<20;i++){
+      const b=numbers.children[i],num=first+i;
+      b.dataset.number=num;
+      b.textContent=padded(num);
+      b.setAttribute('aria-label',padded(num)+'번 · '+fiveCourse[num-1].ko);
+      b.setAttribute('aria-pressed',num===n);
+      b.classList.toggle('inGroup',group.lessons.includes(fiveCourse[num-1]));
+    }
+    const item=group.lessons[0];
+    $('startPreview').innerHTML='<strong lang="zh-CN" class="cn">'+esc(fiveDisplay(item,item.zh))+'</strong>'+
+      '<span>'+esc(item.ko)+'</span><div>오늘부터 3일간 <b>'+group.range+'</b></div>'+
+      '<div>4일차부터 <b>'+next.range+'</b></div>';
+    $('startHelp').hidden=true;
+  }
+  picker.ontoggle=()=>{
+    if(!picker.open)return;
+    calendar.open=false;
+    sync.open=false;
+    initial=widgetArchive.coursePlan().now?.number||1;
+    const filtered=selectedStage&&Math.ceil(initial/20)!==selectedStage;
+    previewChoice(filtered?(selectedStage-1)*20+1:initial);
+    txt('startNote',android()?'처음 한 번만 위젯에서 ‘연결하고 시작’을 눌러 주세요. 학습 기록과 복습 일정은 그대로 유지돼요.':
+      '이 기기의 일정만 바뀌어요. 위젯과 함께 바꾸려면 갤럭시에서 열어 주세요.');
+    picker.scrollIntoView({block:'start'});
+  };
+  levels.onclick=e=>{
+    const index=Number(e.target.dataset.level);
+    if(!Number.isInteger(index)||Math.floor((choice-1)/20)===index)return;
+    previewChoice(Math.floor((initial-1)/20)===index?initial:index*20+1);
+  };
+  numbers.onclick=e=>previewChoice(Number(e.target.dataset.number));
+  $('startCancel').onclick=()=>{
+    picker.open=false;
+    picker.querySelector('summary').focus();
+  };
+  // Only a direct user action opens the package. Never forward a URL fragment
+  // or a storage event to Android. The widget confirms via its calendar link.
+  function courseIntent(number){
+    const linkKey='mychn.widget.pair.v1';
+    let key=localStorage.getItem(linkKey);
+    if(!/^[0-9a-f]{32}$/.test(key)){
+      const random=crypto.getRandomValues(new Uint8Array(16));
+      key=Array.from(random,x=>x.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(linkKey,key);
+    }
+    const fallback=encodeURIComponent('https://peoplenhpark.github.io/MY_CHN/#widget');
+    return 'intent://speaking/start/'+number+'/'+Date.now()+
+      '#Intent;scheme=mychn-course;package=io.github.peoplenhpark.mychn.lockpreview;S.courseKey='+key+
+      ';S.browser_fallback_url='+fallback+';end';
+  }
+  $('startApply').onclick=()=>{
+    if(!picker.open)return;
+    if(!android()){
+      if(widgetArchive.startHere(choice))openCalendar();
+      return;
+    }
+    $('startHelp').hidden=false;
+    try{location.assign(courseIntent(choice))}
+    catch{$('storage').hidden=false}
+  };
   function courseLine({item,number,stage},showStage=false){
     const length=item.zh.match(/\p{Script=Han}/gu).length;
     return '<a class="courseLine" href="#speak/'+item.id+'">'+
@@ -93,7 +168,12 @@ const libraryViews=(()=>{
   const shortDate=date=>date.slice(5).replace('-','.');
   const period=g=>g.start+'~'+g.finish+'일차';
   const dates=g=>g.from?shortDate(g.from)+'~'+shortDate(g.to):'';
-  const planLabel=now=>now?.origin==='selection'?'위젯 자동 연동':now?.source==='estimate'?'위젯 예상':now?.source==='manual'?'직접 맞춤':'현재 위젯';
+  function planLabel(now){
+    if(now?.source==='local')return '이 기기';
+    if(now?.origin==='selection')return '위젯 자동 연동';
+    if(now?.source==='estimate')return '위젯 예상';
+    return now?.source==='manual'?'직접 맞춤':'현재 위젯';
+  }
   let lastPlanKey='';
   function showCalendar(plan){
     const {groups,day,from,to,now,firstNumber}=plan;
@@ -101,7 +181,7 @@ const libraryViews=(()=>{
     if(key===lastPlanKey)return;
     lastPlanKey=key;
     const active=groups.find(g=>g.current);
-    const heading=now?'위젯 학습 일정':'60일 학습 순서';
+    const heading=now?.source==='local'?'60일 학습 일정':now?'위젯 학습 일정':'60일 학습 순서';
     const tag=day?day+'일차 / 60일':now?'위젯에서 연결':'기본 순서';
     const span=day?from.replaceAll('-','.')+' ~ '+to.replaceAll('-','.'):'5문장씩 3일 · 총 20묶음';
     const summary=active?'<div class="planCurrent"><div><span>'+planLabel(now)+
@@ -110,7 +190,7 @@ const libraryViews=(()=>{
     $('coursePlanHead').innerHTML='<div class="planTitle"><strong>'+heading+'</strong><span>'+tag+'</span></div>'+
       '<div class="planDates">'+String(firstNumber).padStart(2,'0')+'번 시작 · '+span+'</div>'+
       (day?'<div class="planTrack" aria-hidden="true">'+groups.map(g=>'<i class="'+(g.current?'today':g.finish<day?'past':'')+'"></i>').join('')+'</div>':'')+
-      summary+(!day?'<p>위젯에서 ‘여기서 시작’을 누르면 날짜가 자동으로 맞춰져요. <button type="button" class="bare" id="matchDates">직접 날짜 맞추기</button></p>':'');
+      summary+(!day?'<p>아래에서 시작 번호를 고르면 오늘부터 60일 일정이 만들어져요. <button type="button" class="bare" id="matchDates">직접 날짜 맞추기</button></p>':'');
     if(!day&&now?.number){
       syncSet.value=String(now.number);
       syncDay.value='';
@@ -124,6 +204,7 @@ const libraryViews=(()=>{
         '<span aria-hidden="true">›</span></button>').join('');
   }
   function openCalendar(){
+    picker.open=false;
     // Opening a schedule must not write a possibly stale snapshot of another tab's grades.
     openCourse('',undefined,false);
     calendar.open=true;
@@ -168,7 +249,7 @@ const libraryViews=(()=>{
     for(const g of groups){
       bundle.options[g.order].text=(g.current?planLabel(now)+' · ':'')+g.order+'묶음 · '+(now?g.range:g.lessons[0].topic);
     }
-    sync.hidden=now?.source==='widget';
+    sync.hidden=now?.source==='widget'||now?.source==='local';
     if(sync.hidden)sync.open=false;
     txt('courseSyncTitle',now?'위젯 묶음 다시 맞추기':'위젯 5문장 맞추기');
     const set=Number(bundle.value);

@@ -4,7 +4,7 @@ const speaking=(()=>{
   let row=fiveCourse[0],group='all',video=null,historyOnly=false,shownStart;
   const names={all:'전체 문장',currentFive:'현재 위젯',widget:'위젯 누적',stars:'즐겨찾기',due:'오늘 복습'};
   fiveStages.forEach((_,i)=>{names['stage'+(i+1)]=(i+1)+'단계 연습'});
-  const widgetLabel=now=>(now?.source==='estimate'?'위젯 예상':names.currentFive)+' 5문장';
+  const widgetLabel=now=>(now?.source==='local'?'이 기기':now?.source==='estimate'?'위젯 예상':names.currentFive)+' 5문장';
   function pools(){
     const archive=widgetArchive.read(),{sets,stars}=archive;
     const now=widgetArchive.currentCourse(archive);
@@ -104,15 +104,13 @@ const speaking=(()=>{
     if(!list.length){
       // Never fall back to an unrelated group if the device has no current widget record.
       root.innerHTML='<div class="listenNav">'+picker+'</div><section class="listenPanel">'+
-        '<p>위젯에서 시작 번호를 고르고 ‘여기서 시작’을 누르면 5문장과 일정이 자동으로 연결돼요.</p>'+
-        '<button id="speakSetup" class="soft">위젯 5문장 맞추기 ›</button></section>';
+        '<p>말하기 100문장 또는 위젯에서 시작 번호를 고르면 오늘부터 5문장씩 연습할 수 있어요.</p>'+
+        '<button id="speakSetup" class="soft">단계와 시작 번호 선택 ›</button></section>';
       $('speakGroup').onchange=selectGroup;
       $('speakSetup').onclick=()=>{
         libraryViews.openCourse('');
-        const sync=$('courseSync');
-        sync.open=true;
-        sync.scrollIntoView({block:'center'});
-        $('courseSyncSet').focus({preventScroll:true});
+        $('courseStart').open=true;
+        $('courseStart').querySelector('summary').focus({preventScroll:true});
       };
       return;
     }
