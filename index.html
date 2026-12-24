@@ -93,6 +93,10 @@
   </div>
   <section id="coursePlan" aria-label="위젯 학습 순서와 일정">
     <div id="coursePlanHead"></div>
+    <div id="resumePanel" hidden>
+      <button type="button" class="soft" id="resumeWidget">위젯에서 이어서 연습</button>
+      <p>잠금화면에서 ‘완료’를 누른 뒤에는 휴대폰의 ‘MY CHN 말하기’ 아이콘으로 열면 바로 이어져요.</p>
+    </div>
     <details id="courseStart">
       <summary>단계와 시작 번호 선택</summary>
       <div class="startPicker">
@@ -133,8 +137,8 @@
 <section id="widgetLog" class="box" hidden aria-labelledby="widgetHeading">
   <div class="spread"><h2 id="widgetHeading">위젯 기록</h2><span class="chip" id="widgetCount"></span></div>
   <div class="widgetUpdate">
-    <a href="./downloads/MY-CHN-0.7-Galaxy-widget-speaking-32.apk" download aria-describedby="widgetInstall">갤럭시 위젯 다운로드 <span>APK ↓</span></a>
-    <p id="widgetInstall">Ver 0.7 · 빌드 32<br>기존 앱을 지우지 말고 ‘업데이트’를 누르세요. 현재 5문장에서 앱의 다음 문장과 위젯의 ‘완료’가 연동돼요. 위젯에서 완료하면 잠금 해제 후 앱에 다음 문장이 열려요. 3일 주기와 학습 기록, 복습 일정은 유지돼요.</p>
+    <a href="./downloads/MY-CHN-0.7-Galaxy-widget-speaking-33.apk" download aria-describedby="widgetInstall">갤럭시 위젯 다운로드 <span>APK ↓</span></a>
+    <p id="widgetInstall">Ver 0.7 · 빌드 33<br>기존 앱을 지우지 말고 ‘업데이트’를 누르세요. ‘완료’는 위젯에서만 다음 문장으로 넘어가요. 나중에 휴대폰의 ‘MY CHN 말하기’ 아이콘을 열면 마지막 위치에서 이어져요. 기존 3일 주기와 학습 기록, 복습 일정은 유지돼요.</p>
   </div>
   <p class="muted" id="widgetStatus" role="status"></p>
   <div id="widgetFilter" class="row spaced">
@@ -1270,7 +1274,15 @@ function goTab(tab){
   if(tab!=='drama')renderReview();
   window.scrollTo(0,0);
 }
-$('pages').onclick=e=>{if(e.target.dataset.tab){goTab(e.target.dataset.tab);save()}};
+$('pages').onclick=e=>{
+  const tab=e.target.dataset.tab;
+  if(!tab)return;
+  goTab(tab);
+  if(tab==='speaking'&&$('speakGroup')?.value==='currentFive'&&widgetArchive.currentCourse()?.source==='widget'){
+    libraryViews.resumeWidget();
+  }
+  save();
+};
 let editingList;
 function editSite(i=-1,video=false,category=''){
   editingList=video?videos:sites;

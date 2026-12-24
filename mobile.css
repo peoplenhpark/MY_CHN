@@ -881,6 +881,9 @@ body.practicing #related {display:none;}
 .planCurrent span {font-size:13px;}
 .planCurrent b {font-size:18px;line-height:1.45;}
 .planCurrent button {font-size:14px;color:#135e51;background:#e1f4ed;min-height:44px;padding:6px 11px;border:1px solid #c0e1d8;}
+#resumePanel {padding:2px 14px 13px;}
+#resumeWidget {width:100%;min-height:44px;}
+#coursePlan #resumePanel p {font-size:13px;margin-top:7px;}
 #courseStart {border-top:1px solid #d8dff2;background:white;}
 #courseStart summary {display:flex;align-items:center;justify-content:space-between;color:var(--brand);font-size:15px;min-height:46px;padding:10px 14px;}
 #courseStart[open] summary {background:#edf1ff;}

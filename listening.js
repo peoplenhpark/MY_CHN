@@ -213,6 +213,12 @@ const listening = (() => {
     if(isSpeaking){
       const item=list[i];
       if(body&&!change&&fiveCourse.includes(item))widgetArchive.rememberTap(item,Number(body[2]));
+      // An intentional body tap can be the first contact after several silent
+      // completions. Remember this row, without sending a move back to Android.
+      if(accepted&&(installedBody||body&&change)){
+        const active=widgetArchive.currentCourse();
+        if(active?.source==='widget'&&active.lessons.includes(item))widgetArchive.moveCursor(item,active);
+      }
       const activeRow=!$('speakingList').hidden&&!$('library').hidden&&widgetArchive.currentCourse()?.lessons.includes(item);
       speaking.open(item,!!body||installedBody||activeRow);
       goTab('speaking');

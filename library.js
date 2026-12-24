@@ -82,7 +82,7 @@ const libraryViews=(()=>{
     planCard.scrollIntoView({block:'start'});
   };
   const picker=$('courseStart'),levels=$('startLevels'),numbers=$('startNumbers');
-  const android=()=>navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent);
+  const android=()=>typeof navigator!=='undefined'&&(navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent));
   const padded=n=>String(n).padStart(2,'0');
   let choice=1,initial=1;
   function previewChoice(n){
@@ -147,6 +147,21 @@ const libraryViews=(()=>{
       '#Intent;scheme=mychn-course;package=io.github.peoplenhpark.mychn.lockpreview;S.courseKey='+key+
       ';S.browser_fallback_url='+fallback+';end';
   }
+  // This read-only request is made only from a foreground user gesture.
+  // The widget supplies the number at launch, even if this tab has an old one.
+  function resumeWidget(){
+    if(!android())return;
+    const fallback=encodeURIComponent('https://peoplenhpark.github.io/MY_CHN/#speak/widget');
+    location.assign('intent://speaking/resume#Intent;scheme=mychn-course;package=io.github.peoplenhpark.mychn.lockpreview;S.browser_fallback_url='+fallback+';end');
+  }
+  $('resumePanel').hidden=!android();
+  $('resumeWidget').onclick=resumeWidget;
+  $('courseRows').onclick=e=>{
+    if(!android()||!e.target.closest('#practiceFive'))return;
+    e.preventDefault();
+    speaking.practiceWidget();
+    resumeWidget();
+  };
   function moveWidget(cursor){
     if(!android())return;
     try{location.assign(courseIntent(cursor.number,cursor))}
@@ -447,5 +462,5 @@ const libraryViews=(()=>{
     if(target)$(target[0]).focus({preventScroll:true});
   };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
-  return {showAll,showRelated,showCourse,openCourse,openCalendar,moveWidget};
+  return {showAll,showRelated,showCourse,openCourse,openCalendar,moveWidget,resumeWidget};
 })();
