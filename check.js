@@ -200,7 +200,7 @@ function reviewKey(zh){
       }else if(/오류|지연|일시 정지|다시 듣기를/.test(s)){finish(s);return}
       loop=setTimeout(monitor,100);
     }
-    deadline=setTimeout(()=>finish('재생 시간 초과'),80000);monitor();
+    deadline=setTimeout(()=>finish('재생 시간 초과'),row.yt==='n37Ebggrz6E'?120000:80000);monitor();
   }
   $('pause').onclick=()=>stop('일시 정지 · 끝낸 문장은 저장했습니다.');
   $('start').onclick=()=>run(pending());
@@ -218,7 +218,7 @@ function reviewKey(zh){
     renderList();
   });
   $('copy').onclick=async()=>{
-    const text='MY CHN 38 · '+page+(mode()==='signal'?' 스피커 소리와 구간':' 구간과 횟수')+' 검사\n'+numbers.map(describe).join('\n');
+    const text='MY CHN 39 · '+page+(mode()==='signal'?' 스피커 소리와 구간':' 구간과 횟수')+' 검사\n'+numbers.map(describe).join('\n');
     try{await navigator.clipboard.writeText(text);$('copy').textContent='복사 완료'}
     catch{$('report').value=text;$('report').hidden=false;$('report').select()}
   };

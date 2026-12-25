@@ -12,9 +12,17 @@ const playbackCheck=(()=>{
       current={number,low:Infinity,first:null,end:null,count:0,source:false,level:false};
       rounds.push(current);
     }
+    // A failed connection with no playing frames is not a partial take.
+    // Keep interrupted speech in the evidence so it can never silently pass.
+    function reconnect(number){
+      if(current?.number===number&&current.end===null&&!current.played){
+        rounds.pop();current=rounds.at(-1);
+      }
+    }
     function sample(number,state,time,player){
       const q=current;
       if(!q||q.number!==number||!Number.isFinite(time))return;
+      if(state===1)q.played=true;
       if(time>=ref.a-.06&&time<=ref.a+.55)q.low=Math.min(q.low,time);
       if(state!==1||time<ref.a-.13||time>ref.b+.6)return;
       const now=clock();
@@ -52,7 +60,7 @@ const playbackCheck=(()=>{
       return {count,rounds,reason:retry?'회차 도중 다시 시작':issue||
         (count===5&&rounds.length===5?'':'반복 횟수 확인')};
     }
-    return {begin,sample,end,report};
+    return {begin,reconnect,sample,end,report};
   }
   // Compare loudness contours, never raw speech. A narrow lag search accounts
   // for speaker, microphone and YouTube clock delays without stretching a take.

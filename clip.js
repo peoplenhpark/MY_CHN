@@ -69,7 +69,13 @@ const originalAudio=(()=>{
     // The long lesson sometimes pauses at YouTube's endSeconds before ENDED.
     // Give its stop boundary to one clock, including the very first pass.
     const longLesson=fixedCount&&clip.id==='n37Ebggrz6E';
-    let bufferedAt=null;
+    // A deep link into the long lesson can be slow to produce its first
+    // frame. On reconnect, cue the exact fractional range before playing it.
+    const deep=longLesson&&clip.a>=60;
+    let bufferedAt=null,cueTimer=null,awaitCue=false,waiting=false;
+    function clearCue(){
+      clearTimeout(cueTimer);cueTimer=null;awaitCue=false;
+    }
     let apiRef,generation=0,lastProgress=0,lastTime=0,resumeRound=0,corrections=0;
     const step=fixedCount?0.05:0.5;
     let pendingPlay=false,gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0,retried=false;
@@ -107,6 +113,7 @@ const originalAudio=(()=>{
     }
     el('.clipBack').onclick=back;
     function cancelGap(){
+      clearCue();
       clearTimeout(gap);gap=null;
     }
     function pause(){
@@ -132,6 +139,7 @@ const originalAudio=(()=>{
         // interrupted pass. A user stop still cancels this pending request.
         retried=true;cancelGap();clearInterval(timer);clearTimeout(deadline);
         resumeRound=round||1;
+        probe?.reconnect?.(resumeRound);
         armed=running=ready=false;pendingPlay=true;
         ++generation;
         yt?.destroy?.();
@@ -142,7 +150,8 @@ const originalAudio=(()=>{
       }
       if(fixedCount){
         clearTimeout(deadline);
-        const message=typeof code==='number'?'YouTube 오류 '+code:'영상 연결 지연';
+        const message=typeof code==='number'?'YouTube 오류 '+code:
+          deep&&waiting?'원본 구간 연결 지연':'영상 연결 지연';
         if(ready)interrupt(message+' · 다시 듣기를 누르거나 아래 원본을 열어 주세요.');
         else{
           pause();play.disabled=false;rate.disabled=true;
@@ -185,15 +194,17 @@ const originalAudio=(()=>{
       // A buffered seek can report the exact start well before PLAYING.
       // Keep that evidence for this seek only, so a delayed notification
       // does not restart a sentence which is already playing normally.
-      if(!longLesson&&!armed&&round>1&&state===3&&Math.abs(now-a)<0.025){
+      if(!armed&&((!longLesson&&round>1&&state===3)||
+          (deep&&(state===3||state===-1)))&&Math.abs(now-a)<0.025){
         bufferedAt??=ms;
       }
       if(state===1&&Number.isFinite(now)){
+        clearCue();
         if(!armed){
-          const delayed=bufferedAt!==null&&now<=a+0.65&&
+          const delayed=bufferedAt!==null&&now<=a+(deep?0.45:0.65)&&
             now-a<=(ms-bufferedAt)/1000*(yt.getPlaybackRate()||1)+0.08;
-          if(now>=a-0.12&&(now<=a+0.45||delayed)&&now<b){
-            armed=true;lastProgress=ms;lastTime=now;info();
+          if(now>=a-(deep?0.055:0.12)&&(now<=a+(deep?0.055:0.45)||delayed)&&now<b){
+            armed=true;waiting=false;lastProgress=ms;lastTime=now;info();
           }else if(ms>seekUntil){
             correct();return;
           }
@@ -207,9 +218,13 @@ const originalAudio=(()=>{
           if(now>=b){next();return}
         }
       }
-      if(ms-lastProgress>12500)fail('timeout');
+      // Keep slow initial buffering separate from stalling mid-sentence.
+      if(waiting&&ms-lastProgress>5000&&!awaitCue&&status.textContent.indexOf('불러오는 중')===-1)
+        say(round+'회차 원본 구간을 불러오는 중…');
+      if(ms-lastProgress>(waiting?22000:12500))fail('timeout');
     }
     function correct(){
+      clearCue();waiting=false;
       if(++corrections>2){fail(5);return}
       probe?.begin(round,a,b);
       bufferedAt=null;armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
@@ -228,6 +243,7 @@ const originalAudio=(()=>{
       }
     }
     function seek(initial=false){
+      clearCue();waiting=deep&&initial;
       lastProgress=Date.now();seekUntil=lastProgress+(fixedCount?650:1800);
       probe?.begin(round,a,b);
       bufferedAt=null;armed=false;corrections=0;
@@ -235,7 +251,18 @@ const originalAudio=(()=>{
         say(round===1?'원본 시작 대기 중…':round+'회차 이어서 재생 준비 중…');
         const args={videoId:clip.id,startSeconds:a};
         if(!longLesson)args.endSeconds=b;
-        yt.loadVideoById(args);
+        if(waiting&&retried&&typeof yt.cueVideoById==='function'){
+          awaitCue=true;
+          say(round+'회차 원본 구간 준비 중…');
+          // Some players never signal CUED. Bound that wait and discard
+          // the callback on stop, player replacement or a late notification.
+          cueTimer=setTimeout(()=>{
+            if(dead||!running||!awaitCue)return;
+            clearCue();
+            yt.loadVideoById(args);
+          },3500);
+          yt.cueVideoById(args);
+        }else yt.loadVideoById(args);
       }else{
         yt.seekTo(a,true);yt.playVideo();
       }
@@ -316,6 +343,10 @@ const originalAudio=(()=>{
           },
           onStateChange({data}){
             if(!active()||!ready)return;
+            if(data===5&&running&&awaitCue){
+              clearCue();lastProgress=Date.now();seekUntil=lastProgress+650;
+              yt.playVideo();return;
+            }
             if(data===1){
               syncRates();
               if(running&&fixedCount){tick();return}
@@ -329,7 +360,7 @@ const originalAudio=(()=>{
               return;
             }
             const now=yt.getCurrentTime();
-            if(armed&&now>=b-0.08&&now<=b+0.35&&lastTime>=b-0.45){next();return}
+            if(armed&&now>=b-(deep?0.04:0.08)&&now<=b+0.35&&lastTime>=b-0.45){next();return}
             if(data===0&&Date.now()>seekUntil){correct();return}
             if(data===2&&armed)interrupt(round+'회차 일시 정지');
           },

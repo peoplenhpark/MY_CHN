@@ -5,7 +5,7 @@ const file=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const lessons=vm.runInNewContext(file('five.js')+'\nfiveCourse');
 const code=new vm.Script(file('clip.js')+'\noriginalAudio');
 
-async function fixture({yt,range:[a,b],zh}){
+async function fixture({yt,range:[a,b],zh},defer=false){
   let now=0,seq=0;
   const timers=new Map(),nodes={},players=[],starts=[],events={};
   function timer(fn,delay,repeat=false){
@@ -33,6 +33,7 @@ async function fixture({yt,range:[a,b],zh}){
       this.time=0;
       this.state=-1;
       assert.equal(config.videoId,yt);
+      if(!defer)this.cueVideoById=undefined;
       players.push(this);
     }
     getDuration(){return 4000}
@@ -45,8 +46,18 @@ async function fixture({yt,range:[a,b],zh}){
       assert.equal(args.videoId,yt);
       if(yt==='n37Ebggrz6E')assert(!('endSeconds' in args));
       else assert.equal(args.endSeconds,b);
+      if(defer&&players.length===1){
+        this.seekTo(args.startSeconds);this.enter(-1);return;
+      }
       this.seekTo(args.startSeconds);
       this.playVideo();
+    }
+    cueVideoById(args){
+      assert.equal(args.videoId,yt);
+      assert.equal(args.startSeconds,a);
+      assert(!('endSeconds' in args));
+      this.cued=true;
+      this.seekTo(args.startSeconds);
     }
     seekTo(t){assert.equal(t,a);this.time=t}
     playVideo(){starts.push(this.time);this.enter(1)}
@@ -152,6 +163,40 @@ async function fixture({yt,range:[a,b],zh}){
   }
   console.log('PASS delayed PLAYING after exact buffered start, five starts and no extra fragment');
   const r=long[0];
+  assert.equal(r.id,116);
+  assert.deepEqual(Array.from(r.range),[407.25,410.25]);
+  {
+    const f=await fixture(r,true);
+    f.advance(15000);
+    assert.equal(f.players.length,1);
+    assert.match(f.status(),/불러오는 중/);
+    f.current().playVideo();
+    for(let n=1;n<=5;n++)f.pass(n);
+    assert.deepEqual(f.starts,Array(5).fill(407.25));
+    f.dispose();
+  }
+  for(const mode of ['timeout','error','missing cue','pause']){
+    const f=await fixture(r,true);
+    const old=f.current();
+    if(mode==='timeout')f.advance(22100);
+    else old.e.onError({data:5});
+    assert(old.destroyed);
+    const p=f.current();p.e.onReady();
+    assert(p.cued);
+    assert.equal(f.starts.length,0);
+    old.enter(5);
+    if(mode==='pause'){
+      f.clip.pause();p.enter(5);f.advance(5000);
+      assert.equal(f.starts.length,0);
+    }else{
+      if(mode==='missing cue')f.advance(3510);
+      else p.enter(5);
+      for(let n=1;n<=5;n++)f.pass(n);
+      assert.deepEqual(f.starts,Array(5).fill(407.25));
+    }
+    f.dispose();
+  }
+  console.log('PASS 02 slow loading, timeout, error 5, cue fallback, stop, exact 407.25–410.25 five times');
   {
     const f=await fixture(r);
     f.pass(1);

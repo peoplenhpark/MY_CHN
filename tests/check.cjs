@@ -27,6 +27,11 @@ function run(i,defect='',passes=5){
     mute=defect==='mute'&&n===2;
     const start=time,early=defect==='end'?.12:0,late=defect==='start'?.12:0;
     trace.begin(n,a+(defect==='custom'?.05:0),b);
+    if(n===2&&['cold','partial'].includes(defect)){
+      trace.sample(n,defect==='cold'?-1:1,a,player);
+      trace.reconnect(n);
+      trace.begin(n,a,b);
+    }
     if(defect==='restart'&&n===3)trace.begin(n,a,b);
     for(let t=0;t<b-a-early-late;t+=.016){
       time=start+t*1000;
@@ -63,6 +68,11 @@ for(const defect of ['source','mute','speed','quiet','end','start','custom','jum
   assert.equal(r.kind,'review',defect);
   if(defect==='quiet')assert.match(r.reason,/2회차/);
 }
+const recovered=run(1,'cold');
+assert.equal(recovered.kind,'signal');
+assert.equal(recovered.takes.length,5);
+assert.equal(run(1,'partial').kind,'review');
+console.log('PASS 02 empty connections excluded, interrupted audio still flagged');
 for(const n of [0,1,4,6])assert.equal(run(0,'',n).kind,'review');
 console.log('PASS 100 matching IDs and ranges, 500 signal passes and 500 clock-only passes');
 console.log('PASS truncated starts/ends (60 ms), silence, flat/reversed level traces, missing data, wrong source, mute, speed, interruptions, repeat count and custom offsets');
