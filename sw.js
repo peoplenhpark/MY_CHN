@@ -1,4 +1,4 @@
-const cacheName = 'my-chn-shell-76';
+const cacheName = 'my-chn-shell-77';
 const files = ['./', './index.html', './mobile.css', './dictionary.css', './dictionary.js', './huangshan.webp', './library.js', './widget-history.js', './widget-auto.js', './five.js', './clip.js', './listening.js', './speaking.js', './review.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './check.html', './check.css', './check-core.js', './check-meter.js', './check.js', './check-levels.js', './widget-43-qr.png'];
 const base = self.registration.scope;
 self.addEventListener('install', event => event.waitUntil((async () => {

@@ -686,7 +686,11 @@ function channelKey(url){
       'UCpCptm9uaD4s93YMAk5jiiw':'@mimi_chinese',
       'UCq1rXvnh1fPw6YCNbb4GcrQ':'@hongmei.studio',
       'UC8isuoNMc7FW9bZNaeJ7ctg':'@입터지는중국어',
-      'UCeR7HwTXYackQeVVLUczS6w':'@bangjoong_jane'
+      'UCeR7HwTXYackQeVVLUczS6w':'@bangjoong_jane',
+      'UCtOh9kANDeCPcNDWOcj17wA':'@mandarinleapwjuzi',
+      'UCO-rtGE2uMosmCuGez36jxw':'@bangawoonchinese',
+      'UC8cHPlNJsf3s9Gr99A86J0g':'@tv-or3cy',
+      'UC749_b4zLFSMMxzHvszGR2Q':'@winwinchina'
     };
     return Object.prototype.hasOwnProperty.call(handles,id)?handles[id]:'channel:'+id;
   }
@@ -771,14 +775,23 @@ const shelfDefaults=[
   {batch:11,url:'https://www.youtube.com/watch?v=q1PFyYTdzyU',name:'루쉰 명언으로 발음 다듬기',category:'발음 편',note:'홍미지행 중국어 발음랩'},
   {batch:11,url:'https://www.youtube.com/watch?v=tFziROEnm7Y',name:'‘요즘 어때요?’ 원어민 표현 5가지',category:'일상 편',note:'홍미지행 중국어 발음랩 · 회화 발음 교정 1편'},
   {batch:12,url:'https://www.youtube.com/watch?v=aBBLePTeMOA',name:'빠른 중국어가 천천히 들리는 원리 · 중국어 귀뚫기 4단계',category:'듣기',note:'입터지는 중국어 · 03:07 귀뚫기 4단계 소개'},
-  {batch:13,url:janeVideo,name:'독학으로 중국어를 잘 듣게 된 방법 3가지',category:'공부 방법론',note:'방구석 중국어 · 듣기 훈련 10분 52초'}
+  {batch:13,url:janeVideo,name:'독학으로 중국어를 잘 듣게 된 방법 3가지',category:'공부 방법론',note:'방구석 중국어 · 듣기 훈련 10분 52초'},
+  {batch:14,url:'https://www.youtube.com/watch?v=09u_6mBmqwQ',name:'골프채 잡기부터 스윙과 퍼팅까지',category:'단어 공부',note:'Mandarin Leap w Juzi · 1분 13초 · 球杆, 挥杆, 推杆을 동작과 연결해 보세요.'},
+  {batch:14,url:'https://www.youtube.com/shorts/sZLu1d9VJJc',name:'골프 용어 1편 · 홀과 타수, 클럽과 비용',category:'단어 공부',note:'반가운 중국어 TV · 58초 · 파·보기·버디와 클럽 이름을 확인하세요. 제작자가 AI 음성의 일부 성조에 오차가 있다고 안내한 영상입니다.'},
+  {batch:14,url:'https://www.youtube.com/shorts/PL_ObNb6FVE',name:'골프 용어 2편 · 코스와 공의 구질',category:'단어 공부',note:'반가운 중국어 TV · 44초 · 페어웨이·러프·벙커 등 코스 용어와 드로우·페이드 등 구질을 구분하세요.'},
+  {batch:14,url:'https://www.youtube.com/watch?v=l9mamvcNR_E',name:'골프 필드에서 쓰는 주요 용어 총정리',category:'단어 공부',note:'문광일북경TV · 7분 39초 · 라운드에서 쓰는 용어를 듣고 중국어로 먼저 말해 보세요.'},
+  {batch:14,url:'https://www.youtube.com/watch?v=wEXs0xpNeqw',name:'골프장 실전 회화 · 순서 정하기와 클럽 요청하기',category:'단어 공부',note:'승승장구중국어 · 8분 17초 · 칠 순서를 정하고 7번 아이언을 요청하거나 그린의 경사를 묻는 표현을 연습하세요.'}
 ];
 const shelfSites=[
   {batch:7,name:'一席YiXi',url:'https://www.youtube.com/@yixi2028/videos',category:'듣기',note:'다양한 주제의 중국어 강연 듣기'},
   {batch:8,name:'차이티중국어',url:'https://www.youtube.com/@chaitea_chinese/videos',category:'공부 방법론',note:'중국어 학습 순서와 단계별 추천 도서'},
   {batch:10,name:'Yun Chinese Stories',url:'https://www.youtube.com/@YunChineseStories/videos',category:'듣기',note:'중국어 이야기와 학습 경험을 담은 팟캐스트'},
   {batch:11,name:'홍매쌤TV 원어민중국어',url:'https://www.youtube.com/@hongmei.studio',category:'발음 편',note:'원어민의 성조와 발음 교정 · 2성 연습'},
-  {batch:12,name:'입터지는 중국어',url:encodeURI('https://www.youtube.com/@입터지는중국어'),category:'듣기',note:'중국어 듣기 훈련과 원어민이 자주 쓰는 표현'}
+  {batch:12,name:'입터지는 중국어',url:encodeURI('https://www.youtube.com/@입터지는중국어'),category:'듣기',note:'중국어 듣기 훈련과 원어민이 자주 쓰는 표현'},
+  {batch:14,name:'Mandarin Leap w Juzi',url:'https://www.youtube.com/@MandarinLeapwJuzi',category:'단어 공부',note:'동작과 상황으로 익히는 중국어 · 중국어·영어 자막과 병음'},
+  {batch:14,name:'반가운 중국어 TV',url:'https://www.youtube.com/@bangawoonchinese',category:'단어 공부',note:'짧은 영상으로 확인하는 주제별 중국어 어휘'},
+  {batch:14,name:'문광일북경TV',url:'https://www.youtube.com/@TV-or3cy',category:'단어 공부',note:'베이징에서 배우는 라운드 용어와 현장 중국어'},
+  {batch:14,name:'승승장구중국어',url:'https://www.youtube.com/@winwinchina',category:'단어 공부',note:'여행과 운동 중에 쓰는 중국어 회화'}
 ];
 const recommendationBatch=Math.max(...[...shelfDefaults,...shelfSites].map(item=>item.batch));
 function pendingDefaults(defaults,batch){
@@ -956,8 +969,8 @@ defineVideoCourse('단어 공부',null,[
    point:'형용사를 반대말과 짝지어 사람의 감정이나 사물의 상태를 묘사하세요. 같은 문장에 정도·빈도·시간을 나타내는 부사를 넣고 어순과 뜻의 변화를 확인하세요.',
    ids:['cqIhBVsstsY','lhfMDNycmsk']},
   {title:'유사어 구별과 상황에 맞는 어휘 선택',
-   point:'한국어 뜻이 비슷한 단어들이 각각 어떤 표현과 함께 쓰이는지 예문으로 비교하세요. 상황과 상대에 맞는 단어를 골라 한 문장씩 직접 말해 보세요.',
-   ids:['v-Nk41XXt7M']}
+   point:'뜻이 비슷한 단어가 각각 어떤 표현과 어울리는지 비교하고 상황에 맞는 문장을 만들어 보세요. 골프 용어는 채와 동작, 점수, 코스 순서로 익힌 뒤 필드에서 원하는 채를 요청해 보세요.',
+   ids:['v-Nk41XXt7M','09u_6mBmqwQ','sZLu1d9VJJc','PL_ObNb6FVE','l9mamvcNR_E','wEXs0xpNeqw']}
 ]);
 defineVideoCourse('문화',null,[
   {title:'중국의 전체 지형과 행정구역 이해하기',
