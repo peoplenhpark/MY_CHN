@@ -166,7 +166,8 @@ const listening = (() => {
     const schedule=hash==='#library/speaking/schedule';
     const catalog=schedule||hash==='#library/speaking',widgetFive=hash==='#speak/widget';
     const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(hash);
-    const golf=hash==='#library/golf';
+    const golfTerms=hash==='#library/golf/terms';
+    const golf=golfTerms||hash==='#library/golf';
     if(!target&&!catalog&&!widgetFive&&!golf)return;
     const isSpeaking=target?.[1]==='five';
     const list=isSpeaking?fiveLessons:target?.[1]&&groups()[target[1]];
@@ -190,6 +191,7 @@ const listening = (() => {
     if(golf){
       shelf('golf');
       goTab('library');
+      if(golfTerms)$('golfTermsOpen')?.click();
       history.replaceState(history.state,'',location.pathname+location.search);
       return;
     }

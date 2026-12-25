@@ -29,6 +29,21 @@ const server=http.createServer((req,res)=>{
   try{
     const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
     const page=await context.newPage(),errors=[]
+    const glossary=page.locator('#golfGlossary')
+    const terms=page.locator('#golfEntries tr:not(.golfTopic)')
+    const checkGlossary=async()=>{
+      assert(await glossary.isVisible())
+      assert.deepEqual(await glossary.locator('thead th').allTextContents(),['한어','병음(성조)','뜻'])
+      assert.equal(await terms.count(),128)
+      const labels=await terms.locator('[lang="zh-CN"]').allTextContents()
+      assert.equal(new Set(labels).size,labels.length)
+      const invalid=await terms.evaluateAll(rows=>rows.filter(row=>{
+        const form=row.cells[0].innerText.replace(/[儿？]/g,'')
+        const tones=row.querySelector('.golfTone').innerText.split('·')
+        return form.length!==tones.length||tones.some(n=>!/^[0-4]$/.test(n))||!row.cells[2].innerText
+      }).map(row=>row.innerText))
+      assert.deepEqual(invalid,[])
+    }
     page.setDefaultTimeout(12000)
     page.on('pageerror',e=>errors.push(e.message))
     const check=async()=>{
@@ -62,7 +77,31 @@ const server=http.createServer((req,res)=>{
           .map(el=>el.textContent))
       assert.deepEqual(clipped,[],width+'px')
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await page.locator('#golfTermsOpen').tap()
+      await checkGlossary()
+      assert(await glossary.locator('.golfScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await terms.last().scrollIntoViewIfNeeded()
+      assert(await glossary.locator('thead th').first().evaluate(el=>el.getBoundingClientRect().top>0))
+      await page.locator('#golfTermsClose').tap()
+      assert(!await glossary.isVisible())
     }
+    await page.locator('#golfTermsOpen').tap()
+    for(const [n,term] of ['挥杆','柏忌','障碍区','右狗腿洞','下坡'].entries()){
+      await page.locator('#golfFilter').selectOption('video'+(n+1))
+      assert.equal(await terms.filter({hasText:term}).count()>0,true)
+    }
+    await page.locator('#golfFilter').selectOption('topic6')
+    const search=page.locator('#golfFind')
+    for(const query of ['打薄了','dǎ báo le','dabaole','얇게']){
+      await search.fill(query)
+      assert.equal(await terms.count(),1,query)
+      assert.equal(await terms.locator('.golfTone').innerText(),'3·2·0')
+    }
+    await search.fill('없는표현')
+    await page.locator('#golfReset').tap()
+    await checkGlossary()
+    await page.keyboard.press('Escape')
+    assert(!await glossary.isVisible())
     await page.locator('[data-view="libraryAll"]').click()
     for(const query of ['qiugan','qiúgān','七号铁杆','페어웨이']){
       await page.locator('#allQuery').fill(query)
@@ -77,6 +116,10 @@ const server=http.createServer((req,res)=>{
     await page.goto(url+'?offline#library/golf')
     await check()
     assert.equal(await page.evaluate(()=>typeof libraryViews.showGolf),'function')
+    await page.goto(url+'?offline#library/golf/terms')
+    await checkGlossary()
+    await page.locator('#golfTermsClose').tap()
+    await check()
     assert.deepEqual(errors,[])
     console.log('PASS mobile Golf list and tones with old script, warm upgrade, four viewports, search and offline restart')
   }finally{await browser.close()}

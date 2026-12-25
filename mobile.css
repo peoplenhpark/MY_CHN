@@ -786,6 +786,47 @@ body.practicing #related {display:none;}
 #golfSources {border-top:1px solid var(--edge);}
 #golfSources summary {color:var(--brand);min-height:48px;}
 #golf .chip {white-space:nowrap;}
+#golfTermsOpen {display:flex;align-items:center;gap:9px;width:100%;min-height:50px;margin:4px 0 10px;padding:10px 14px;border-color:#dcdffb;background:var(--tint);color:var(--brand);font-size:17px;}
+#golfTermTotal {font-size:14px;font-weight:550;}
+#golfTermsOpen span:last-child {margin-left:auto;font-size:24px;line-height:1;}
+#golfOffline {border-top:1px solid var(--edge);font-size:15px;}
+#golfOffline summary {min-height:48px;color:var(--brand);}
+#golfOffline p {margin:0 0 12px;line-height:1.6;}
+body:has(#golfGlossary[open]) {overflow:hidden;}
+#golfGlossary[open] {display:flex;flex-direction:column;width:min(720px,calc(100% - 18px));max-width:none;height:min(860px,94dvh);margin:auto;padding:0;overflow:hidden;color:var(--ink);background:white;}
+.golfToolbar {padding:10px 16px;}
+#golfGlossary .spread {margin:0 0 6px;flex-wrap:nowrap;}
+#golfTermsHeading {font-size:20px;margin:0;}
+#golfTermsClose {min-height:44px;min-width:58px;color:var(--brand);font-size:15px;padding:6px 0;}
+.golfFilters {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;}
+.golfFilters :is(input,select) {width:100%;margin:0;padding:8px;min-height:44px;font-size:16px;background:#fff;min-width:0;}
+.golfToolbar p {margin:8px 0 0;font-size:14px;color:var(--quiet);}
+.golfScroll {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:42px;}
+.golfScroll table {width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.45;text-align:left;}
+.golfScroll :is(th,td) {padding:10px 14px;overflow-wrap:anywhere;border-bottom:1px solid var(--edge);text-align:left;}
+.golfScroll thead th {position:sticky;top:0;z-index:1;padding-block:9px;background:#2c3554;color:white;font-size:15px;}
+.golfScroll thead th:first-child {width:28%;}
+.golfScroll thead th:nth-child(2) {width:37%;}
+.golfScroll .golfTopic th {background:var(--tint);color:var(--brand);font-size:15px;padding-block:7px;}
+.golfTopic small {color:var(--quiet);margin-left:6px;font-weight:500;}
+.golfScroll [lang="zh-CN"] {font-size:20px;font-weight:600;word-break:normal;letter-spacing:0;}
+.golfScroll [lang="zh-Latn"] {font:17px/1.45 Arial,sans-serif;letter-spacing:0;color:var(--brand);word-break:normal;}
+.golfScroll .golfTone {display:block;margin-top:2px;letter-spacing:.08em;}
+#golfNoResults {padding:30px 6px;text-align:center;}
+#golfReset {margin-top:12px;color:var(--brand);}
+@media(max-width:480px) {
+  .golfToolbar {padding:6px 10px 10px;}
+  .golfFilters input::placeholder {font-size:14px;}
+  .golfScroll :is(th,td) {padding:8px 6px;}
+  .golfScroll table,.golfFilters select {font-size:15px;}
+  .golfScroll [lang="zh-CN"] {font-size:18px;}
+  .golfScroll [lang="zh-Latn"] {font-size:16px;}
+}
+@media(max-height:490px) and (min-width:600px) {
+  .golfToolbar {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;padding-block:6px;}
+  #golfGlossary .spread {margin:0;}
+  .golfToolbar p {grid-column:1/-1;margin-top:2px;}
+}
 .golfGuide {margin:0 0 10px;font-size:14px;color:var(--quiet);}
 .golfGuide:not(:has(+ #golfList .golfWords)) {display:none;}
 .resourceRow:has(> .golfWords) {display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;}
