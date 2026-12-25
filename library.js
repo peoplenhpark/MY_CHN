@@ -17,7 +17,8 @@ function libraryRows(category=''){
   pinFeaturedSites(channels);
   for(const [item,i,name] of clips){
     const lesson=videoLesson(item);
-    rows.push({item,i,category:name,kind:name==='문화'?'culture':'videos',tab:lesson?.[3],sound:lesson?.[4]});
+    const kind=name==='문화'?'culture':name==='골프'?'golf':'videos';
+    rows.push({item,i,category:name,kind,tab:lesson?.[3],sound:lesson?.[4]});
   }
   for(const [item,i,name] of channels){
     const {tab,extra}=siteLinks(item);
@@ -40,7 +41,7 @@ function speakingGuide(stage,compact=false){
 }
 const libraryViews=(()=>{
   const subjects={sounds:'발음 편',syntax:'어순 편',listening:'듣기',daily:'일상 편',drama:'중드 편'};
-  const types={speaking:'말하기',videos:'추천 영상',sites:'추천 사이트',culture:'문화',home:'내 문장'};
+  const types={speaking:'말하기',videos:'추천 영상',sites:'추천 사이트',culture:'문화',golf:'골프',home:'내 문장'};
   const statuses={linked:'탭 연결',external:'원본만',personal:'내 문장'};
   const kind=$('allKind'),category=$('allCategory'),status=$('allLink'),query=$('allQuery');
   const shortcuts=[['vocabOpen','단어 공부'],['methodOpen','공부 방법론']];
@@ -343,6 +344,14 @@ const libraryViews=(()=>{
   function anchor(url,label,cls,segment){
     return '<a class="'+cls+'" href="'+esc(segment?.url||url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'&nbsp;<span aria-hidden="true">↗</span>'+(segment?.detail||'')+'</a>';
   }
+  function golfCaption(item){
+    // Shorten only built-in descriptions. Keep learner notes and the original
+    // resource records intact for management, exports and backup merging.
+    const original=shelfDefaults.find(v=>v.category==='골프'&&videoKey(v.url)===videoKey(item.url));
+    if(!original||item.note!==original.note)return item.note;
+    const credit=item.note.split(' · ').slice(0,2).join(' · ');
+    return item.note.includes('AI 음성')?credit+' · AI 음성의 성조가 일부 부정확할 수 있어요.':credit;
+  }
   function renderRow(row,related,byStage,segment){
     const {item,i,kind,category,tab,sound,extra}=row;
     if(kind==='speaking'){
@@ -351,7 +360,7 @@ const libraryViews=(()=>{
         '<div class="resourceActions"><button class="resourceLesson" data-course>목록 보기 ›</button></div></li>';
     }
     const mine=kind==='home',title=mine?item.zh:videoHeading(item,segment);
-    const note=mine?[item.py,item.ko,item.cue].filter(Boolean).join(' · '):item.note;
+    const note=mine?[item.py,item.ko,item.cue].filter(Boolean).join(' · '):kind==='golf'?golfCaption(item):item.note;
     const entry=(kind==='videos'||kind==='culture')&&videoEntry(item);
     const label=kind==='sites'?'사이트':mine?'내 문장':'영상';
     const topic=related||(entry&&byStage)?'':'<span class="resourceTopic">'+esc(category)+'</span>';
@@ -370,6 +379,15 @@ const libraryViews=(()=>{
   function resourceList(items,related,course){
     const renderList=(group,segment)=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,!!course,segment)).join('')+'</ol>':'';
     return course?courseSections(course,items,r=>r.kind==='videos'||r.kind==='culture'?r.item:null,renderList):renderList(items);
+  }
+  function showGolf(){
+    const all=libraryRows('골프');
+    const clips=all.filter(r=>r.kind==='golf'),channels=all.filter(r=>r.kind==='sites');
+    txt('golfCount',clips.length+'편');
+    $('golfList').innerHTML=resourceList(clips,false)||'<p class="guide">골프 영상을 추가해 주세요.</p>';
+    $('golfSources').hidden=!channels.length;
+    txt('golfSiteCount',channels.length+'개');
+    $('golfSites').innerHTML=resourceList(channels,false);
   }
   function courseTerm(){
     const q=simple(query.value);
@@ -440,7 +458,8 @@ const libraryViews=(()=>{
     render();
     save();
   };
-  $('allRows').onclick=e=>{
+  $('golfAdd').onclick=()=>editSite(-1,true,'골프');
+  $('allRows').onclick=$('golfList').onclick=$('golfSites').onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
     if(button.hasAttribute('data-course'))return openCourse(courseTerm()?query.value:'');
@@ -469,5 +488,5 @@ const libraryViews=(()=>{
     if(target)$(target[0]).focus({preventScroll:true});
   };
   query.oninput=kind.onchange=category.onchange=status.onchange=render;
-  return {showAll,showRelated,showCourse,openCourse,openCalendar,moveWidget,resumeWidget,configureAuto};
+  return {showAll,showGolf,showRelated,showCourse,openCourse,openCalendar,moveWidget,resumeWidget,configureAuto};
 })();

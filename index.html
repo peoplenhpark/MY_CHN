@@ -85,7 +85,7 @@
 <label>원본 링크<input type="text" inputmode="url" id="source" maxlength="1500" placeholder="https://… (시작 시간 포함 가능)"></label>
 <label>문장 구조 · 비슷한 표현<textarea rows="3" id="note" maxlength="600"></textarea></label></details>
 <div class="err" role="alert" id="drErr"></div><button class="main">오늘의 대사로 저장</button></form></dialog><dialog id="drQuestion"><h2>AI에 물어볼 질문</h2><p class="muted spaced">질문을 복사해 사용하는 AI에 붙여 넣으세요. 자동으로 전송되지 않습니다.</p><textarea id="drText" rows="6" aria-label="질문 내용"></textarea><div class="spread"><button id="drDismiss">닫기</button><button id="drCopy" class="main">질문 복사</button></div></dialog><div id="library" hidden>
-<div id="shelf" class="row" role="group" aria-label="자료함 메뉴"><button data-view="libraryAll">전체</button><button data-view="home">내 문장</button><button data-view="videos">추천 영상</button><button data-view="sites">추천 사이트</button><button data-view="culture">문화</button><button data-view="backup">백업</button><button data-view="speakingList">말하기 100</button><button data-view="widgetLog">위젯 기록</button></div>
+<div id="shelf" class="row" role="group" aria-label="자료함 메뉴"><button data-view="libraryAll">전체</button><button data-view="home">내 문장</button><button data-view="videos">추천 영상</button><button data-view="sites">추천 사이트</button><button data-view="culture">문화</button><button data-view="golf" aria-controls="golf">골프</button><button data-view="backup">백업</button><button data-view="speakingList">말하기 100</button><button data-view="widgetLog">위젯 기록</button></div>
 <section id="speakingList" class="box" hidden aria-labelledby="courseHeading">
   <div class="spread">
     <h2 id="courseHeading">말하기 100문장 <span class="chip" id="courseCount" role="status"></span></h2>
@@ -182,6 +182,17 @@
 <div class="spread"><h2>문화 <span id="cultureCount" class="chip"></span></h2><button class="main" id="cultureAdd">＋ 영상 추가</button></div>
 <div id="cultureList"></div>
 </section>
+<section id="golf" class="box" hidden aria-labelledby="golfHeading">
+  <div class="spread">
+    <h2 id="golfHeading">골프 <span id="golfCount" class="chip"></span></h2>
+    <button class="main" id="golfAdd">＋ 영상 추가</button>
+  </div>
+  <div id="golfList"></div>
+  <details id="golfSources" hidden>
+    <summary>관련 채널 <span id="golfSiteCount" class="chip"></span></summary>
+    <div id="golfSites"></div>
+  </details>
+</section>
 <div id="sites" hidden><section class="box"><div class="spread"><h2>추천 사이트 <span id="siteCount" class="chip"></span></h2><button id="siteAdd" class="main">＋ 사이트 추가</button></div>
 <select id="siteCategory" aria-label="추천 사이트 분류" aria-controls="resources"></select>
 <div id="resources"></div><p class="muted spaced">사이트 목록과 메모는 이 브라우저에 저장됩니다. 사이트를 삭제해도 학습 원본 자료는 유지됩니다.</p></section></div><dialog id="siteDialog"><form id="siteForm"><div class="spread"><h2 id="siteTitle"></h2><button type="button" class="bare" id="siteClose">닫기 ×</button></div><label><span id="resourceLabel">사이트 이름</span><input required maxlength="100" id="siteName"></label><label>주소<input required type="url" id="siteUrl" maxlength="1500" placeholder="https://"></label><label>분류<input id="siteGroup" list="categoryChoices" maxlength="60" placeholder="발음 편"><datalist id="categoryChoices"></datalist></label><label>메모<textarea rows="3" maxlength="800" id="siteNote"></textarea></label><div id="siteError" class="err" role="alert"></div><div class="spread"><button type="button" class="bare warn" id="siteDelete">삭제</button><div class="grow"></div><button class="main">저장</button></div></form></dialog>
@@ -235,8 +246,8 @@ function make(parts,topic){if(!parts[0]?.trim()||parts.length>4||parts.some(v=>t
 const signature=x=>JSON.stringify([x.topic,x.zh,x.cue]);function merge(rows){let known=new Set(data.map(signature)),n=0;for(let x of rows){let id=signature(x);if(!known.has(id)){data.push(x);n++;known.add(id)}}return n}
 $('entry').onsubmit=e=>{e.preventDefault();let line=0;try{let rows=(multi?$('paste').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[\t|]/)):[fields.map(k=>$(k).value)]).map(a=>{line++;return make(a,$('topic').value)});if(!rows.length)throw Error('중국어 문장을 입력하세요.');if(editing){if(data.some(x=>x!==editing&&signature(x)===signature(rows[0])))throw Error('같은 주제와 질문에 이미 있는 문장이에요.');if(editing.zh!==rows[0].zh)delete editing.heard;Object.assign(editing,rows[0],{review:editing.review,count:editing.count})}else{let n=merge(rows);if(!n)throw Error('이미 등록한 문장이에요.');if(n<rows.length)alert(n+'문장 추가, 중복 '+(rows.length-n)+'문장 제외')}
  save();groups();$('editor').close();if(!editing)resetFilters();else draw()}catch(err){txt('error',(multi&&line?line+'번째 줄: ':'')+err.message)}};
-$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,speaking:speaking.snapshot(),widgetHistory:widgetArchive.read(),reviewDays:reviewHub?.refresh(),data,sites,videos,drills,sentences,dayRows,drRows},null,2)],{type:'application/json'}));a.download='my-chn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]??''),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록, 위젯 기록과 추천 영상·사이트를 병합할까요?')){let n=merge(rows);const before=sites.length;mergeSites(sites,extra,true);const previous=videos.length;mergeVideos(videos,clips,true);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);speaking.restore(backup.speaking);reviewHub.restore(backup.reviewDays);const addedSets=widgetArchive.merge(backup.widgetHistory);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료'+(addedSets<0?' · 위젯 기록 저장 실패':addedSets?' · 위젯 '+addedSets+'묶음 추가':''))}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,recommendationBatch,speaking:speaking.snapshot(),widgetHistory:widgetArchive.read(),reviewDays:reviewHub?.refresh(),data,sites,videos,drills,sentences,dayRows,drRows},null,2)],{type:'application/json'}));a.download='my-chn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{let backup=JSON.parse(await file.text());if(backup.version!==1||!Array.isArray(backup.data))throw Error();const rows=backup.data.map(x=>({...make(fields.map(k=>x[k]??''),x.topic),...historyOf(x),count:Number.isSafeInteger(x.count)&&x.count>=0?x.count:0,review:x.review===true,best:[1,2,3,4,5].includes(x.best)?x.best:0}));const extra=Array.isArray(backup.sites)?backup.sites.map(verifiedSite):[];const clips=Array.isArray(backup.videos)?backup.videos.map(verifiedSite):[];if(confirm('기존 항목을 유지하고 문장, 학습 기록, 위젯 기록과 추천 영상·사이트를 병합할까요?')){moveGolfToShelf(clips,extra,backup.recommendationBatch);let n=merge(rows);const before=sites.length;mergeSites(sites,extra,true);const previous=videos.length;mergeVideos(videos,clips,true);renderVideos();loadR(backup.drills);loadG(backup.sentences);loadDay(backup.dayRows);loadDrama(backup.drRows);listening.restore(backup);speaking.restore(backup.speaking);reviewHub.restore(backup.reviewDays);const addedSets=widgetArchive.merge(backup.widgetHistory);renderSites();save();groups();resetFilters();alert('문장 '+n+'개, 영상 '+(videos.length-previous)+'개, 추천 사이트 '+(sites.length-before)+'개 추가 · 학습 기록 병합 완료'+(addedSets<0?' · 위젯 기록 저장 실패':addedSets?' · 위젯 '+addedSets+'묶음 추가':''))}}catch{alert('MY CHN에서 저장한 백업 파일을 선택하세요.')}finally{$('file').value=''}};
 
 let clock,watch,passed=0,paused=false,voiceActive=null;
 const synth=window.speechSynthesis;if(synth)synth.getVoices();
@@ -776,11 +787,11 @@ const shelfDefaults=[
   {batch:11,url:'https://www.youtube.com/watch?v=tFziROEnm7Y',name:'‘요즘 어때요?’ 원어민 표현 5가지',category:'일상 편',note:'홍미지행 중국어 발음랩 · 회화 발음 교정 1편'},
   {batch:12,url:'https://www.youtube.com/watch?v=aBBLePTeMOA',name:'빠른 중국어가 천천히 들리는 원리 · 중국어 귀뚫기 4단계',category:'듣기',note:'입터지는 중국어 · 03:07 귀뚫기 4단계 소개'},
   {batch:13,url:janeVideo,name:'독학으로 중국어를 잘 듣게 된 방법 3가지',category:'공부 방법론',note:'방구석 중국어 · 듣기 훈련 10분 52초'},
-  {batch:14,url:'https://www.youtube.com/watch?v=09u_6mBmqwQ',name:'골프채 잡기부터 스윙과 퍼팅까지',category:'단어 공부',note:'Mandarin Leap w Juzi · 1분 13초 · 球杆, 挥杆, 推杆을 동작과 연결해 보세요.'},
-  {batch:14,url:'https://www.youtube.com/shorts/sZLu1d9VJJc',name:'골프 용어 1편 · 홀과 타수, 클럽과 비용',category:'단어 공부',note:'반가운 중국어 TV · 58초 · 파·보기·버디와 클럽 이름을 확인하세요. 제작자가 AI 음성의 일부 성조에 오차가 있다고 안내한 영상입니다.'},
-  {batch:14,url:'https://www.youtube.com/shorts/PL_ObNb6FVE',name:'골프 용어 2편 · 코스와 공의 구질',category:'단어 공부',note:'반가운 중국어 TV · 44초 · 페어웨이·러프·벙커 등 코스 용어와 드로우·페이드 등 구질을 구분하세요.'},
-  {batch:14,url:'https://www.youtube.com/watch?v=l9mamvcNR_E',name:'골프 필드에서 쓰는 주요 용어 총정리',category:'단어 공부',note:'문광일북경TV · 7분 39초 · 라운드에서 쓰는 용어를 듣고 중국어로 먼저 말해 보세요.'},
-  {batch:14,url:'https://www.youtube.com/watch?v=wEXs0xpNeqw',name:'골프장 실전 회화 · 순서 정하기와 클럽 요청하기',category:'단어 공부',note:'승승장구중국어 · 8분 17초 · 칠 순서를 정하고 7번 아이언을 요청하거나 그린의 경사를 묻는 표현을 연습하세요.'}
+  {batch:14,url:'https://www.youtube.com/watch?v=09u_6mBmqwQ',name:'골프채 잡기부터 스윙과 퍼팅까지',category:'골프',note:'Mandarin Leap w Juzi · 1분 13초 · 球杆, 挥杆, 推杆을 동작과 연결해 보세요.'},
+  {batch:14,url:'https://www.youtube.com/shorts/sZLu1d9VJJc',name:'골프 용어 1편 · 홀과 타수, 클럽과 비용',category:'골프',note:'반가운 중국어 TV · 58초 · 파·보기·버디와 클럽 이름을 확인하세요. 제작자가 AI 음성의 일부 성조에 오차가 있다고 안내한 영상입니다.'},
+  {batch:14,url:'https://www.youtube.com/shorts/PL_ObNb6FVE',name:'골프 용어 2편 · 코스와 공의 구질',category:'골프',note:'반가운 중국어 TV · 44초 · 페어웨이·러프·벙커 등 코스 용어와 드로우·페이드 등 구질을 구분하세요.'},
+  {batch:14,url:'https://www.youtube.com/watch?v=l9mamvcNR_E',name:'골프 필드에서 쓰는 주요 용어 총정리',category:'골프',note:'문광일북경TV · 7분 39초 · 라운드에서 쓰는 용어를 듣고 중국어로 먼저 말해 보세요.'},
+  {batch:14,url:'https://www.youtube.com/watch?v=wEXs0xpNeqw',name:'골프장 실전 회화 · 순서 정하기와 클럽 요청하기',category:'골프',note:'승승장구중국어 · 8분 17초 · 칠 순서를 정하고 7번 아이언을 요청하거나 그린의 경사를 묻는 표현을 연습하세요.'}
 ];
 const shelfSites=[
   {batch:7,name:'一席YiXi',url:'https://www.youtube.com/@yixi2028/videos',category:'듣기',note:'다양한 주제의 중국어 강연 듣기'},
@@ -788,12 +799,24 @@ const shelfSites=[
   {batch:10,name:'Yun Chinese Stories',url:'https://www.youtube.com/@YunChineseStories/videos',category:'듣기',note:'중국어 이야기와 학습 경험을 담은 팟캐스트'},
   {batch:11,name:'홍매쌤TV 원어민중국어',url:'https://www.youtube.com/@hongmei.studio',category:'발음 편',note:'원어민의 성조와 발음 교정 · 2성 연습'},
   {batch:12,name:'입터지는 중국어',url:encodeURI('https://www.youtube.com/@입터지는중국어'),category:'듣기',note:'중국어 듣기 훈련과 원어민이 자주 쓰는 표현'},
-  {batch:14,name:'Mandarin Leap w Juzi',url:'https://www.youtube.com/@MandarinLeapwJuzi',category:'단어 공부',note:'동작과 상황으로 익히는 중국어 · 중국어·영어 자막과 병음'},
-  {batch:14,name:'반가운 중국어 TV',url:'https://www.youtube.com/@bangawoonchinese',category:'단어 공부',note:'짧은 영상으로 확인하는 주제별 중국어 어휘'},
-  {batch:14,name:'문광일북경TV',url:'https://www.youtube.com/@TV-or3cy',category:'단어 공부',note:'베이징에서 배우는 라운드 용어와 현장 중국어'},
-  {batch:14,name:'승승장구중국어',url:'https://www.youtube.com/@winwinchina',category:'단어 공부',note:'여행과 운동 중에 쓰는 중국어 회화'}
+  {batch:14,name:'Mandarin Leap w Juzi',url:'https://www.youtube.com/@MandarinLeapwJuzi',category:'골프',note:'동작과 상황으로 익히는 중국어 · 중국어·영어 자막과 병음'},
+  {batch:14,name:'반가운 중국어 TV',url:'https://www.youtube.com/@bangawoonchinese',category:'골프',note:'짧은 영상으로 확인하는 주제별 중국어 어휘'},
+  {batch:14,name:'문광일북경TV',url:'https://www.youtube.com/@TV-or3cy',category:'골프',note:'베이징에서 배우는 라운드 용어와 현장 중국어'},
+  {batch:14,name:'승승장구중국어',url:'https://www.youtube.com/@winwinchina',category:'골프',note:'여행과 운동 중에 쓰는 중국어 회화'}
 ];
-const recommendationBatch=Math.max(...[...shelfDefaults,...shelfSites].map(item=>item.batch));
+// Batch 15 moves existing records only. Keep batch 14 as the installation
+// threshold so a deleted video or channel never reappears on upgrade.
+const golfShelfBatch=15;
+const recommendationBatch=Math.max(golfShelfBatch,...[...shelfDefaults,...shelfSites].map(item=>item.batch));
+function moveGolfToShelf(clips,channels,batch=0){
+  if(batch>=golfShelfBatch)return;
+  for(const [items,defaults,identity] of [[clips,shelfDefaults,videoKey],[channels,shelfSites,channelKey]]){
+    const keys=new Set(defaults.filter(d=>d.batch===14&&d.category==='골프').map(d=>identity(d.url)));
+    for(const item of items){
+      if(item.category==='단어 공부'&&keys.has(identity(item.url)))item.category='골프';
+    }
+  }
+}
 function pendingDefaults(defaults,batch){
   return defaults.filter(item=>item.batch>batch).map(({batch,...item})=>item);
 }
@@ -969,8 +992,8 @@ defineVideoCourse('단어 공부',null,[
    point:'형용사를 반대말과 짝지어 사람의 감정이나 사물의 상태를 묘사하세요. 같은 문장에 정도·빈도·시간을 나타내는 부사를 넣고 어순과 뜻의 변화를 확인하세요.',
    ids:['cqIhBVsstsY','lhfMDNycmsk']},
   {title:'유사어 구별과 상황에 맞는 어휘 선택',
-   point:'뜻이 비슷한 단어가 각각 어떤 표현과 어울리는지 비교하고 상황에 맞는 문장을 만들어 보세요. 골프 용어는 채와 동작, 점수, 코스 순서로 익힌 뒤 필드에서 원하는 채를 요청해 보세요.',
-   ids:['v-Nk41XXt7M','09u_6mBmqwQ','sZLu1d9VJJc','PL_ObNb6FVE','l9mamvcNR_E','wEXs0xpNeqw']}
+   point:'한국어 뜻이 비슷한 단어들이 각각 어떤 표현과 함께 쓰이는지 예문으로 비교하세요. 상황과 상대에 맞는 단어를 골라 한 문장씩 직접 말해 보세요.',
+   ids:['v-Nk41XXt7M']}
 ]);
 defineVideoCourse('문화',null,[
   {title:'중국의 전체 지형과 행정구역 이해하기',
@@ -1131,6 +1154,7 @@ function categoryRows(picker,items,countId,selected){
   // Culture videos share the video collection and use their own shelf.
   const culture=groups.get('문화')||[];
   if(picker===videoCategory||!culture.length)groups.delete('문화');
+  if(picker===videoCategory)groups.delete('골프');
   const active=groups.get(selected)?.length?selected:'';
   picker.replaceChildren(new Option('전체 분류',''));
   for(const [name,rows] of groups){
@@ -1250,6 +1274,7 @@ try{
   ]);
   installShelfVideos(videos,saved.recommendationBatch);
   installShelfSites(sites,saved.recommendationBatch);
+  moveGolfToShelf(videos,sites,saved.recommendationBatch);
 }catch{$('storage').hidden=false}
 renderVideos();
 function shelf(view){
@@ -1260,6 +1285,7 @@ function shelf(view){
     $(b.dataset.view).hidden=!active;
   }
   if(view==='libraryAll'&&current==='library')libraryViews.showAll();
+  if(view==='golf'&&current==='library')libraryViews.showGolf();
   if(view==='speakingList'&&current==='library')libraryViews.showCourse();
   if(view==='widgetLog'&&current==='library')widgetArchive.show();
 }
@@ -1283,6 +1309,7 @@ function goTab(tab){
   if(tab==='library'){
     renderSites();
     if(!$('libraryAll').hidden)libraryViews.showAll();
+    if(!$('golf').hidden)libraryViews.showGolf();
     if(!$('widgetLog').hidden)widgetArchive.show();
     if(!$('speakingList').hidden)libraryViews.showCourse();
   }
@@ -1307,6 +1334,7 @@ function editSite(i=-1,video=false,category=''){
   const s=editingList[i];
   const choices=categoryOrder();
   if(video&&!choices.includes('문화'))choices.push('문화');
+  if(!choices.includes('골프'))choices.push('골프');
   $('categoryChoices').replaceChildren(...choices.map(name=>new Option(name,name)));
   txt('resourceLabel',video?'영상 제목':'사이트 이름');
   txt('siteTitle',video?(s?'영상 관리':'영상 추가'):(s?'추천 사이트 관리':'사이트 추가'));
@@ -1325,10 +1353,13 @@ function siteSaved(item){
     renderVideos();
     libraryViews.showAll();
   }else if(item&&editingList===videos){
-    const culture=item.category==='문화';
-    shelf(culture?'culture':'videos');
-    renderVideos(!culture&&videoCategory.value?item.category:videoCategory.value);
-  }else renderVideos();
+    const destination=item.category==='골프'?'golf':item.category==='문화'?'culture':'videos';
+    shelf(destination);
+    renderVideos(destination==='videos'&&videoCategory.value?item.category:videoCategory.value);
+  }else{
+    renderVideos();
+    if(!$('golf').hidden)libraryViews.showGolf();
+  }
 }
 $('siteDelete').onclick=()=>{if(siteIndex>=0&&confirm('추천 목록에서 삭제할까요? 학습 자료는 남습니다.')){editingList.splice(siteIndex,1);siteSaved()}};
 $('siteForm').onsubmit=e=>{e.preventDefault();try{let site=verifiedSite({url:$('siteUrl').value.trim(),name:$('siteName').value,category:categoryName($('siteGroup').value),note:$('siteNote').value.trim()});const identity=editingList===videos?videoKey:channelKey;if(editingList.some((v,i)=>identity(v.url)===identity(site.url)&&i!==siteIndex))throw Error('이미 등록된 주소입니다.');if(siteIndex<0)editingList.push(site);else editingList[siteIndex]=site;siteSaved(site)}catch(err){txt('siteError',err.message)}};

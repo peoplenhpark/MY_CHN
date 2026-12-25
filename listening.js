@@ -166,7 +166,8 @@ const listening = (() => {
     const schedule=hash==='#library/speaking/schedule';
     const catalog=schedule||hash==='#library/speaking',widgetFive=hash==='#speak/widget';
     const target=/^#(?:listen\/(daily|syntax|five)\/([1-9]\d*)|widget)(?:\?sets=([0-9.-]+))?$/.exec(hash);
-    if(!target&&!catalog&&!widgetFive)return;
+    const golf=hash==='#library/golf';
+    if(!target&&!catalog&&!widgetFive&&!golf)return;
     const isSpeaking=target?.[1]==='five';
     const list=isSpeaking?fiveLessons:target?.[1]&&groups()[target[1]];
     const i=list?.findIndex(x=>x.id===Number(target[2]));
@@ -186,6 +187,12 @@ const listening = (() => {
     }
     const accepted=!change||widgetArchive.syncStart(Number(change[2]),Number(change[3]),Number(change[4]),list?.[i]);
     if(!$('practice').hidden)home();
+    if(golf){
+      shelf('golf');
+      goTab('library');
+      history.replaceState(history.state,'',location.pathname+location.search);
+      return;
+    }
     if(catalog||widgetFive){
       if(widgetFive)speaking.practiceWidget();
       else if(schedule){

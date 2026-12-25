@@ -777,8 +777,18 @@ body.practicing #related {display:none;}
   .studyWords span:last-child {grid-row:1/3;grid-column:2;}
 }
 
+/* Golf is a reference list without course numbers or practice controls. */
+#golf {padding-block:14px 6px;}
+#golf .resourceMeta {display:none;}
+#golf .resourceTitle {margin-top:0;text-wrap:pretty;}
+#golf .resourceRow {padding-block:12px;}
+#golf .spread {margin-bottom:10px;}
+#golfSources {border-top:1px solid var(--edge);}
+#golfSources summary {color:var(--brand);min-height:48px;}
+#golf .chip {white-space:nowrap;}
+
 /* Speaking collection in the library */
-#shelf [data-view="speakingList"],#shelf [data-view="widgetLog"] {grid-column:span 3;}
+#shelf [data-view="backup"],#shelf [data-view="speakingList"],#shelf [data-view="widgetLog"] {grid-column:span 2;}
 #shelf [data-view="speakingList"]:not([aria-pressed=true]) {background:#f6f8ff;color:var(--brand);}
 @media(max-width:570px){
   #shelf {grid-template-columns:repeat(6,minmax(0,1fr));}
