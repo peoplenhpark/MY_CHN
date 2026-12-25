@@ -20,9 +20,17 @@ function fixture(widget=false,popup=true){
   const range={commonAncestorContainer:node,intersectsNode:n=>n===node};
   const window={addEventListener,open:()=>popup?{location:{replace:url=>urls.push(url)}}:null,
     getSelection:()=>({rangeCount:1,isCollapsed:!text,getRangeAt:()=>range,toString:()=>text})};
-  const document={addEventListener,hidden:false,documentElement:{dataset:{}},currentScript:{hasAttribute:()=>widget},
-    createElement:tag=>{assert.equal(tag,'a');return {click(){assert.equal(this.target,'_self');urls.push(this.href)}}}};
-  script.runInNewContext({window,document,setTimeout,clearTimeout:i=>timers.delete(i),performance:{now:()=>now}});
+  const label={nodeType:3,data:'你\u2005喜欢\u2005什么类型的电影'};
+  Object.assign(node,{firstChild:label,childNodes:[label],isConnected:true,contains:target=>target===node,
+    classList:{add(){},remove(){}}});
+  const document={addEventListener,hidden:false,body:{append(){}},
+    createRange(){
+      let i,j;
+      return {setStart(n,k){i=k},setEnd(n,k){j=k},toString:()=>label.data.slice(i,j),
+        getClientRects:()=>[{left:i*20,right:j*20,top:60,bottom:80}]};
+    },documentElement:{dataset:{}},currentScript:{hasAttribute:()=>widget},
+    createElement:tag=>{if(tag==='span')return {setAttribute(){},style:{},remove(){}};assert.equal(tag,'a');return {click(){assert.equal(this.target,'_self');urls.push(this.href)}}}};
+  script.runInNewContext({window,document,innerWidth:390,setTimeout,clearTimeout:i=>timers.delete(i),performance:{now:()=>now}});
   const fire=(type,extra={})=>events[type]({isTrusted:true,target:node,...extra});
   const select=value=>{text=value;fire('selectionchange')};
   const down=()=>fire('touchstart',{touches:[{}]});
@@ -31,6 +39,26 @@ function fixture(widget=false,popup=true){
 }
 const url=q=>'https://zh.dict.naver.com/#/search?query='+encodeURIComponent(q);
 for(const w of [false,true]){
+  // Android can dispatch a menu, then cancel the touch without ever
+  // publishing an OS selection. Only the long-pressed word may be opened.
+  for(const end of ['touchcancel','touchend']){
+    const m=fixture(w);
+    const touches=[{clientX:68,clientY:70}];
+    m.fire('touchstart',{touches});
+    m.advance(390);
+    let prevented=0;
+    const preventDefault=()=>prevented++;
+    m.fire('selectstart',{preventDefault});
+    m.fire('contextmenu',{preventDefault});
+    assert.equal(prevented,2);
+    m.advance(520);
+    assert.deepEqual(m.urls,[]);
+    m.fire(end,{touches:[],cancelable:end==='touchend',preventDefault});
+    m.fire('touchend',{touches:[]});
+    m.advance(800);
+    assert.deepEqual(m.urls,[url('喜欢')]);
+    if(w){assert.equal(m.window.myChnTakeLookup(),url('喜欢'));assert.equal(m.window.myChnTakeLookup(),'')}
+  }
   const f=fixture(w);
   f.down();f.advance(480);f.select('明天');f.advance(900);
   assert.equal(f.urls.length,0,'wait for release');

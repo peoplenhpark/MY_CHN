@@ -4,3 +4,17 @@ body, main, dialog, button, a, summary, label, [role=button], .cn, [lang="zh-CN"
   user-select:text;
 }
 a{-webkit-user-drag:none}
+/* Only the touched label uses our selection, never an editable field. */
+.chn-press,.chn-press *{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+::highlight(chn-word){background:#ffdb78;color:#17233d}
+.chn-preview{
+  position:fixed;z-index:2147483647;pointer-events:none;
+  max-width:calc(100vw - 36px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  padding:6px 11px;border-radius:9px;background:#242951;color:white;
+  font:600 18px/1.4 system-ui,sans-serif;box-shadow:0 3px 12px #16183630;
+  user-select:none;
+}

@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8">
-<title>사전 자동 연결 테스트</title><style>iframe{display:block;border:0}body{margin:0}</style>
+<title>사전 자동 연결 테스트</title><style>iframe{display:block;border:0}body{margin:0}#tests{height:11em;overflow:auto}</style>
 <pre id="tests">검사 중</pre><iframe title="미리보기"></iframe>
 <script>
 (async()=>{
@@ -18,6 +18,11 @@
    results.push(text)
    out.textContent+='\n조회 '+text
  }}})
+ const click=w.HTMLAnchorElement.prototype.click
+ w.HTMLAnchorElement.prototype.click=function(){
+   if(this.href.startsWith('https://zh.dict.naver.com/#/search?query='))w.open().location.replace(this.href)
+   else click.call(this)
+ }
  d.getElementById('fiveHide').click()
  await step()
  const prev=JSON.stringify(snapshots())
@@ -25,6 +30,8 @@
  check(line.textContent.includes('喜'),'02번 문장')
  const test=d.createElement('div')
  test.id='examples'
+ // Keep the textarea baseline out of the mouse drag line after resizing.
+ test.style.cssText='display:grid;gap:12px;justify-items:start'
  test.innerHTML='<button class="spoken cn"><em>喜</em> <em>欢</em></button><p>내일 만나요</p><b>明天一起去吗？</b><textarea>好 &amp; 欢迎</textarea>'
  d.body.prepend(test)
  const button=test.querySelector('button')
@@ -47,7 +54,7 @@
  button.click();check(clicks===1,'일반 재생')
  check(!results.length,'자동으로 선택한 글자 검색 금지')
  check(JSON.stringify(snapshots())===prev,'저장 상태 변경')
- frame.width=390;frame.height=700;test.scrollIntoView({block:'center'})
+ frame.width=390;frame.height=700;test.scrollIntoView({block:'center',behavior:'instant'});await step()
  out.textContent='PASS 준비 완료 · 예문을 직접 길게 선택하면 검색어가 아래에 표시됩니다.'+out.textContent.slice(4)
 })().catch(e=>document.getElementById('tests').textContent+='\nFAIL '+e.message)
 </script></html>
