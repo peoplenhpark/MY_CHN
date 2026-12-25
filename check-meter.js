@@ -1,7 +1,7 @@
-// Convert each 20 ms window to one level on the audio thread. Output is silent.
+// A 10 ms level for the edges, two per reference frame. Output is silent.
 class LevelReader extends AudioWorkletProcessor {
   constructor(){
-    super();this.used=0;this.sum=0;this.size=Math.round(sampleRate*.02);
+    super();this.used=0;this.sum=0;this.size=Math.round(sampleRate*.01);
   }
   process(inputs){
     const data=inputs[0]?.[0];

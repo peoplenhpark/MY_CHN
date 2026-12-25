@@ -22,6 +22,10 @@ progress{width:100%;height:10px;accent-color:#4944c2;margin:12px 0}
 .counts span{background:#f4f5fa;padding:8px 0;border-radius:10px}
 .counts b{display:block;color:#343668;font-size:20px}
 #matched,.signal{color:#08755e}
+.rule{display:inline-block;background:#e9e9ff;color:#38358c;border-radius:8px;padding:5px 10px;margin:4px 0 8px;font-weight:650}
+#verdict{border-left:3px solid currentColor;padding:2px 0 2px 10px;margin:14px 0;font-weight:650}
+#list p,#rule,#verdict{font-variant-numeric:tabular-nums}
+.counts span{padding-inline:3px}
 #failed,.review,#storeWarning{color:#a34c0b}
 #message{font-weight:650;color:#3d4080;margin:12px 0}
 button{border:0;cursor:pointer;font:inherit;font-weight:650;background:#4944c3;color:#fff;min-height:44px;border-radius:12px;padding:10px}
@@ -47,13 +51,13 @@ summary{cursor:pointer;padding:12px 2px;font-size:14px}
 #list button{font-size:14px;width:100%;margin:4px 0 12px}
 #list p{white-space:pre-line}
 textarea{width:100%;height:150px}
-body.running #settings,body.running #results,body.running #help,body.running h1,body.running .counts{display:none}
+body.running #settings,body.running #results,body.running #help,body.running h1,body.running .counts,body.running #verdict{display:none}
 body.running main{max-width:720px;padding:6px 12px}
 body.running .card{margin-top:6px;padding:12px}
 body.running progress{margin:5px 0}
 body.running #message{margin:2px 0 6px}
 @media(max-height:500px) and (orientation:landscape){
- body.running header,body.running #message,body.running progress{display:none}
+ body.running header,body.running #message,body.running progress,body.running #rule{display:none}
  body.running main{max-width:none;padding:0}
  body.running .card{margin:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
  #playing,#player{display:contents}

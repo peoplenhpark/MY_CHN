@@ -11,9 +11,10 @@ function reviewKey(zh){
 }
 (()=>{
   const $=id=>document.getElementById(id);
-  const page=widgetCheck?'위젯':'앱',key='mychn.check.38.'+(widgetCheck?'widget':'app');
+  // Keep fixed-window results on the device but never reuse them as ±5% passes.
+  const page=widgetCheck?'위젯':'앱',key='mychn.check.41.'+(widgetCheck?'widget':'app');
   const numbers=fiveCourse.map((_,i)=>i),size=numbers.length;
-  const title={review:'확인 필요',signal:'음량 일치',time:'구간만 확인'};
+  const title={review:'확인 필요',signal:'음성 검사 통과',time:'구간만 확인'};
   const num=i=>String(i+1).padStart(2,'0');
   const status=t=>{$('message').textContent=t};
   const mode=()=>document.querySelector('input:checked').value;
@@ -23,7 +24,12 @@ function reviewKey(zh){
   let stream,ctx,tap,meter,levels=[],origin,noise=-80,quiet=0;
   $('surface').textContent=page+' · 100문장';
   $('back').hidden=widgetCheck;
-  $('intro').textContent=page+'에서 01~100번을 한 문장씩 5회 재생합니다. '+(widgetCheck?'앱 검사는 자료함 → 말하기 100에서 시작하세요.':'위젯 검사는 MY CHN 말하기 → 원어민 음성 검사에서 시작하세요.');
+  $('intro').textContent=page+'에서 01~100번의 시작·종료·길이를 회차별로 자동 판정합니다. '+(widgetCheck?'앱 검사는 자료함 → 말하기 100에서 시작하세요.':'위젯 검사는 MY CHN 말하기 → 원어민 음성 검사에서 시작하세요.');
+  const rule='문장 길이의 ±5% · 한 문장씩 5회';
+  function limit(i){
+    const {lengthMs,toleranceMs}=playbackCheck.bounds(checkLevels[i]);
+    return (lengthMs/1000)+'초 · 허용 ±'+toleranceMs+'ms';
+  }
   function covers(i){return !!records[i]}
   function store(){
     try{localStorage.setItem(key,JSON.stringify({signature,reports,mode:sessionMode}))}
@@ -34,7 +40,11 @@ function reviewKey(zh){
     if(saved?.signature===signature&&saved.reports){
       for(const m of ['time','signal'])for(const i of numbers){
         const r=saved.reports[m]?.[i];
-        if(r&&Object.hasOwn(title,r.kind)&&Array.isArray(r.takes)&&r.mode===m)reports[m][i]=r;
+        if(r&&Object.hasOwn(title,r.kind)&&Array.isArray(r.takes)&&r.mode===m&&
+            r.toleranceMs===playbackCheck.bounds(checkLevels[i]).toleranceMs&&
+            (r.kind==='review'||(r.kind===m&&r.count===5&&r.takes.length===5&&
+             r.takes.every((t,j)=>t.round===j+1&&!t.reason&&Number.isFinite(t.maxPct)&&t.maxPct<=5+1e-9&&
+               (m==='time'||t.head&&t.tail)))))reports[m][i]=r;
       }
       if(saved.mode==='time')document.querySelector('[value=time]').checked=true;
     }
@@ -56,17 +66,33 @@ function reviewKey(zh){
     $('restart').hidden=busy||count===0;
     $('playing').hidden=$('pause').hidden=!busy;
     document.body.classList.toggle('running',busy);
-    if(!busy)renderList();
+    if(!busy){
+      $('rule').textContent=rule;
+      const verdict=$('verdict'),issues=need().length;
+      verdict.hidden=count!==size;
+      verdict.className=issues?'review':mode()==='signal'?'signal':'';
+      verdict.textContent=issues?issues+'문장 확인 필요 · 아래에서 해당 문장만 다시 검사할 수 있어요.':
+        mode()==='signal'?page+' 100문장 · 500회 모두 ±5% 이내예요. 첫소리와 말끝을 포함해 음량이 일치했어요.':
+        '500회 구간과 횟수만 확인했어요. 소리 잘림은 스피커 검사에서 확인하세요.';
+      renderList();
+    }
   }
   function describe(i){
     const r=records[i],ref=checkLevels[i];
-    const details=[num(i)+'번 · '+ref.a+'~'+ref.b+'초'];
+    const details=[num(i)+'번 · '+ref.a+'~'+ref.b+'초 · '+limit(i)];
     if(!r)return details[0]+' · 미검사';
     details.push(title[r.kind]+' · 완료 '+r.count+'회 · '+new Date(r.at).toLocaleString('ko-KR'));
     if(r.reason)details.push(r.reason);
     if(r.previous)details.push('직전 검사 · '+r.previous);
-    r.takes.forEach(t=>details.push(t.round+'회 '+(t.start??'—')+'~'+(t.end??'—')+'초'+
-      (t.similarity===undefined?'':' · 음량 유사도 '+t.similarity+'/100')+(t.reason?' · '+t.reason:'')));
+    const delta=x=>Number.isFinite(x)?(x>0?'+':'')+Number(x.toFixed(2))+'ms':'미측정';
+    for(const t of r.takes){
+      details.push(t.round+'회 '+(t.start??'—')+'~'+(t.end??'—')+'초'+
+        (t.maxPct==null?'':' · 최대 편차 '+t.maxPct.toFixed(2)+'%'));
+      details.push(['시작','끝','길이'].map((k,j)=>k+' '+delta(t.offsets[j])).join(' · '));
+      if(t.similarity!==undefined)details.push('첫소리 '+(t.head?'일치':'확인 필요')+' · 말끝 '+
+        (t.tail?'일치':'확인 필요')+' · 음량 유사도 '+t.similarity+'/100');
+      if(t.reason)details.push(t.reason);
+    }
     return details.join('\n');
   }
   function renderList(){
@@ -162,6 +188,7 @@ function reviewKey(zh){
       if(ctx.state!=='running'){stop('음량 측정이 멈췄습니다. 다시 시작하세요.');return}
       origin=performance.now()-ctx.currentTime*1000;
     }
+    $('rule').textContent=num(i)+'번 · '+limit(i);
     const trace=playbackCheck.trace(row,ref);
     const host=$('player');
     status(page+' '+num(i)+'번 · 이번 검사 '+(queue.length+1)+'문장 남음');
@@ -218,7 +245,7 @@ function reviewKey(zh){
     renderList();
   });
   $('copy').onclick=async()=>{
-    const text='MY CHN 39 · '+page+(mode()==='signal'?' 스피커 소리와 구간':' 구간과 횟수')+' 검사\n'+numbers.map(describe).join('\n');
+    const text='MY CHN · 문장별 ±5% · '+page+(mode()==='signal'?' 스피커 소리와 구간':' 구간과 횟수')+' 검사\n'+numbers.map(describe).join('\n');
     try{await navigator.clipboard.writeText(text);$('copy').textContent='복사 완료'}
     catch{$('report').value=text;$('report').hidden=false;$('report').select()}
   };

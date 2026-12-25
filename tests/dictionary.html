@@ -41,7 +41,7 @@
     const box=link.getBoundingClientRect(),range=w.getSelection().getRangeAt(0).getBoundingClientRect()
     check(box.left>=0&&box.right<=width&&box.top>=0&&box.bottom<=height&&box.height>=44,'레이아웃 '+JSON.stringify(box))
     check(box.bottom<=range.top||box.top>=range.bottom,'문장 가림')
-    check(link.href===lookup(node===button?'喜欢':line.textContent.replace(/\s/g,'')),'선택어 '+link.href)
+    check(link.href===lookup(node===button?'“喜欢！”':line.textContent.replace(/[\u2005\u200B]/gu,'')),'선택어 '+link.href)
     check(link.target==='_blank'&&link.rel.includes('noreferrer')&&link.rel.includes('noopener'),'외부 창')
     check(w.getComputedStyle(node).userSelect==='text','선택 허용')
     check(d.documentElement.scrollWidth<=width,'문서 너비')
@@ -50,13 +50,28 @@
   out.textContent+='\nPASS '+width+' × '+height
  }
  check(!clicks,'선택으로 재생됨')
- check(!await show(test.querySelector('p').firstChild),'한국어')
- check(!await show(a,test.querySelector('b').firstChild),'다른 문장 포함')
- check(!await show(test.lastChild.firstChild),'특수문자 주입')
+ const korean=test.querySelector('p')
+ test.scrollIntoView({block:'center'});await step()
+ check((await show(korean.firstChild))?.href===lookup('가나다'),'한국어')
+ check((await show(test.lastChild.firstChild))?.href===lookup('好&坏'),'특수문자 인코딩')
+ korean.innerHTML='明天 <strong>一起</strong>去吗？ 영화 &amp; 커피 #1'
+ check((await show(korean.firstChild,korean.lastChild))?.href===lookup('明天 一起去吗？ 영화 & 커피 #1'),'태그에 걸친 전체 문장')
+ for(const value of ['nǐ hǎo','오늘은 뭐 할 거예요?','喜欢','Hello, world!']){
+   korean.textContent=value
+   check((await show(korean.firstChild))?.href===lookup(value),'일반 텍스트 '+value)
+ }
+ const field=d.createElement('textarea');test.append(field)
+ field.value='내일 만나요';field.focus();field.setSelectionRange(0,2);await step()
+ check(d.querySelector('#wordLookup')?.href===lookup('내일'),'입력 중인 문장')
+ field.blur();field.remove()
+ const password=d.createElement('input');password.type='password';test.append(password)
+ password.value='abc';password.focus();password.select();await step()
+ check(!d.querySelector('#wordLookup'),'비밀번호 제외');password.remove()
+ out.textContent+='\nPASS 일반 문장 · 병음 · 혼합 선택 · 한국어 · 입력란'
  w.getSelection().removeAllRanges()
  button.click();check(clicks===1,'한 번 누르기')
  let dialog=d.createElement('dialog')
- dialog.innerHTML='<span lang="zh-CN">明天</span>'
+ dialog.innerHTML='<span>明天</span>'
  d.body.append(dialog)
  dialog.showModal()
  let anchor=await show(dialog.firstChild.firstChild)

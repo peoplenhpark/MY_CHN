@@ -5,15 +5,17 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>MY CHN · 원어민 음성 검사</title>
 <link rel="stylesheet" href="./check.css">
+<link rel="stylesheet" href="./dictionary.css">
 <main>
 <header><a href="./#library/speaking" id="back">‹ 말하기 100</a><span id="surface"></span></header>
 <h1>원어민 음성 검사</h1>
+<p class="rule" id="rule">문장 길이의 ±5% · 한 문장씩 5회</p>
 <section id="settings">
   <p id="intro"></p>
   <fieldset>
     <legend>검사 방법</legend>
     <label><input type="radio" name="mode" value="signal" checked> 스피커 소리와 재생 구간</label>
-    <p>조용한 곳에서 이어폰과 블루투스를 해제하고 평소 듣는 크기로 맞춰 주세요. 시작할 때 마이크를 요청합니다. 기기에서 음량 변화만 계산합니다. 녹음 파일을 저장하거나 보내지 않습니다.</p>
+    <p>첫소리와 말끝까지 확인하려면 이 방법을 선택하세요. 조용한 곳에서 이어폰과 블루투스를 해제하고 평소 듣는 크기로 맞춰 주세요. 마이크로 음량 변화만 계산하며 녹음 파일을 저장하거나 보내지 않습니다.</p>
     <label><input type="radio" name="mode" value="time"> 구간과 횟수만
       <small>마이크 사용 안 함</small></label>
   </fieldset>
@@ -23,8 +25,9 @@
   <div class="line"><b id="progress"></b><span id="percent"></span></div>
   <progress id="track" max="100" value="0" aria-label="검사한 문장 수"></progress>
   <div class="counts">
-    <span>음량 일치<b id="matched"></b></span><span>구간만 확인<b id="timed"></b></span><span>확인 필요<b id="failed"></b></span>
+    <span>음성 검사 통과<b id="matched"></b></span><span>구간만 확인<b id="timed"></b></span><span>확인 필요<b id="failed"></b></span>
   </div>
+  <p id="verdict" hidden></p>
   <p id="message" role="status" aria-live="polite"></p>
   <p id="storeWarning" hidden>기기 저장 공간을 확인하세요. 지금 검사한 결과는 화면을 닫으면 사라질 수 있습니다.</p>
   <div id="playing" hidden>
@@ -41,7 +44,8 @@
 </section>
 <details id="help">
   <summary>검사 결과 읽는 법</summary>
-  <p><strong>음량 일치</strong>는 5회 모두 재생 시각과 횟수, 원본의 음량 변화, 첫소리·말끝 부근 신호가 기준을 충족했다는 뜻입니다. 발음이나 모든 음절을 받아쓰는 검사는 아닙니다.</p>
+  <p><strong>음성 검사 통과</strong>는 5회 모두 시작 위치, 종료 위치, 재생 길이가 각각 원본 구간 길이의 ±5% 이내이고 원본의 음량 변화와 첫소리·말끝 신호가 확인됐다는 뜻입니다. 한 번이라도 기준을 벗어나거나 도중에 소리가 끊기면 확인이 필요합니다.</p>
+  <p>예를 들어 3초 문장은 ±150ms, 0.97초 문장은 ±48.5ms입니다. 스피커에서 마이크로 전달되는 지연은 보정합니다. 측정 환경에 따라 오차가 있고 음량만으로 낱낱의 음절이나 발음을 판독할 수는 없습니다.</p>
   <p><strong>구간만 확인</strong>은 마이크를 쓰지 않아 소리 잘림 여부를 모르는 상태입니다. <strong>확인 필요</strong>에는 재생 오류와 주변 소음, 음량 부족, 직접 조정한 구간도 포함됩니다.</p>
   <p>앱과 위젯에서 각각 시작하세요. 결과는 앱과 위젯에 검사 방법별로 따로 남습니다. 잠금이나 화면 이동으로 멈추면 그 문장부터 다시 검사할 수 있습니다.</p>
 </details>
@@ -59,4 +63,5 @@
 <script src="./check-levels.js"></script>
 <script src="./check-core.js"></script>
 <script src="./check.js"></script>
+<script src="./dictionary.js"></script>
 </html>

@@ -1,8 +1,9 @@
 /* Single taps still play audio. Long press or drag to select a word. */
-.cn, [lang="zh-CN"]:not(input), .listenChunks button {
+body, main, dialog, button, a, summary, label, [role=button], .cn, [lang="zh-CN"], .listenChunks button {
   -webkit-user-select:text;
   user-select:text;
 }
+a:not(#wordLookup){-webkit-user-drag:none}
 #wordLookup {
   position:fixed;
   z-index:1000;

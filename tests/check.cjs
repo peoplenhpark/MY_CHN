@@ -25,7 +25,8 @@ function run(i,defect='',passes=5){
   const trace=api.trace(row,ref,()=>time),mic=[];
   for(let n=1;n<=passes;n++){
     mute=defect==='mute'&&n===2;
-    const early=defect==='end'?.12:0,late=defect==='start'?.12:0;
+    const over=(b-a)*.05+.001;
+    const early=defect==='end'?over:0,late=defect==='start'?over:0;
     trace.begin(n,a+(defect==='custom'?.05:0),b);
     if(n===2&&['cueWait','midWait'].includes(defect)){
       trace.sample(n,1,a+.01,player);
@@ -48,17 +49,32 @@ function run(i,defect='',passes=5){
       trace.sample(n,1,a+t+late+(defect==='jump'&&t>.4?.32:0),player);
     }
     time=start+(b-a-early-late)*1000;
+    if(defect==='stall'&&n===4)time+=over*1000;
     if(defect!=='incomplete')trace.end(n,b-early);
     ref.db.forEach((v,k)=>mic.push([start+k*20+80,defect==='quiet'&&n===2?-90:v-6]));
+    if(n===3&&defect==='spill')mic.push([start+80+(b-a)*1000+100,-15]);
     time+=320;
   }
+  if(defect==='burst')mic.unshift(...[0,10,20,30,40].map(t=>[t-500,-25]));
   return api.evaluate(ref,trace.report(),defect==='time'?null:mic,-78);
 }
 for(let i=0;i<levels.length;i++){
   const row=course[i],ref=levels[i];
   assert.deepEqual([row.id,row.yt,...row.range],[ref.id,ref.yt,ref.a,ref.b]);
   assert(Math.abs(ref.db.length*.02-(ref.b-ref.a))<=.021);
-  assert.equal(run(i).kind,'signal','full pass '+i);
+  const clean=run(i),tol=(ref.b-ref.a)/20;
+  assert.equal(clean.kind,'signal','full pass '+i+' '+clean.reason);
+  assert.equal(clean.takes.length,5);
+  assert(clean.takes.every(t=>t.head&&t.tail&&!t.reason&&t.maxPct===0));
+  assert.equal(clean.toleranceMs,Math.round((ref.b-ref.a)*1000)/20);
+  for(const direction of [-1,1]){
+    const edge=tol*direction,over=(tol+.0001)*direction;
+    assert.equal(api.timing(ref,ref.a+edge,ref.b+edge).reason,'');
+    assert.equal(api.timing(ref,ref.a,ref.b+edge).reason,'');
+    assert.match(api.timing(ref,ref.a+over,ref.b+edge).reason,/시작 위치/);
+    assert.match(api.timing(ref,ref.a+edge,ref.b+over).reason,/종료 위치/);
+    assert.match(api.timing(ref,ref.a-edge*.6,ref.b+edge*.6).reason,/재생 길이/);
+  }
   assert.equal(run(i,'time').kind,'time');
   const signal=v=>v>=Math.max(-41,Math.max(...ref.db)-26);
   const left=ref.db.findIndex(signal),right=ref.db.findLastIndex(signal);
@@ -74,6 +90,12 @@ for(let i=0;i<levels.length;i++){
   }
 }
 assert.equal(run(17,'cueWait').kind,'signal');
+assert.equal(run(17).toleranceMs,48.5);
+assert.equal(run(1).toleranceMs,150);
+assert.match(run(17,'spill').reason,/3회차 종료 후 소리/);
+assert.match(run(17,'burst').reason,/회차 밖/);
+assert.match(run(17,'stall').reason,/4회차 재생 시계/);
+console.log('PASS ±5% start, end, duration, inclusive fractional boundaries, single failed round, detached bursts');
 for(const defect of ['source','mute','speed','quiet','end','start','custom','jump','restart','incomplete','midWait']){
   const r=run(0,defect);
   assert.equal(r.kind,'review',defect);
