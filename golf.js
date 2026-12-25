@@ -150,20 +150,109 @@
       ['5','是上坡还是下坡？','Shì shàngpō hái shi xiàpō','오르막인가요, 내리막인가요?']
     ]]
   ];
+  // Repeated lines appear once. Video 1 and 4 use on-screen captions,
+  // video 5 uses the creator's written lesson. Punctuation is normalized.
+  const sentences=[
+    ['그립과 자세',[
+      ['1','我们从基础开始。','Wǒmen cóng jīchǔ kāishǐ.','기초부터 시작해요.'],
+      ['1','球杆这样握。','Qiúgān zhèyàng wò.','골프채는 이렇게 잡으세요.'],
+      ['1','这样吗？','Zhèyàng ma?','이렇게요?'],
+      ['1','感觉有点别扭。','Gǎnjué yǒudiǎn bièniu.','좀 어색한 느낌이에요.'],
+      ['1','姿势对的，但要握稳，别太紧。','Zīshì duì de, dàn yào wò wěn, bié tài jǐn.','자세는 맞아요. 안정적으로 잡되 너무 꽉 쥐지 마세요.'],
+      ['1','放松手腕。','Fàngsōng shǒuwàn.','손목에 힘을 빼세요.'],
+      ['1','站姿需要调整吗？','Zhànzī xūyào tiáozhěng ma?','서 있는 자세를 바꿔야 하나요?'],
+      ['1','双脚与肩同宽。','Shuāngjiǎo yǔ jiān tóng kuān.','두 발을 어깨너비로 벌리세요.'],
+      ['1','膝盖微屈。','Xīgài wēi qū.','무릎을 살짝 굽히세요.'],
+      ['1','重心放前脚掌。','Zhòngxīn fàng qiánjiǎozhǎng.','무게중심을 발바닥 앞쪽에 두세요.']
+    ]],
+    ['스윙 연습과 자세 교정',[
+      ['1','好的，我试挥杆。','Hǎo de, wǒ shì huīgān.','네, 스윙해 볼게요.'],
+      ['1','哎呀，没击到球！','Āiyā, méi jī dào qiú!','아이고, 공을 못 맞혔어요!'],
+      ['1','眼睛盯住球，别移开。','Yǎnjing dīngzhù qiú, bié yíkāi.','공을 똑바로 보고 시선을 떼지 마세요.'],
+      ['1','我再试一次。','Wǒ zài shì yí cì.','한 번 더 해 볼게요.'],
+      ['1','这次挥杆轨迹很流畅。','Zhè cì huīgān guǐjì hěn liúchàng.','이번엔 스윙 궤도가 아주 부드러웠어요.'],
+      ['1','谢谢教练！','Xièxie jiàoliàn!','감사합니다, 코치님!'],
+      ['1','但球没飞远。','Dàn qiú méi fēi yuǎn.','그런데 공이 멀리 안 갔어요.'],
+      ['1','别急！','Bié jí!','서두르지 마세요!'],
+      ['1','先练动作标准度。','Xiān liàn dòngzuò biāozhǔndù.','우선 정확한 동작부터 연습하세요.'],
+      ['1','距离慢慢来。','Jùlí mànmàn lái.','비거리는 천천히 늘려 가면 돼요.'],
+      ['1','用腰发力，别只用手臂。','Yòng yāo fālì, bié zhǐ yòng shǒubì.','팔로만 치지 말고 허리에서 힘을 내세요.'],
+      ['1','感受身体转动。','Gǎnshòu shēntǐ zhuǎndòng.','몸이 돌아가는 걸 느껴 보세요.'],
+      ['1','保持这个转体节奏。','Bǎochí zhège zhuǎntǐ jiézòu.','지금의 몸통 회전 리듬을 유지하세요.'],
+      ['1','再来五次练习挥杆。','Zài lái wǔ cì liànxí huīgān.','연습 스윙을 다섯 번 더 해 보세요.']
+    ]],
+    ['방향 잡기와 레슨 마무리',[
+      ['1','这次击中球了！','Zhè cì jīzhòng qiú le!','이번엔 공을 맞혔어요!'],
+      ['1','但方向偏右。','Dàn fāngxiàng piān yòu.','그런데 오른쪽으로 치우쳤어요.'],
+      ['1','因为收杆太急。','Yīnwèi shōugān tài jí.','스윙을 너무 급하게 마쳐서 그래요.'],
+      ['1','想象球飞向果岭旗杆。','Xiǎngxiàng qiú fēixiàng guǒlǐng qígān.','공이 그린의 깃대를 향해 날아가는 모습을 상상하세요.'],
+      ['1','现在用真球试试？','Xiànzài yòng zhēn qiú shìshi?','이제 실제 골프공으로 해 볼까요?'],
+      ['1','当然！','Dāngrán!','물론이죠!'],
+      ['1','进步神速！','Jìnbù shénsù!','정말 빠르게 느시네요!'],
+      ['1','下次课练推杆如何？','Xià cì kè liàn tuīgān rúhé?','다음 수업에는 퍼팅을 연습해 볼까요?'],
+      ['1','太好了！','Tài hǎo le!','정말 좋아요!'],
+      ['1','今天收获满满。','Jīntiān shōuhuò mǎnmǎn.','오늘 정말 많이 배웠어요.']
+    ]],
+    ['라운드 시작과 순서 정하기',[
+      ['5','很高兴认识大家。','Hěn gāoxìng rènshi dàjiā.','여러분, 만나서 반갑습니다.'],
+      ['5','在开始打球前，请先做热身运动。','Zài kāishǐ dǎqiú qián, qǐng xiān zuò rèshēn yùndòng.','공을 치기 전에 몸부터 풀어 주세요.'],
+      ['5','让我们决定一下打球顺序。','Ràng wǒmen juédìng yíxià dǎqiú shùnxù.','어떤 순서로 칠지 정해 봅시다.'],
+      ['5','由车先生开始。','Yóu Chē xiānsheng kāishǐ.','차 선생님부터 시작하시죠.']
+    ]],
+    ['거리와 목표 확인',[
+      ['4','全场有多长？','Quánchǎng yǒu duō cháng?','전체 길이가 얼마예요?'],
+      ['4','瞄哪儿啊？','Miáo nǎr a?','어디를 겨냥할까요?'],
+      ['4','给我七铁。','Gěi wǒ qī tiě.','7번 아이언 주세요.']
+    ]],
+    ['클럽 선택과 요청',[
+      ['5','还有几个？','Hái yǒu jǐ ge?','몇 개 남았나요?'],
+      ['5','请给我七号铁头球杆。','Qǐng gěi wǒ qī hào tiětóu qiúgān.','7번 아이언을 주세요.'],
+      ['5','近距离切球时，您用什么杆？','Jìn jùlí qiēqiú shí, nín yòng shénme gān?','짧은 어프로치 샷을 할 때 어떤 클럽을 쓰세요?'],
+      ['5','我要用劈起杆。','Wǒ yào yòng pīqǐgān.','저는 피칭 웨지를 쓸게요.'],
+      ['5','我要用沙坑杆。','Wǒ yào yòng shākēnggān.','저는 샌드 웨지를 쓸게요.'],
+      ['5','请给我推杆。','Qǐng gěi wǒ tuīgān.','퍼터를 주세요.']
+    ]],
+    ['칭찬과 실수에 반응하기',[
+      ['45','好球！','Hǎo qiú!','굿 샷!'],
+      ['14','漂亮！','Piàoliang!','멋져요!'],
+      ['5','哇，打得真好！','Wa, dǎ de zhēn hǎo!','와, 정말 잘 치셨네요!'],
+      ['5','太厉害了！','Tài lìhai le!','정말 대단하시네요!'],
+      ['4','打薄了。','Dǎ báo le.','공이 얇게 맞았어요.'],
+      ['5','哎哟，太可惜了！','Āiyō, tài kěxī le!','아이고, 정말 아깝네요!'],
+      ['5','球出界了。','Qiú chūjiè le.','공이 경계 밖으로 나갔어요. OB예요.'],
+      ['5','请准备一下，再打一次。','Qǐng zhǔnbèi yíxià, zài dǎ yí cì.','준비하시고 한 번 더 치세요.']
+    ]],
+    ['바람과 그린 경사',[
+      ['5','前面的风很大。','Qiánmiàn de fēng hěn dà.','앞에서 바람이 세게 불어요.'],
+      ['5','后面的风不大。','Hòumiàn de fēng bú dà.','뒤에서 부는 바람은 약해요.'],
+      ['5','是上坡还是下坡？','Shì shàngpō háishi xiàpō?','오르막인가요, 내리막인가요?'],
+      ['5','上坡很陡。','Shàngpō hěn dǒu.','오르막이 가팔라요.'],
+      ['5','下坡很陡。','Xiàpō hěn dǒu.','내리막이 가팔라요.']
+    ]],
+    ['어프로치와 퍼팅',[
+      ['4','我要切吧。','Wǒ yào qiē ba.','제가 어프로치할게요.'],
+      ['4','我要推。','Wǒ yào tuī.','제가 퍼팅할게요.']
+    ]]
+  ];
   const dialog=$('golfGlossary'),query=$('golfFind'),filter=$('golfFilter'),body=$('golfEntries');
   const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\p{M}\p{P}\s]/gu,'').normalize('NFC');
-  const entries=topics.flatMap(([topic,lines],index)=>lines.map(([source,form,reading,meaning])=>{
-    const [zh,py,ko]=reading?[form,reading,meaning]:featured.get(form);
-    return {topic,index,source,zh,py,ko,search:[zh,py,ko].map(clean)};
-  }));
+  function makeRows(groups){
+    return groups.flatMap(([topic,lines],index)=>lines.map(([source,form,reading,meaning])=>{
+      const [zh,py,ko]=reading?[form,reading,meaning]:featured.get(form);
+      return {topic,index,source,zh,py,ko,search:[zh,py,ko].map(clean)};
+    }));
+  }
+  const words=makeRows(topics),phrases=makeRows(sentences);
+  let entries=words;
   function options(label,values,prefix){
     const group=document.createElement('optgroup');
     group.label=label;
-    values.forEach((title,i)=>group.append(new Option(title,prefix+(i+1))));
+    values.forEach((title,i)=>{
+      if(prefix==='video'&&!entries.some(row=>row.source.includes(String(i+1))))return;
+      group.append(new Option(prefix==='video'?(i+1)+' · '+title:title,prefix+(i+1)));
+    });
     filter.append(group);
   }
-  options('주제별',topics.map(([name])=>name),'topic');
-  options('영상별',sources.map((name,i)=>(i+1)+' · '+name),'video');
   function render(){
     const terms=query.value.trim().split(/\s+/).map(clean).filter(Boolean);
     const choice=filter.value;
@@ -182,8 +271,7 @@
           (topic==='샷과 구질'?' <small>구질 방향은 오른손잡이 기준</small>':'')+'</th></tr>';
       }
       return label+'<tr><th scope="row" lang="zh-CN">'+esc(zh)+'</th>'+
-        '<td><span lang="zh-Latn">'+esc(py)+'</span><span class="golfTone">'+golfTones(py)+'</span></td>'+
-        '<td>'+esc(ko)+'</td></tr>';
+        '<td><span lang="zh-Latn">'+esc(py)+'</span></td><td>'+esc(ko)+'</td></tr>';
     }).join('');
     txt('golfMatches',(choice||terms.length?rows.length+' / ':'')+entries.length+'개');
     $('golfNoResults').hidden=!!rows.length;
@@ -193,14 +281,24 @@
     filter.value=query.value='';
     render();
   }
+  function show(useSentences){
+    entries=useSentences?phrases:words;
+    $('golfWordsMode').setAttribute('aria-pressed',String(!useSentences));
+    $('golfSentencesMode').setAttribute('aria-pressed',String(useSentences));
+    $('golfTable').setAttribute('aria-label',useSentences?'골프 문장표':'골프 용어표');
+    $('golfTable').classList.toggle('sentenceTable',useSentences);
+    filter.replaceChildren(new Option('전체 보기',''));
+    options(useSentences?'상황별':'주제별',(useSentences?sentences:topics).map(([name])=>name),'topic');
+    options('영상별',sources,'video');
+    reset();
+    if(!dialog.open)dialog.showModal();
+  }
   query.oninput=filter.onchange=render;
   $('golfReset').onclick=reset;
   $('golfTermsClose').onclick=()=>dialog.close();
-  const open=$('golfTermsOpen');
-  txt('golfTermTotal',entries.length+'개');
-  open.onclick=()=>{
-    reset();
-    dialog.showModal();
-  };
-  open.hidden=false;
+  txt('golfTermTotal',words.length+'개');
+  txt('golfSentenceTotal',phrases.length+'개');
+  $('golfTermsOpen').onclick=$('golfWordsMode').onclick=()=>show(false);
+  $('golfSentencesOpen').onclick=$('golfSentencesMode').onclick=()=>show(true);
+  $('golfTermsOpen').hidden=$('golfSentencesOpen').hidden=false;
 })();

@@ -31,16 +31,19 @@ const server=http.createServer((req,res)=>{
     const page=await context.newPage(),errors=[]
     const glossary=page.locator('#golfGlossary')
     const terms=page.locator('#golfEntries tr:not(.golfTopic)')
-    const checkGlossary=async()=>{
+    const checkGlossary=async(sentences=false)=>{
       assert(await glossary.isVisible())
-      assert.deepEqual(await glossary.locator('thead th').allTextContents(),['한어','병음(성조)','뜻'])
-      assert.equal(await terms.count(),128)
+      assert.deepEqual(await glossary.locator('thead th').allTextContents(),['한어','병음','뜻'])
+      assert.equal(await page.locator('#golfSentencesMode').getAttribute('aria-pressed'),String(sentences))
+      assert.equal(await terms.count(),sentences?62:128)
+      assert.equal(await glossary.locator('.golfTopic').count(),sentences?9:7)
+      assert.equal(await glossary.locator('.golfTone').count(),0)
       const labels=await terms.locator('[lang="zh-CN"]').allTextContents()
       assert.equal(new Set(labels).size,labels.length)
       const invalid=await terms.evaluateAll(rows=>rows.filter(row=>{
-        const form=row.cells[0].innerText.replace(/[儿？]/g,'')
-        const tones=row.querySelector('.golfTone').innerText.split('·')
-        return form.length!==tones.length||tones.some(n=>!/^[0-4]$/.test(n))||!row.cells[2].innerText
+        const py=row.cells[1].innerText
+        return !row.cells[0].innerText||!row.cells[2].innerText||/\d/.test(py)||
+          !/[\u0304\u0301\u030c\u0300]/.test(py.normalize('NFD'))
       }).map(row=>row.innerText))
       assert.deepEqual(invalid,[])
     }
@@ -53,10 +56,9 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#golfSites a[href*="youtube.com"]').count(),4)
       const words=page.locator('#golfList .golfWords')
       assert.deepEqual(await words.evaluateAll(lists=>lists.map(list=>list.children.length)),[3,3,3,3,3])
-      assert.deepEqual(await words.locator('.golfTone').allTextContents(),[
-        '2·1','1·1','1·1','1·1·4','3·3','3·1','2·4·1','2·3·1','1·1',
-        '1·3·1','1·3·1','3·3','3·2','1·4·3·1','4·1'
-      ])
+      assert.equal(await words.locator('.golfTone').count(),0)
+      assert.equal(await words.locator('[lang="zh-Latn"]').count(),15)
+      assert.doesNotMatch((await words.locator('[lang="zh-Latn"]').allTextContents()).join(''),/\d/)
       assert.equal(await words.locator('[lang="zh-Latn"]').first().textContent(),'qiúgān')
     }
     await page.goto(url)
@@ -82,10 +84,27 @@ const server=http.createServer((req,res)=>{
       assert(await glossary.locator('.golfScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       await terms.last().scrollIntoViewIfNeeded()
       assert(await glossary.locator('thead th').first().evaluate(el=>el.getBoundingClientRect().top>0))
+      await page.locator('#golfSentencesMode').tap()
+      await checkGlossary(true)
+      assert(await glossary.locator('.golfScroll').evaluate(el=>el.scrollTop===0&&el.scrollWidth<=el.clientWidth+1))
+      await terms.last().scrollIntoViewIfNeeded()
       await page.locator('#golfTermsClose').tap()
       assert(!await glossary.isVisible())
     }
-    await page.locator('#golfTermsOpen').tap()
+    await page.locator('#golfSentencesOpen').tap()
+    await checkGlossary(true)
+    for(const [id,zh] of [['1','放松手腕'],['4','瞄哪儿'],['5','上坡还是下坡']]){
+      await page.locator('#golfFilter').selectOption('video'+id)
+      assert.equal(await terms.filter({hasText:zh}).count(),1)
+    }
+    await page.locator('#golfFilter').selectOption('topic6')
+    for(const query of ['推杆','tuīgān','tuigan','퍼터']){
+      await page.locator('#golfFind').fill(query)
+      assert.equal(await terms.count(),1)
+      assert.equal(await terms.locator('[lang="zh-CN"]').innerText(),'请给我推杆。')
+    }
+    await page.locator('#golfWordsMode').tap()
+    await checkGlossary()
     for(const [n,term] of ['挥杆','柏忌','障碍区','右狗腿洞','下坡'].entries()){
       await page.locator('#golfFilter').selectOption('video'+(n+1))
       assert.equal(await terms.filter({hasText:term}).count()>0,true)
@@ -95,7 +114,7 @@ const server=http.createServer((req,res)=>{
     for(const query of ['打薄了','dǎ báo le','dabaole','얇게']){
       await search.fill(query)
       assert.equal(await terms.count(),1,query)
-      assert.equal(await terms.locator('.golfTone').innerText(),'3·2·0')
+      assert.equal(await terms.locator('[lang="zh-Latn"]').innerText(),'dǎ báo le')
     }
     await search.fill('없는표현')
     await page.locator('#golfReset').tap()
@@ -119,8 +138,11 @@ const server=http.createServer((req,res)=>{
     await page.goto(url+'?offline#library/golf/terms')
     await checkGlossary()
     await page.locator('#golfTermsClose').tap()
+    await page.goto(url+'?offline#library/golf/sentences')
+    await checkGlossary(true)
+    await page.locator('#golfTermsClose').tap()
     await check()
     assert.deepEqual(errors,[])
-    console.log('PASS mobile Golf list and tones with old script, warm upgrade, four viewports, search and offline restart')
+    console.log('PASS Golf 128 terms and 62 sentences, marked pinyin without digits, four viewports, warm upgrade, search and offline restart')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())
