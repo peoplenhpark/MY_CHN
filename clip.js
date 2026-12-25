@@ -69,6 +69,7 @@ const originalAudio=(()=>{
     // The long lesson sometimes pauses at YouTube's endSeconds before ENDED.
     // Give its stop boundary to one clock, including the very first pass.
     const longLesson=fixedCount&&clip.id==='n37Ebggrz6E';
+    let bufferedAt=null;
     let apiRef,generation=0,lastProgress=0,lastTime=0,resumeRound=0,corrections=0;
     const step=fixedCount?0.05:0.5;
     let pendingPlay=false,gap,yt,dead=false,ready=false,running=false,timer,deadline,round=0,armed=false,seekUntil=0,retried=false;
@@ -179,9 +180,17 @@ const originalAudio=(()=>{
     }
     function checkPass(now){
       const state=yt.getPlayerState(),ms=Date.now();
+      // A buffered seek can report the exact start well before PLAYING.
+      // Keep that evidence for this seek only, so a delayed notification
+      // does not restart a sentence which is already playing normally.
+      if(!longLesson&&!armed&&round>1&&state===3&&Math.abs(now-a)<0.025){
+        bufferedAt??=ms;
+      }
       if(state===1&&Number.isFinite(now)){
         if(!armed){
-          if(now>=a-0.12&&now<=a+0.45&&now<b){
+          const delayed=bufferedAt!==null&&now<=a+0.65&&
+            now-a<=(ms-bufferedAt)/1000*(yt.getPlaybackRate()||1)+0.08;
+          if(now>=a-0.12&&(now<=a+0.45||delayed)&&now<b){
             armed=true;lastProgress=ms;lastTime=now;info();
           }else if(ms>seekUntil){
             correct();return;
@@ -200,7 +209,7 @@ const originalAudio=(()=>{
     }
     function correct(){
       if(++corrections>2){fail(5);return}
-      armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
+      bufferedAt=null;armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
       say(round+'회차 시작 위치 조정 중…');
       yt.seekTo(a,true);yt.playVideo();
     }
@@ -217,7 +226,7 @@ const originalAudio=(()=>{
     }
     function seek(initial=false){
       lastProgress=Date.now();seekUntil=lastProgress+(fixedCount?650:1800);
-      armed=false;corrections=0;
+      bufferedAt=null;armed=false;corrections=0;
       if(fixedCount&&initial){
         say(round===1?'원본 시작 대기 중…':round+'회차 이어서 재생 준비 중…');
         const args={videoId:clip.id,startSeconds:a};

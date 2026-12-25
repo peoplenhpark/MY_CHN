@@ -63,7 +63,7 @@ async function fixture({yt,range:[a,b],zh}){
   const current=()=>players.at(-1);
   current().e.onReady();
   const status=()=>get('.clipStatus').textContent;
-  function pass(n,pauseAtEnd=false){
+  function pass(n,pauseAtEnd=false,buffer=false){
     const p=current();
     assert.equal(status(),'영상 반복 '+n+' / 5');
     assert.equal(p.time,a);
@@ -75,7 +75,8 @@ async function fixture({yt,range:[a,b],zh}){
     // A PAUSED event followed by ENDED should not advance two passes.
     p.enter(0);
     advance(330);
-    assert.equal(status(),n===5?'5회 완료':'영상 반복 '+(n+1)+' / 5');
+    if(buffer)assert.equal(p.state,3);
+    else assert.equal(status(),n===5?'5회 완료':'영상 반복 '+(n+1)+' / 5');
   }
   function dispose(){
     clip.destroy();
@@ -115,6 +116,41 @@ async function fixture({yt,range:[a,b],zh}){
     }
   }
   console.log('PASS 195 recoveries at every round, stale iframe events ignored');
+  {
+    const short=lessons[44], [a,b]=short.range;
+    const f=await fixture(short);
+    const p=f.current(), play=p.playVideo.bind(p);
+    p.playVideo=()=>{p.enter(3);f.starts.push(p.time)};
+    f.pass(1,false,true);
+    f.advance(690);
+    p.time=a+0.52;p.enter(1);
+    assert.equal(f.starts.length,2);
+    // Deliver normal progress after the late PLAYING notification.
+    p.playVideo=play;
+    for(let t=a+0.62;t<b;t+=0.1){p.time=t;f.advance(100)}
+    p.time=b;f.advance(360);
+    assert.equal(f.starts.length,3);
+    for(let i=3;i<=5;i++)f.pass(i);
+    assert.equal(f.starts.length,5);
+    f.dispose();
+  }
+  {
+    // A late notification without a matching buffered start must still seek back.
+    const short=lessons[44], [a]=short.range;
+    const f=await fixture(short);
+    const p=f.current(), play=p.playVideo.bind(p);
+    p.playVideo=()=>{p.time=a+0.3;p.enter(3);f.starts.push(p.time)};
+    f.pass(1,false,true);
+    f.advance(690);
+    p.playVideo=play;
+    p.time=a+0.52;p.enter(1);
+    assert.equal(f.starts.length,3);
+    assert.equal(p.time,a);
+    for(let i=2;i<=5;i++)f.pass(i);
+    assert.equal(f.starts.length,6);
+    f.dispose();
+  }
+  console.log('PASS delayed PLAYING after exact buffered start, five starts and no extra fragment');
   const r=long[0];
   {
     const f=await fixture(r);
