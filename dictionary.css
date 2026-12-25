@@ -1,39 +1,6 @@
-/* Single taps still play audio. Long press or drag to select a word. */
+/* Let the browser provide text selection handles on lesson controls too. */
 body, main, dialog, button, a, summary, label, [role=button], .cn, [lang="zh-CN"], .listenChunks button {
   -webkit-user-select:text;
   user-select:text;
 }
-a:not(#wordLookup){-webkit-user-drag:none}
-#wordLookup {
-  position:fixed;
-  z-index:1000;
-  top:0;
-  left:0;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:9px 14px;
-  min-height:46px;
-  border-radius:14px;
-  background:#262643;
-  color:white;
-  box-shadow:0 4px 16px #17183636;
-  white-space:nowrap;
-  text-decoration:none;
-  font:600 14px/1.4 system-ui,sans-serif;
-  -webkit-user-select:none;
-  user-select:none;
-  touch-action:manipulation;
-}
-#wordLookup span:first-child {
-  max-width:9em;
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  color:#b0efcf;
-  font-size:18px;
-  -webkit-user-select:none;
-  user-select:none;
-}
-#wordLookup:focus-visible {outline:3px solid #8078f6;outline-offset:3px}
-#wordLookup:active {background:#444097}
+a{-webkit-user-drag:none}
