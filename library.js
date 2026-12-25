@@ -18,7 +18,8 @@ function libraryRows(category=''){
   for(const [item,i,name] of clips){
     const lesson=videoLesson(item);
     const kind=name==='문화'?'culture':name==='골프'?'golf':'videos';
-    rows.push({item,i,category:name,kind,tab:lesson?.[3],sound:lesson?.[4]});
+    const words=kind==='golf'&&typeof golfWords!=='undefined'?golfWords.get(videoKey(item.url)):undefined;
+    rows.push({item,i,category:name,kind,words,tab:lesson?.[3],sound:lesson?.[4]});
   }
   for(const [item,i,name] of channels){
     const {tab,extra}=siteLinks(item);
@@ -374,7 +375,8 @@ const libraryViews=(()=>{
     return '<li class="resourceRow">'+
       '<div class="resourceInfo"><div class="resourceMeta">'+badge+topic+'</div>'+
       heading+(note?'<p class="resourceNote">'+esc(note)+'</p>':'')+(segment?.review||'')+'</div>'+
-      (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+'</li>';
+      (related?'':'<div class="resourceActions">'+other+open+manage+'</div>')+
+      (row.words?golfWordList(row.words):'')+'</li>';
   }
   function resourceList(items,related,course){
     const renderList=(group,segment)=>group.length?'<ol class="resourceList">'+group.map(r=>renderRow(r,related,!!course,segment)).join('')+'</ol>':'';
@@ -403,7 +405,8 @@ const libraryViews=(()=>{
         return !q||entries().some(row=>matchesCourse(row,q));
       }
       const x=r.item;
-      const value=norm([x.name,x.note,x.url,x.zh,x.py,x.ko,x.cue,types[r.kind],r.category].join(' '));
+      const words=r.words?.flatMap(([zh,py,ko])=>[zh,py,simple(py),ko]).join(' ');
+      const value=norm([x.name,x.note,x.url,x.zh,x.py,x.ko,x.cue,types[r.kind],r.category,words].join(' '));
       return terms.every(term=>value.includes(term));
     });
     const filtered=matched.length!==rows.length;

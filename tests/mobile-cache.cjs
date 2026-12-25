@@ -36,6 +36,13 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#golfCount').innerText(),'5편')
       assert.equal(await page.locator('#golfList a[href*="youtube.com"]').count(),5)
       assert.equal(await page.locator('#golfSites a[href*="youtube.com"]').count(),4)
+      const words=page.locator('#golfList .golfWords')
+      assert.deepEqual(await words.evaluateAll(lists=>lists.map(list=>list.children.length)),[3,3,3,3,3])
+      assert.deepEqual(await words.locator('.golfTone').allTextContents(),[
+        '2·1','1·1','1·1','1·1·4','3·3','3·1','2·4·1','2·3·1','1·1',
+        '1·3·1','1·3·1','3·3','3·2','1·4·3·1','4·1'
+      ])
+      assert.equal(await words.locator('[lang="zh-Latn"]').first().textContent(),'qiúgān')
     }
     await page.goto(url)
     await page.evaluate(()=>navigator.serviceWorker.ready)
@@ -48,6 +55,19 @@ const server=http.createServer((req,res)=>{
     await page.goto(url+'?fresh#library/golf')
     await check()
     assert.equal(await page.evaluate(()=>typeof libraryViews.showGolf),'function')
+    for(const [width,height] of [[320,640],[390,844],[430,932],[844,390]]){
+      await page.setViewportSize({width,height})
+      const clipped=await page.locator('#golfList .golfWords li > *').evaluateAll(cells=>
+        cells.filter(el=>el.scrollWidth>el.clientWidth+1||el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+1)
+          .map(el=>el.textContent))
+      assert.deepEqual(clipped,[],width+'px')
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    }
+    await page.locator('[data-view="libraryAll"]').click()
+    for(const query of ['qiugan','qiúgān','七号铁杆','페어웨이']){
+      await page.locator('#allQuery').fill(query)
+      assert.equal(await page.locator('#allRows .golfWords').count(),1,query)
+    }
     await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;await reg.update()})
     await page.waitForFunction(async shell=>{
       const names=await caches.keys()
@@ -58,6 +78,6 @@ const server=http.createServer((req,res)=>{
     await check()
     assert.equal(await page.evaluate(()=>typeof libraryViews.showGolf),'function')
     assert.deepEqual(errors,[])
-    console.log('PASS mobile Golf list with old script, warm upgrade and offline restart')
+    console.log('PASS mobile Golf list and tones with old script, warm upgrade, four viewports, search and offline restart')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())

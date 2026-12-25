@@ -2,6 +2,8 @@
 
 ## Ver 0.9 · 2026-12-26
 
+- [자료함 → 골프](https://peoplenhpark.github.io/MY_CHN/?v=80#library/golf)의 영상 5편에 관련 표현을 3개씩 표시합니다. 병음에 성조 기호를 넣고 글자별 기본 성조와 한국어 뜻을 함께 표시합니다.
+
 - 모바일에서 이전 자료함 파일이 남아 골프 탭의 영상 수와 목록이 비는 문제를 수정했습니다. [골프 탭 다시 열기](https://peoplenhpark.github.io/MY_CHN/?v=79#library/golf)로 갱신할 수 있습니다. 기존 앱을 지우거나 데이터를 초기화할 필요가 없습니다.
 
 - [자료함 → 골프](https://peoplenhpark.github.io/MY_CHN/#library/golf)에서 영상 5편을 단계 구분 없이 바로 열 수 있습니다. 관련 채널 4개는 목록 아래에 모았습니다. 단어 공부는 기존 7편으로 돌아갑니다.
