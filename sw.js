@@ -1,9 +1,10 @@
-const cacheName = 'my-chn-shell-78';
+const cacheName = 'my-chn-shell-79';
 const files = ['./', './index.html', './mobile.css', './dictionary.css', './dictionary.js', './huangshan.webp', './library.js', './widget-history.js', './widget-auto.js', './five.js', './clip.js', './listening.js', './speaking.js', './review.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './check.html', './check.css', './check-core.js', './check-meter.js', './check.js', './check-levels.js', './widget-43-qr.png'];
 const base = self.registration.scope;
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);
-  await cache.addAll(files.map(name => new URL(name, base).href));
+  // Install a complete set even when the HTTP cache still holds older JS.
+  await cache.addAll(files.map(name => new Request(new URL(name, base), {cache:'reload'})));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -19,8 +20,11 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     try {
-      const response = await fetch(req);
-      if (response.ok) await cache.put(url.href, response.clone());
+      // Revalidate the HTML shell and executable assets on warm starts.
+      const refresh=req.mode==='navigate'||/\.(html|css|js)$/.test(url.pathname);
+      const response = await fetch(req, refresh ? {cache:'no-cache'} : undefined);
+      if(!response.ok)return await cache.match(url.href)||response;
+      await cache.put(url.href, response.clone()).catch(()=>{});
       return response;
     } catch {
       return await cache.match(url.href) || Response.error();
