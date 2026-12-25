@@ -939,3 +939,5 @@ body.practicing #related {display:none;}
   .planCurrent span {font-size:12px;}
   #courseClear {font-size:13px;}
 }
+.checkEntry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#eeefff;color:#393590;border-radius:12px;min-height:46px;margin:10px 0;padding:10px 12px;font-size:15px;font-weight:650;text-decoration:none}
+.checkEntry span{font-size:13px}.updateQR{flex:1 1 100%;color:var(--brand);font-size:14px}.updateQR img{display:block;max-width:100%;height:auto;margin:8px auto}

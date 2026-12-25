@@ -59,7 +59,7 @@ const originalAudio=(()=>{
       (cs%100?'.'+String(cs%100).padStart(2,'0').replace(/0$/,''):'');
   }
   let wantedRate=1, preferredCount=3;
-  function mount(host,source,phrase,back,onStart,fixedCount=0){
+  function mount(host,source,phrase,back,onStart,fixedCount=0,probe=null){
     let repeats=fixedCount||preferredCount;
     const playLabel=fixedCount?'원어민 '+fixedCount+'회 듣기':'구간 재생';
     const clip=segment(source);
@@ -166,6 +166,7 @@ const originalAudio=(()=>{
     function info(){say('영상 반복 '+round+(repeats?' / '+repeats:' · 계속'))}
     function next(){
       if(!running||!armed)return;
+      probe?.end(round,yt.getCurrentTime());
       armed=false;
       if(repeats&&round>=repeats){pause();say(round+'회 완료');return}
       if(!fixedCount){round++;seek();return}
@@ -180,6 +181,7 @@ const originalAudio=(()=>{
     }
     function checkPass(now){
       const state=yt.getPlayerState(),ms=Date.now();
+      probe?.sample(round,state,now,yt);
       // A buffered seek can report the exact start well before PLAYING.
       // Keep that evidence for this seek only, so a delayed notification
       // does not restart a sentence which is already playing normally.
@@ -209,6 +211,7 @@ const originalAudio=(()=>{
     }
     function correct(){
       if(++corrections>2){fail(5);return}
+      probe?.begin(round,a,b);
       bufferedAt=null;armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
       say(round+'회차 시작 위치 조정 중…');
       yt.seekTo(a,true);yt.playVideo();
@@ -226,6 +229,7 @@ const originalAudio=(()=>{
     }
     function seek(initial=false){
       lastProgress=Date.now();seekUntil=lastProgress+(fixedCount?650:1800);
+      probe?.begin(round,a,b);
       bufferedAt=null;armed=false;corrections=0;
       if(fixedCount&&initial){
         say(round===1?'원본 시작 대기 중…':round+'회차 이어서 재생 준비 중…');
