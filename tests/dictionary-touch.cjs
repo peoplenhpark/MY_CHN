@@ -84,6 +84,17 @@ const site=http.createServer((req,res)=>{
    console.log('PASS 02 gesture without browser selection',width,height)
  }
  await p.setViewportSize({width:390,height:844})
+ for(const [mode,row,word] of [['terms',1,'高尔夫'],['sentences',2,'球杆']]){
+   const loc=await prepare('app/index.html#library/golf/'+mode,
+     '#golfEntries tr:nth-child('+(row+1)+') .golfPlay [lang="zh-CN"]')
+   await p.evaluate(()=>document.querySelector('#golfEntries').addEventListener('click',()=>console.log('evt:golf-tap')))
+   await send('Start',await point(loc,word[0]))
+   await waitForHold(word)
+   await send('End')
+   await result(word)
+   assert(!trace.includes('golf-tap'),'hold must not start audio')
+ }
+ console.log('PASS golf dictionary hold without playback')
  for(const [file,selector] of cases.slice(1)){
    if(!assets&&file.startsWith('widget/'))continue
    for(const reverse of [false,true]){

@@ -4,13 +4,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path')
 const {chromium}=require('playwright')
 const root=path.join(__dirname,'..')
-const types={js:'text/javascript',css:'text/css',html:'text/html; charset=utf-8',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
+const types={js:'text/javascript',json:'application/json',css:'text/css',html:'text/html; charset=utf-8',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
 const shell=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const cacheName = '([^']+)'/)[1]
 let phase='old'
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost')
   const name=u.pathname.slice(1)||'index.html'
-  if(!/^[\w.-]+\.(?:html|js|css|png|webp|webmanifest)$/.test(name)||!fs.existsSync(path.join(root,name)))return res.writeHead(404).end()
+  if(!/^[\w.-]+\.(?:html|js|json|css|png|webp|webmanifest)$/.test(name)||!fs.existsSync(path.join(root,name)))return res.writeHead(404).end()
   let data=fs.readFileSync(path.join(root,name))
   if(phase==='old'&&name==='index.html')data=data.toString().replace(/\?v=\d+"/g,'"')
   if(phase==='old'&&name==='sw.js')data=data.toString().replace(shell,'my-chn-shell-test-old')
@@ -31,6 +31,8 @@ const server=http.createServer((req,res)=>{
     const page=await context.newPage(),errors=[]
     const glossary=page.locator('#golfGlossary')
     const terms=page.locator('#golfEntries tr:not(.golfTopic)')
+    const clips=JSON.parse(fs.readFileSync(path.join(root,'golf-voice-1.json'),'utf8'))
+    const labelsWithAudio=new Set()
     const checkGlossary=async(sentences=false)=>{
       assert(await glossary.isVisible())
       assert.deepEqual(await glossary.locator('thead th').allTextContents(),['한어','병음','뜻'])
@@ -40,6 +42,11 @@ const server=http.createServer((req,res)=>{
       assert.equal(await glossary.locator('.golfTone').count(),0)
       const labels=await terms.locator('[lang="zh-CN"]').allTextContents()
       assert.equal(new Set(labels).size,labels.length)
+      assert.equal(await terms.locator('button.golfPlay').count(),labels.length)
+      for(const label of labels){
+        assert(clips[label]?.length>3000,'Missing audio for '+label)
+        labelsWithAudio.add(label)
+      }
       const invalid=await terms.evaluateAll(rows=>rows.filter(row=>{
         const py=row.cells[1].innerText
         return !row.cells[0].innerText||!row.cells[2].innerText||/\d/.test(py)||
@@ -93,6 +100,16 @@ const server=http.createServer((req,res)=>{
     }
     await page.locator('#golfSentencesOpen').tap()
     await checkGlossary(true)
+    assert.equal(labelsWithAudio.size,Object.keys(clips).length)
+    const active=page.locator('#golfEntries .golfPlaying')
+    const started=()=>page.waitForFunction(()=>document.querySelector('#golfVoiceStatus').textContent.includes('재생 중'))
+    await terms.first().locator('td').last().tap()
+    await started()
+    assert.equal(await active.locator('button').textContent(),'我们从基础开始。')
+    await terms.nth(1).locator('td').first().tap()
+    await started()
+    assert.equal(await active.locator('button').textContent(),'球杆这样握。')
+    await active.waitFor({state:'detached'})
     for(const [id,zh] of [['1','放松手腕'],['4','瞄哪儿'],['5','上坡还是下坡']]){
       await page.locator('#golfFilter').selectOption('video'+id)
       assert.equal(await terms.filter({hasText:zh}).count(),1)
@@ -105,6 +122,11 @@ const server=http.createServer((req,res)=>{
     }
     await page.locator('#golfWordsMode').tap()
     await checkGlossary()
+    await terms.first().locator('button').press('Enter')
+    await started()
+    await page.locator('#golfFind').fill('球杆')
+    assert.equal(await active.count(),0)
+    await page.locator('#golfFind').fill('')
     for(const [n,term] of ['挥杆','柏忌','障碍区','右狗腿洞','下坡'].entries()){
       await page.locator('#golfFilter').selectOption('video'+(n+1))
       assert.equal(await terms.filter({hasText:term}).count()>0,true)
@@ -137,9 +159,14 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.evaluate(()=>typeof libraryViews.showGolf),'function')
     await page.goto(url+'?offline#library/golf/terms')
     await checkGlossary()
+    await terms.first().locator('button').tap()
+    await started()
     await page.locator('#golfTermsClose').tap()
+    await active.waitFor({state:'detached'})
     await page.goto(url+'?offline#library/golf/sentences')
     await checkGlossary(true)
+    await terms.first().locator('button').tap()
+    await started()
     await page.locator('#golfTermsClose').tap()
     await check()
     assert.deepEqual(errors,[])

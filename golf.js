@@ -244,6 +244,62 @@
   }
   const words=makeRows(topics),phrases=makeRows(sentences);
   let entries=words;
+  // One pack for both tables. Use the Chinese text, never the filtered row number.
+  const voiceStatus=$('golfVoiceStatus')||document.createElement('div');
+  const hint=voiceStatus.textContent;
+  let pack,playing;
+  function loadVoice(){
+    if(!pack)pack=fetch('./golf-voice-1.json',{signal:AbortSignal.timeout?.(12000)}).then(response=>{
+      if(!response.ok)throw Error('Golf audio unavailable');
+      return response.json();
+    }).catch(()=>{pack=null;return null});
+    return pack;
+  }
+  function endVoice(message=hint){
+    const job=playing;
+    playing=null;
+    if(job){
+      job.row.classList.remove('golfPlaying');
+      if(job.player)job.player.pause();
+      if(job.device)stop();
+    }
+    voiceStatus.textContent=message;
+  }
+  async function playRow(row){
+    endVoice();
+    const zh=row.querySelector('[lang="zh-CN"]').textContent;
+    const job=playing={row};
+    row.classList.add('golfPlaying');
+    voiceStatus.textContent='중국어 발음을 준비하고 있어요…';
+    const clips=await loadVoice();
+    if(playing!==job)return;
+    const finish=()=>{if(playing===job)endVoice()};
+    function useDevice(){
+      if(playing!==job||job.device)return;
+      job.player?.pause();
+      job.device=true;
+      voiceStatus.textContent='기기의 중국어 합성음으로 듣는 중';
+      speakOnce(zh,0.9,finish,()=>{
+        if(playing===job)endVoice('음성을 불러오지 못했어요. 인터넷 연결 후 다시 터치하세요.');
+      });
+    }
+    if(!clips?.[zh])return useDevice();
+    try{
+      const player=job.player=new Audio('data:audio/mpeg;base64,'+clips[zh]);
+      player.onended=finish;
+      player.onerror=useDevice;
+      voiceStatus.textContent='중국어 합성음 재생 중 · 터치로 다시 듣기';
+      await player.play();
+    }catch{useDevice()}
+  }
+  body.addEventListener('click',e=>{
+    const row=e.target.closest('tr.golfEntry');
+    if(!row||!dialog.open||(e.detail&&window.getSelection()?.isCollapsed===false))return;
+    playRow(row);
+  });
+  dialog.addEventListener('close',()=>endVoice());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)endVoice()});
+  window.addEventListener('pagehide',()=>endVoice());
   function options(label,values,prefix){
     const group=document.createElement('optgroup');
     group.label=label;
@@ -254,6 +310,7 @@
     filter.append(group);
   }
   function render(){
+    endVoice();
     const terms=query.value.trim().split(/\s+/).map(clean).filter(Boolean);
     const choice=filter.value;
     const rows=entries.filter(word=>{
@@ -270,7 +327,9 @@
         label='<tr class="golfTopic"><th colspan="3">'+esc(topic)+
           (topic==='샷과 구질'?' <small>구질 방향은 오른손잡이 기준</small>':'')+'</th></tr>';
       }
-      return label+'<tr><th scope="row" lang="zh-CN">'+esc(zh)+'</th>'+
+      return label+'<tr class="golfEntry"><th scope="row">'+
+        '<button class="golfPlay" type="button" aria-label="'+esc(zh)+' 발음 듣기">'+
+        '<span lang="zh-CN">'+esc(zh)+'</span></button></th>'+
         '<td><span lang="zh-Latn">'+esc(py)+'</span></td><td>'+esc(ko)+'</td></tr>';
     }).join('');
     txt('golfMatches',(choice||terms.length?rows.length+' / ':'')+entries.length+'개');
@@ -282,6 +341,7 @@
     render();
   }
   function show(useSentences){
+    loadVoice();
     entries=useSentences?phrases:words;
     $('golfWordsMode').setAttribute('aria-pressed',String(!useSentences));
     $('golfSentencesMode').setAttribute('aria-pressed',String(useSentences));
