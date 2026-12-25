@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<title>사전 버튼 테스트</title><style>iframe{display:block;border:0}body{margin:0}</style>
+<pre id="tests">검사 중</pre><iframe title="미리보기"></iframe>
+<script>
+(async()=>{
+ if(!['localhost','127.0.0.1'].includes(location.hostname))throw Error('새 포트의 로컬 테스트 서버에서만 열어 주세요.')
+ const out=document.querySelector('#tests'),frame=document.querySelector('iframe')
+ function check(ok,msg){if(!ok)throw Error(msg)}
+ const loaded=new Promise(resolve=>frame.onload=resolve)
+ frame.src='../index.html#speak/116'
+ await loaded
+ const w=frame.contentWindow,d=w.document
+ const step=()=>new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)))
+ const show=async (left,right=left)=>{
+  let r=d.createRange();r.setStart(left,0);r.setEnd(right,right.length??right.childNodes.length)
+  let s=w.getSelection();s.removeAllRanges();s.addRange(r)
+  await step()
+  return d.querySelector('#wordLookup')
+ }
+ const snapshots=()=>[...Object.keys(w.localStorage)].sort().map(k=>[k,w.localStorage[k]])
+ const lookup=term=>'https://zh.dict.naver.com/#/search?query='+encodeURIComponent(term)
+ d.getElementById('fiveHide').click()
+ await step()
+ const prev=JSON.stringify(snapshots())
+ const line=[...d.querySelectorAll('#fiveSteps b')].at(-1)
+ check(line.textContent.includes('喜'),'02번 문장')
+ const test=d.createElement('div')
+ test.innerHTML='<button lang="zh-CN" class="spoken cn"><em>“喜</em> <em>欢！”</em></button><p>가나다</p><b lang="zh-CN">你好</b><b lang="zh-CN">好&坏</b>'
+ d.body.prepend(test)
+ let clicks=0
+ const button=test.querySelector('button')
+ button.addEventListener('click',e=>{e.stopPropagation();clicks++})
+ const [a,b]=[...button.querySelectorAll('em')].map(e=>e.firstChild)
+ for(let [width,height] of [[320,640],[390,844],[430,932],[844,390]]){
+  frame.width=width;frame.height=height
+  for(let node of [button,line]){
+    node.scrollIntoView({block:'center'})
+    await step()
+    const link=node===button?await show(a,b):await show(line)
+    check(link,'사전 표시 '+width+' '+node.textContent)
+    const box=link.getBoundingClientRect(),range=w.getSelection().getRangeAt(0).getBoundingClientRect()
+    check(box.left>=0&&box.right<=width&&box.top>=0&&box.bottom<=height&&box.height>=44,'레이아웃 '+JSON.stringify(box))
+    check(box.bottom<=range.top||box.top>=range.bottom,'문장 가림')
+    check(link.href===lookup(node===button?'喜欢':line.textContent.replace(/\s/g,'')),'선택어 '+link.href)
+    check(link.target==='_blank'&&link.rel.includes('noreferrer')&&link.rel.includes('noopener'),'외부 창')
+    check(w.getComputedStyle(node).userSelect==='text','선택 허용')
+    check(d.documentElement.scrollWidth<=width,'문서 너비')
+    if(node===button)button.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1,cancelable:true}))
+  }
+  out.textContent+='\nPASS '+width+' × '+height
+ }
+ check(!clicks,'선택으로 재생됨')
+ check(!await show(test.querySelector('p').firstChild),'한국어')
+ check(!await show(a,test.querySelector('b').firstChild),'다른 문장 포함')
+ check(!await show(test.lastChild.firstChild),'특수문자 주입')
+ w.getSelection().removeAllRanges()
+ button.click();check(clicks===1,'한 번 누르기')
+ let dialog=d.createElement('dialog')
+ dialog.innerHTML='<span lang="zh-CN">明天</span>'
+ d.body.append(dialog)
+ dialog.showModal()
+ let anchor=await show(dialog.firstChild.firstChild)
+ check(anchor&&dialog.contains(anchor)&&anchor.href===lookup('明天'),'모달')
+ dialog.close();await step()
+ check(!d.querySelector('#wordLookup'),'닫기')
+ check(JSON.stringify(snapshots())===prev,'저장 상태 변경')
+ test.remove();dialog.remove();frame.width=390;frame.height=700
+ line.scrollIntoView({block:'center'});await step()
+ const txt=d.createTreeWalker(line,4);let chars=[],node
+ while(node=txt.nextNode())Array.from(node.nodeValue).forEach((c,i)=>chars.push([c,node,i]))
+ const pos=chars.find(x=>x[0]==='喜'),end=chars.find(x=>x[0]==='欢')
+ const r=d.createRange()
+ r.setStart(pos[1],pos[2]);r.setEnd(end[1],end[2]+1)
+ w.getSelection().removeAllRanges();w.getSelection().addRange(r)
+ await step()
+ check(d.querySelector('#wordLookup')?.href===lookup('喜欢'),'실제 문장 선택')
+ out.textContent=out.textContent.replace('검사 중','완료')
+ out.textContent+='\nPASS 실제 02번 · 喜欢 · 복습 모달 · 선택과 재생 구분 · 기록 유지'
+})().catch(e=>document.getElementById('tests').textContent+='\nFAIL '+e.message)
+</script></html>

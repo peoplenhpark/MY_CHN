@@ -5,7 +5,7 @@ const file=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const lessons=vm.runInNewContext(file('five.js')+'\nfiveCourse');
 const code=new vm.Script(file('clip.js')+'\noriginalAudio');
 
-async function fixture({yt,range:[a,b],zh},defer=false){
+async function fixture({yt,range:[a,b],zh},defer=false,coarse=false){
   let now=0,seq=0;
   const timers=new Map(),nodes={},players=[],starts=[],events={};
   function timer(fn,delay,repeat=false){
@@ -46,7 +46,7 @@ async function fixture({yt,range:[a,b],zh},defer=false){
       assert.equal(args.videoId,yt);
       if(yt==='n37Ebggrz6E')assert(!('endSeconds' in args));
       else assert.equal(args.endSeconds,b);
-      if(defer&&players.length===1){
+      if(defer===true&&players.length===1){
         this.seekTo(args.startSeconds);this.enter(-1);return;
       }
       this.seekTo(args.startSeconds);
@@ -55,7 +55,8 @@ async function fixture({yt,range:[a,b],zh},defer=false){
     cueVideoById(args){
       assert.equal(args.videoId,yt);
       assert.equal(args.startSeconds,a);
-      assert(!('endSeconds' in args));
+      if(defer==='initial')assert.equal(args.endSeconds,b);
+      else assert(!('endSeconds' in args));
       this.cued=true;
       this.seekTo(args.startSeconds);
     }
@@ -67,6 +68,19 @@ async function fixture({yt,range:[a,b],zh},defer=false){
   const context={Date:{now:()=>now},URL,URLSearchParams,document,location:{origin:'https://test.invalid'},
     window:{YT:{Player}},reviewKey:()=>zh,localStorage:{getItem:()=>null},setTimeout:timer,setInterval:(fn,ms)=>timer(fn,ms,true),
     clearTimeout:k=>timers.delete(k),clearInterval:k=>timers.delete(k)};
+  const channels=new Set();
+  if(coarse){
+    context.setTimeout=(fn,delay)=>timer(fn,Math.ceil((now+delay)/16)*16-now);
+    context.performance={now:()=>now};
+    context.MessageChannel=class {
+      constructor(){
+        channels.add(this);
+        let pending;
+        this.port1={close:()=>{timers.delete(pending);channels.delete(this)}};
+        this.port2={postMessage:()=>{pending=timer(()=>this.port1.onmessage(),1)},close:()=>{}};
+      }
+    };
+  }
   const app=code.runInNewContext(context);
   const clip=app.mount(host,'https://www.youtube.com/watch?v='+yt+'&start='+a+'&end='+b,zh,null,()=>{},5);
   clip.play();
@@ -92,9 +106,10 @@ async function fixture({yt,range:[a,b],zh},defer=false){
   function dispose(){
     clip.destroy();
     assert.equal(timers.size,0);
+    assert.equal(channels.size,0);
     assert(!events.visibilitychange);
   }
-  return {status,pass,current,advance,players,starts,dispose,clip,events,document,get};
+  return {status,pass,current,advance,players,starts,dispose,clip,events,document,get,channels};
 }
 
 (async()=>{
@@ -162,6 +177,87 @@ async function fixture({yt,range:[a,b],zh},defer=false){
     f.dispose();
   }
   console.log('PASS delayed PLAYING after exact buffered start, five starts and no extra fragment');
+  for(const index of [25,51]){
+    const lesson=lessons[index];
+    const f=await fixture(lesson,'initial');
+    assert.equal(f.current().cued,true);
+    assert.equal(f.starts.length,0);
+    f.current().enter(5);
+    for(let n=1;n<=5;n++)f.pass(n);
+    assert.deepEqual(f.starts,Array(5).fill(lesson.range[0]));
+    f.dispose();
+    const stalled=await fixture(lesson,'initial');
+    stalled.advance(3500);
+    for(let n=1;n<=5;n++)stalled.pass(n);
+    stalled.dispose();
+  }
+  {
+    // Replay the measured pause-to-output delay in a synthetic player.
+    // Do not change the lesson, a user adjustment, or any slower playback.
+    for(const index of [15,17,25,26,51,52]){
+      const r=lessons[index], [a,b]=r.range;
+      const f=await fixture(r);
+      for(let n=1;n<=5;n++){
+        const p=f.current();
+        let ms=0;
+        while(p.state===1&&ms<=5000){
+          ms+=16;
+          p.time=a+ms/1000;
+          f.advance(16);
+        }
+        assert.equal(p.state,2);
+        assert(b-p.time<=Math.min(.05,(b-a)*.05)+1e-6&&p.time<b-.02);
+        for(const buffer of [.065,.075,.08]){
+          assert(p.time+buffer>=b&&p.time+buffer-b<=(b-a)*.05+.0001);
+        }
+        f.advance(320);
+      }
+      assert.equal(f.starts.length,5);
+      assert.equal(f.status(),'5회 완료');
+      f.dispose();
+    }
+    const slow=await fixture(lessons[17]);
+    const p=slow.current(), [a,b]=lessons[17].range;
+    p.getPlaybackRate=()=>.75;
+    for(let t=a+.05;t<b;t+=.05){p.time=t;slow.advance(65)}
+    p.time=b-.02;slow.advance(20);
+    assert.equal(p.state,1);
+    p.time=b;slow.advance(20);
+    assert.equal(p.state,2);
+    slow.dispose();
+  }
+  {
+    // Move the media clock independently of the 16 ms interval. The regular
+    // poll misses the boundary on most start phases of the 970 ms sentence.
+    const short=lessons[17],[a,b]=short.range;
+    for(const coarse of [true,false])for(let phase=0;phase<16;phase++){
+      const f=await fixture(short,false,coarse),p=f.current();
+      f.advance(phase);
+      for(let ms=1;p.state===1&&ms<=1000;ms++){
+        p.time=a+ms/1000;
+        f.advance(1);
+      }
+      assert.equal(p.state,2);
+      assert(b-p.time<=.0485&&b-p.time>=.045,'start phase '+phase);
+      f.dispose();
+    }
+    for(const action of ['stop','buffer','destroy','stall']){
+      const f=await fixture(short,false,true),p=f.current();
+      for(let ms=1;ms<=915;ms++){p.time=a+ms/1000;f.advance(1)}
+      assert.equal(f.channels.size,1);
+      if(action==='destroy')f.dispose();
+      else{
+        if(action==='stop')f.clip.pause();
+        else if(action==='buffer')p.enter(3);
+        f.advance(700);
+        assert.equal(f.starts.length,1);
+        assert.equal(f.channels.size,0);
+        assert.equal(p.state,action==='stop'?2:action==='stall'?1:3);
+        f.dispose();
+      }
+    }
+  }
+  console.log('PASS cue before 26 and 52, 32 stop phases for 18, coarse timers, cancel, stall, buffering and slower playback');
   const r=long[0];
   assert.equal(r.id,116);
   assert.deepEqual(Array.from(r.range),[407.25,410.25]);

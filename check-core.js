@@ -24,6 +24,14 @@ const playbackCheck=(()=>{
       if(!q||q.number!==number||!Number.isFinite(time))return;
       if(state===1)q.played=true;
       if(time>=ref.a-.06&&time<=ref.a+.55)q.low=Math.min(q.low,time);
+      // A seek may report PLAYING for a few frames at the exact cue, then
+      // BUFFERING at the same cue. Do not time the wait as speech. Keep played
+      // and all evidence of mute/source errors and of any actual progress.
+      if(state===3&&q.count&&Math.abs(time-ref.a)<=.025&&
+          Math.abs(q.first-ref.a)<=.055&&Math.abs(q.last-ref.a)<=.055){
+        q.count=0;
+        q.first=null;
+      }
       if(state!==1||time<ref.a-.13||time>ref.b+.6)return;
       const now=clock();
       if(q.count){

@@ -25,8 +25,18 @@ function run(i,defect='',passes=5){
   const trace=api.trace(row,ref,()=>time),mic=[];
   for(let n=1;n<=passes;n++){
     mute=defect==='mute'&&n===2;
-    const start=time,early=defect==='end'?.12:0,late=defect==='start'?.12:0;
+    const early=defect==='end'?.12:0,late=defect==='start'?.12:0;
     trace.begin(n,a+(defect==='custom'?.05:0),b);
+    if(n===2&&['cueWait','midWait'].includes(defect)){
+      trace.sample(n,1,a+.01,player);
+      if(defect==='midWait'){
+        time+=130;
+        trace.sample(n,1,a+.14,player);
+      }
+      trace.sample(n,3,a,player);
+      time+=1020;
+    }
+    const start=time;
     if(n===2&&['cold','partial'].includes(defect)){
       trace.sample(n,defect==='cold'?-1:1,a,player);
       trace.reconnect(n);
@@ -63,7 +73,8 @@ for(let i=0;i<levels.length;i++){
     assert(api.match(ref,data,0,-80).reason,'should flag '+defect+' '+(i+1));
   }
 }
-for(const defect of ['source','mute','speed','quiet','end','start','custom','jump','restart','incomplete']){
+assert.equal(run(17,'cueWait').kind,'signal');
+for(const defect of ['source','mute','speed','quiet','end','start','custom','jump','restart','incomplete','midWait']){
   const r=run(0,defect);
   assert.equal(r.kind,'review',defect);
   if(defect==='quiet')assert.match(r.reason,/2회차/);

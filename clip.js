@@ -58,6 +58,30 @@ const originalAudio=(()=>{
     return Math.floor(cs/6000)+':'+String(Math.floor(cs/100)%60).padStart(2,'0')+
       (cs%100?'.'+String(cs%100).padStart(2,'0').replace(/0$/,''):'');
   }
+  // In these consecutive exchanges the tab output continued into the next
+  // line after the player clock reached the stop point. Keep the source cue,
+  // reference and personal adjustments intact. Only anticipate the pause
+  // command on the measured, normal-speed presets, by at most 50 ms or 5%.
+  const closeDialogue=new Set([
+    'etYCAHygVTQ:6.18:8.16', // 12
+    '8aa0NbMhWeY:0:1.88', // 16
+    'E2RAStQzjX8:4.98:5.95', // 18
+    't4J4HkTjX-E:5.76:7.32', // 26
+    'uenpT6Dh1ZU:15.26:16.85', // 27
+    'emJYqx7k-Us:4.16:7.15', // 42
+    '1a1jMa1MjB8:1.13:3.22', // 52
+    'wtQy5Rgx52o:3.78:5.33', // 53
+    '7i0a1W6zp8s:5.42:8.01', // 54
+    'Ym5XzI2GOT0:11.65:14.04', // 56
+    'uenpT6Dh1ZU:7.4:9.52', // 65
+    'SvS5x-A5N5A:0:2.26', // 68
+    'WFpefIHC_Vk:0:1.56', // 79
+    'uMwnLqzwIlk:24.32:25.78', // 87
+    '2-mHFRhXfng:0:3.49', // 89
+    'Uy0cISmi3gA:14.28:16.36', // 92
+    'D4pQkyd5V0E:0:2.23', // 93
+    'QWt4coAq6FY:0:1.48', // 99
+  ]);
   let wantedRate=1, preferredCount=3;
   function mount(host,source,phrase,back,onStart,fixedCount=0,probe=null){
     let repeats=fixedCount||preferredCount;
@@ -72,7 +96,46 @@ const originalAudio=(()=>{
     // A deep link into the long lesson can be slow to produce its first
     // frame. On reconnect, cue the exact fractional range before playing it.
     const deep=longLesson&&clip.a>=60;
-    let bufferedAt=null,cueTimer=null,awaitCue=false,waiting=false;
+    const anticipate=fixedCount&&closeDialogue.has([clip.id,clip.a,clip.b].join(':'));
+    const cueOnStart=clip.id==='1a1jMa1MjB8'&&clip.a===1.13&&clip.b===3.22||
+      clip.id==='t4J4HkTjX-E'&&clip.a===5.76&&clip.b===7.32;
+    function stopAt(){
+      if(!anticipate||a!==clip.a||b!==clip.b||yt.getPlaybackRate()!==1)return b;
+      return b-Math.min(.05,(b-a)*.05);
+    }
+    let bufferedAt=null,cueTimer=null,awaitCue=false,waiting=false,edgeTimer=null;
+    let edgeChannel=null,stalledEdge=null;
+    function clearEdge(){
+      clearTimeout(edgeTimer);edgeTimer=null;
+      if(edgeChannel){
+        edgeChannel.port1.close();edgeChannel.port2.close();edgeChannel=null;
+      }
+    }
+    function watchEdge(now,target){
+      if(edgeTimer!==null||edgeChannel||stalledEdge===now)return;
+      const until=target-now;
+      // A nested timeout can land a full browser tick late. Wake just
+      // before the last tick, then yield between media-clock checks.
+      if(until>.018||typeof MessageChannel==='undefined'){
+        edgeTimer=setTimeout(()=>{
+          edgeTimer=null;tick();
+        },Math.max(2,Math.floor(until*1000)-(until>.018?18:2)));
+        return;
+      }
+      const channel=edgeChannel=new MessageChannel(),limit=performance.now()+20;
+      channel.port1.onmessage=()=>{
+        if(channel!==edgeChannel)return;
+        // Let the regular poll handle a stalled or buffering player.
+        if(yt.getPlayerState()!==1){clearEdge();return}
+        const position=yt.getCurrentTime();
+        if(position<target){
+          if(performance.now()>=limit){stalledEdge=position;clearEdge();return}
+          channel.port2.postMessage(0);return;
+        }
+        clearEdge();tick();
+      };
+      channel.port2.postMessage(0);
+    }
     function clearCue(){
       clearTimeout(cueTimer);cueTimer=null;awaitCue=false;
     }
@@ -113,6 +176,7 @@ const originalAudio=(()=>{
     }
     el('.clipBack').onclick=back;
     function cancelGap(){
+      clearEdge();
       clearCue();
       clearTimeout(gap);gap=null;
     }
@@ -175,6 +239,7 @@ const originalAudio=(()=>{
     function info(){say('영상 반복 '+round+(repeats?' / '+repeats:' · 계속'))}
     function next(){
       if(!running||!armed)return;
+      clearEdge();
       probe?.end(round,yt.getCurrentTime());
       armed=false;
       if(repeats&&round>=repeats){pause();say(round+'회 완료');return}
@@ -215,7 +280,12 @@ const originalAudio=(()=>{
             correct();return;
           }
           if(now>lastTime+0.005){lastTime=now;lastProgress=ms}
-          if(now>=b){next();return}
+          const target=stopAt(),until=target-now;
+          if(until<=0){next();return}
+          // A 16 ms poll can consume a third of the tolerance on a subsecond
+          // exchange. Recheck the media clock at the boundary. Never use
+          // elapsed wall time to end a buffered or interrupted sentence.
+          if(target<b&&b-a<1&&until<.09)watchEdge(now,target);
         }
       }
       // Keep slow initial buffering separate from stalling mid-sentence.
@@ -224,10 +294,11 @@ const originalAudio=(()=>{
       if(ms-lastProgress>(waiting?22000:12500))fail('timeout');
     }
     function correct(){
+      clearEdge();
       clearCue();waiting=false;
       if(++corrections>2){fail(5);return}
       probe?.begin(round,a,b);
-      bufferedAt=null;armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
+      bufferedAt=stalledEdge=null;armed=false;lastProgress=Date.now();seekUntil=lastProgress+500;
       say(round+'회차 시작 위치 조정 중…');
       yt.seekTo(a,true);yt.playVideo();
     }
@@ -246,12 +317,15 @@ const originalAudio=(()=>{
       clearCue();waiting=deep&&initial;
       lastProgress=Date.now();seekUntil=lastProgress+(fixedCount?650:1800);
       probe?.begin(round,a,b);
-      bufferedAt=null;armed=false;corrections=0;
+      bufferedAt=stalledEdge=null;armed=false;corrections=0;
       if(fixedCount&&initial){
         say(round===1?'원본 시작 대기 중…':round+'회차 이어서 재생 준비 중…');
         const args={videoId:clip.id,startSeconds:a};
         if(!longLesson)args.endSeconds=b;
-        if(waiting&&retried&&typeof yt.cueVideoById==='function'){
+        // Prepare the requested fractional cue before starting exchanges
+        // where loading directly can produce a separate audio fragment.
+        const setup=cueOnStart&&a===clip.a&&b===clip.b;
+        if((setup||waiting&&retried)&&typeof yt.cueVideoById==='function'){
           awaitCue=true;
           say(round+'회차 원본 구간 준비 중…');
           // Some players never signal CUED. Bound that wait and discard
