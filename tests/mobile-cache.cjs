@@ -29,12 +29,28 @@ const server=http.createServer((req,res)=>{
   try{
     const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
     const page=await context.newPage(),errors=[]
+    // Observe the browser's actual media events without changing playback speed.
+    await page.addInitScript(()=>{
+      const play=HTMLMediaElement.prototype.play
+      window.golfPasses=[]
+      HTMLMediaElement.prototype.play=function(){
+        const row=document.querySelector('#golfEntries .golfPlaying')
+        if(row&&this.src.startsWith('data:audio/mpeg;')){
+          const pass={zh:row.querySelector('button').textContent}
+          window.golfPasses.push(pass)
+          this.addEventListener('playing',()=>{pass.rate=this.playbackRate},{once:true})
+          this.addEventListener('ended',()=>{pass.complete=Math.abs(this.currentTime-this.duration)<0.05},{once:true})
+        }
+        return play.call(this)
+      }
+    })
     const glossary=page.locator('#golfGlossary')
     const terms=page.locator('#golfEntries tr:not(.golfTopic)')
     const clips=JSON.parse(fs.readFileSync(path.join(root,'golf-voice-1.json'),'utf8'))
     const labelsWithAudio=new Set()
     const checkGlossary=async(sentences=false)=>{
       assert(await glossary.isVisible())
+      assert(await glossary.locator('.golfToolbar').evaluate(el=>el.scrollWidth<=el.clientWidth))
       assert.deepEqual(await glossary.locator('thead th').allTextContents(),['한어','병음','뜻'])
       assert.equal(await page.locator('#golfSentencesMode').getAttribute('aria-pressed'),String(sentences))
       assert.equal(await terms.count(),sentences?62:128)
@@ -102,6 +118,10 @@ const server=http.createServer((req,res)=>{
     await checkGlossary(true)
     assert.equal(labelsWithAudio.size,Object.keys(clips).length)
     const active=page.locator('#golfEntries .golfPlaying')
+    const speed=page.locator('#golfRate'),count=page.locator('#golfCountTimes'),stop=page.locator('#golfStop')
+    assert.equal(await speed.inputValue(),'1')
+    assert.equal(await count.inputValue(),'5')
+    assert(await stop.isDisabled())
     const started=()=>page.waitForFunction(()=>document.querySelector('#golfVoiceStatus').textContent.includes('재생 중'))
     await terms.first().locator('td').last().tap()
     await started()
@@ -109,7 +129,12 @@ const server=http.createServer((req,res)=>{
     await terms.nth(1).locator('td').first().tap()
     await started()
     assert.equal(await active.locator('button').textContent(),'球杆这样握。')
-    await active.waitFor({state:'detached'})
+    await active.waitFor({state:'detached',timeout:20000})
+    assert.deepEqual(await page.evaluate(()=>golfPasses.slice(1)),
+      Array(5).fill({zh:'球杆这样握。',rate:1,complete:true}))
+    assert(await stop.isDisabled())
+    await speed.selectOption('2')
+    await count.selectOption('3')
     for(const [id,zh] of [['1','放松手腕'],['4','瞄哪儿'],['5','上坡还是下坡']]){
       await page.locator('#golfFilter').selectOption('video'+id)
       assert.equal(await terms.filter({hasText:zh}).count(),1)
@@ -122,7 +147,21 @@ const server=http.createServer((req,res)=>{
     }
     await page.locator('#golfWordsMode').tap()
     await checkGlossary()
+    assert.equal(await speed.inputValue(),'2')
+    assert.equal(await count.inputValue(),'3')
     await terms.first().locator('button').press('Enter')
+    await started()
+    await active.waitFor({state:'detached'})
+    assert.deepEqual(await page.evaluate(()=>golfPasses.slice(-3)),
+      Array(3).fill({zh:'高尔夫',rate:2,complete:true}))
+    await terms.first().locator('button').tap()
+    await page.waitForFunction(()=>document.querySelector('#golfVoiceStatus').textContent.includes('반복 대기'))
+    await stop.tap()
+    const stoppedAt=await page.evaluate(()=>golfPasses.length)
+    await page.waitForTimeout(700)
+    assert.equal(await page.evaluate(()=>golfPasses.length),stoppedAt)
+    assert.equal(await active.count(),0)
+    await terms.first().locator('button').tap()
     await started()
     await page.locator('#golfFind').fill('球杆')
     assert.equal(await active.count(),0)
@@ -159,6 +198,8 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.evaluate(()=>typeof libraryViews.showGolf),'function')
     await page.goto(url+'?offline#library/golf/terms')
     await checkGlossary()
+    assert.equal(await speed.inputValue(),'2')
+    assert.equal(await count.inputValue(),'3')
     await terms.first().locator('button').tap()
     await started()
     await page.locator('#golfTermsClose').tap()
@@ -170,6 +211,6 @@ const server=http.createServer((req,res)=>{
     await page.locator('#golfTermsClose').tap()
     await check()
     assert.deepEqual(errors,[])
-    console.log('PASS Golf 128 terms and 62 sentences, marked pinyin without digits, four viewports, warm upgrade, search and offline restart')
+    console.log('PASS Golf 128 terms and 62 sentences, 5 plays at 1x and 3 at 2x, cancel, four viewports, warm upgrade, search and offline settings')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())

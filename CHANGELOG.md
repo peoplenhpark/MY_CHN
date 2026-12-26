@@ -2,6 +2,8 @@
 
 ## Ver 0.9 · 2026-12-26
 
+- [골프 용어표](https://peoplenhpark.github.io/MY_CHN/?v=84#library/golf/terms)와 [문장표](https://peoplenhpark.github.io/MY_CHN/?v=84#library/golf/sentences)에서 한 행을 누르면 중국어 합성음이 기본 1배속으로 5회 재생됩니다. 반복 사이에는 0.5초 쉬고 현재 회차가 표시됩니다. 표 위에서 속도(0.5~2배)와 반복 횟수(1~10회)를 바꾸거나 정지할 수 있습니다. 두 표가 설정을 공유하고 이 기기의 브라우저에 따로 저장합니다. 다른 학습편의 설정은 그대로 유지됩니다.
+
 - [골프 용어표](https://peoplenhpark.github.io/MY_CHN/?v=83#library/golf/terms) 128개와 [문장표](https://peoplenhpark.github.io/MY_CHN/?v=83#library/golf/sentences) 62개에서 한어, 병음, 뜻을 터치하면 미리 만든 표준 중국어 합성음을 한 번 들을 수 있습니다. 같은 행을 다시 누르면 처음부터 재생됩니다. 한자를 길게 누르면 네이버 중국어사전이 열립니다. 음성 묶음을 가져오지 못하면 기기의 중국어 음성으로 재생을 시도합니다. 원본 영상 녹음은 포함하지 않았습니다.
 
 - [골프 문장표 열기](https://peoplenhpark.github.io/MY_CHN/?v=82#library/golf/sentences). 골프 영상 목록과 표에는 성조 부호가 있는 병음만 표시합니다. 기존 용어표 128개와 문장표 62개를 전환할 수 있습니다. 문장과 짧은 응답은 스윙·퍼팅, 필드 용어, 골프장 실전 회화 영상의 자막과 설명에서 골랐습니다. 9가지 상황이나 영상으로 나누어 보거나 한어·병음·한국어로 검색할 수 있습니다.

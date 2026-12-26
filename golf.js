@@ -247,7 +247,36 @@
   // One pack for both tables. Use the Chinese text, never the filtered row number.
   const voiceStatus=$('golfVoiceStatus')||document.createElement('div');
   const hint=voiceStatus.textContent;
+  dialog.querySelector('.golfFilters').insertAdjacentHTML('afterend',
+    '<div class="golfPlayback" role="group" aria-label="골프 발음 재생 설정">'+
+    '<label>속도<select id="golfRate" aria-label="골프 재생 속도"></select></label>'+
+    '<label>반복<select id="golfCountTimes" aria-label="골프 반복 횟수"></select></label>'+
+    '<button type="button" id="golfStop" disabled>■ 정지</button></div>');
+  const rate=$('golfRate'),count=$('golfCountTimes'),stopButton=$('golfStop');
+  const prefs='mychn.golf.voice.v1';
+  choices(rate.id,[0.5,0.65,0.75,0.8,0.85,0.9,0.95,1,1.1,1.2,1.25,1.5,1.75,2],'배');
+  choices(count.id,[1,2,3,4,5,6,7,8,9,10],'회');
+  rate.value='1';
+  count.value='5';
+  try{
+    const saved=JSON.parse(localStorage.getItem(prefs)||'{}');
+    if([...rate.options].some(o=>o.value===saved.rate))rate.value=saved.rate;
+    if([...count.options].some(o=>o.value===saved.count))count.value=saved.count;
+  }catch{}
   let pack,playing;
+  function progress(job){
+    const label=job.device?'기기 합성음':'중국어 합성음';
+    const state=job.timer?'반복 대기':'재생 중';
+    voiceStatus.textContent=label+' '+state+' · '+(job.completed+1)+' / '+count.value+'회';
+  }
+  rate.onchange=count.onchange=()=>{
+    try{localStorage.setItem(prefs,JSON.stringify({rate:rate.value,count:count.value}))}catch{}
+    if(!playing)return;
+    if(playing.completed>=Number(count.value))return endVoice();
+    if(playing.player)playing.player.playbackRate=Number(rate.value);
+    if(playing.device||playing.player)progress(playing);
+  };
+  stopButton.onclick=()=>endVoice();
   function loadVoice(){
     if(!pack)pack=fetch('./golf-voice-1.json',{signal:AbortSignal.timeout?.(12000)}).then(response=>{
       if(!response.ok)throw Error('Golf audio unavailable');
@@ -258,9 +287,14 @@
   function endVoice(message=hint){
     const job=playing;
     playing=null;
+    stopButton.disabled=true;
     if(job){
+      clearTimeout(job.timer);
       job.row.classList.remove('golfPlaying');
-      if(job.player)job.player.pause();
+      if(job.player){
+        job.player.onended=job.player.onerror=null;
+        job.player.pause();
+      }
       if(job.device)stop();
     }
     voiceStatus.textContent=message;
@@ -268,29 +302,52 @@
   async function playRow(row){
     endVoice();
     const zh=row.querySelector('[lang="zh-CN"]').textContent;
-    const job=playing={row};
+    const job=playing={row,completed:0};
+    stopButton.disabled=false;
     row.classList.add('golfPlaying');
     voiceStatus.textContent='중국어 발음을 준비하고 있어요…';
     const clips=await loadVoice();
     if(playing!==job)return;
-    const finish=()=>{if(playing===job)endVoice()};
+    // Count completed playback, not elapsed time. A speed change may occur mid-clip.
+    function finish(){
+      if(playing!==job)return;
+      job.completed++;
+      if(job.completed>=Number(count.value))return endVoice();
+      job.timer=setTimeout(next,500);
+      progress(job);
+    }
     function useDevice(){
       if(playing!==job||job.device)return;
-      job.player?.pause();
+      if(job.player){
+        job.player.onended=job.player.onerror=null;
+        job.player.pause();
+        job.player=null;
+      }
       job.device=true;
-      voiceStatus.textContent='기기의 중국어 합성음으로 듣는 중';
-      speakOnce(zh,0.9,finish,()=>{
-        if(playing===job)endVoice('음성을 불러오지 못했어요. 인터넷 연결 후 다시 터치하세요.');
-      });
+      next();
+    }
+    async function next(){
+      if(playing!==job)return;
+      job.timer=null;
+      progress(job);
+      if(job.device){
+        speakOnce(zh,Number(rate.value),finish,()=>{
+          if(playing===job)endVoice('음성을 불러오지 못했어요. 인터넷 연결 후 다시 터치하세요.');
+        });
+        return;
+      }
+      try{
+        if(!job.player){
+          job.player=new Audio('data:audio/mpeg;base64,'+clips[zh]);
+          job.player.onended=finish;
+          job.player.onerror=useDevice;
+        }else job.player.currentTime=0;
+        job.player.playbackRate=Number(rate.value);
+        await job.player.play();
+      }catch{useDevice()}
     }
     if(!clips?.[zh])return useDevice();
-    try{
-      const player=job.player=new Audio('data:audio/mpeg;base64,'+clips[zh]);
-      player.onended=finish;
-      player.onerror=useDevice;
-      voiceStatus.textContent='중국어 합성음 재생 중 · 터치로 다시 듣기';
-      await player.play();
-    }catch{useDevice()}
+    next();
   }
   body.addEventListener('click',e=>{
     const row=e.target.closest('tr.golfEntry');
